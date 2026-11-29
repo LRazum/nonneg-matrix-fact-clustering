@@ -52,7 +52,10 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
-from gitara.data import DEFAULT_MANIFEST, DEFAULT_ROOT, MODES, Track, list_tracks, load_audio, load_notes
+# SHIFTED_TRACKS: annotations with a constant offset (marl/GuitarSet#5), shared list.
+from gitara.data import (
+    DEFAULT_MANIFEST, DEFAULT_ROOT, MODES, SHIFTED_TRACKS, Track, list_tracks, load_audio, load_notes,
+)
 # The routines of one fit iteration, without input checks, to time an iteration and its objective.
 from gitara.nmf import _normalize, _total_objective, _update_h, _update_w, fit
 from gitara.provenance import finish_run, start_run
@@ -65,8 +68,6 @@ TOLS = (1e-3, 1e-4, 1e-5)
 FIT_TOL = 0.0
 FIT_NORMALIZE = True
 OBJECTIVE_REPEATS = 5
-# Annotations with a constant offset (marl/GuitarSet#5); exclusion proposed in issue #7.
-SHIFTED_TRACKS = ("04_BN3-154-E_comp", "04_Jazz1-200-B_comp")
 MEMORY_ITERATIONS = 2
 PUBLISHED = Path("results", "convergence")
 FIGURES = ("unsupervised.png", "masked.png", "transcription.png")

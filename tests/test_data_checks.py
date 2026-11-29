@@ -8,7 +8,7 @@ from numpy.testing import assert_allclose, assert_array_equal
 
 from experiments.data_checks import (
     cents_from_semitone, dbfs, detector_bias, excerpt, level_stats, local_offsets, merge_onsets,
-    onset_flux, polyphony, publish, repertoire, synthetic_notes, track_lag,
+    onset_flux, polyphony, publish, repertoire, summarize, synthetic_notes, track_lag,
 )
 from gitara.data import SHIFTED_TRACKS, Track, parse_track_id
 
@@ -65,8 +65,18 @@ class OnsetTests(unittest.TestCase):
         self.assertLess(bias["iqr"], 0.01)
 
     def test_onsets_whose_window_is_outside_the_signal_are_skipped(self) -> None:
-        offsets = local_offsets(self.flux, self.times, np.array([1.0, 50.0]))
-        self.assertEqual(len(offsets), 1)
+        offsets, at_edge = local_offsets(self.flux, self.times, np.array([1.0, 50.0]))
+        self.assertEqual((len(offsets), len(at_edge)), (1, 1))
+
+    def test_maximum_on_the_window_edge_is_flagged(self) -> None:
+        times = np.arange(0, 1, 0.01)
+        rising = times.copy()  # no peak inside any window: the maximum is its last frame
+        peaked = np.exp(-((times - 0.5) / 0.02) ** 2)
+        _, edge = local_offsets(rising, times, np.array([0.5]), window=0.05)
+        offsets, inside = local_offsets(peaked, times, np.array([0.5]), window=0.05)
+        self.assertTrue(edge[0])
+        self.assertFalse(inside[0])
+        self.assertAlmostEqual(offsets[0], 0.0, places=9)
 
     def test_merge_keeps_the_first_onset_of_each_cluster(self) -> None:
         assert_allclose(merge_onsets(np.array([0.07, 0.0, 0.01, 0.05, 0.2])), [0.0, 0.05, 0.2])
@@ -104,12 +114,43 @@ class RepertoireTests(unittest.TestCase):
             self.assertEqual(parse_track_id(track_id), (4, "comp"))
 
 
+class SummaryTests(unittest.TestCase):
+    def test_two_recordings(self) -> None:
+        base = {"clipped": 0, "notes_per_second": 2.0, "polyphony_mean_sounding": 1.0,
+                "polyphony_silent_share": 0.1, "pitch_min": 40.0, "pitch_max": 60.0}
+        rows = [
+            {**base, "track_id": "00_BN1-129-Eb_comp", "player": 0, "mode": "comp",
+             "peak_dbfs": -6.0, "rms_dbfs": -26.0, "mean_A": 0.5, "lag": -0.02,
+             "shifted_annotation": False},
+            {**base, "track_id": "04_BN3-154-E_comp", "player": 4, "mode": "comp", "clipped": 2,
+             "peak_dbfs": 0.0, "rms_dbfs": -20.0, "mean_A": 2.0, "lag": -0.42,
+             "shifted_annotation": True},
+        ]
+        tracks = [_track(row["track_id"]) for row in rows]
+        offsets = np.array([-0.02, -0.01, 0.05])
+        at_edge = np.array([False, False, True])
+        summary = summarize(rows, np.array([40.2, 60.4, 81.0]), offsets, at_edge,
+                            {"median": -0.015, "iqr": 0.002, "notes": 3}, tracks)
+        level, alignment = summary["level"], summary["alignment"]
+        self.assertEqual(level["clipped_tracks"], ["04_BN3-154-E_comp"])
+        self.assertAlmostEqual(level["mean_A_ratio_max_min"], 4.0)
+        # The shifted recording is reported on its own and left out of the lag statistics.
+        self.assertEqual(alignment["shifted_tracks"], {"04_BN3-154-E_comp": -0.42})
+        self.assertAlmostEqual(alignment["lag"]["median"], -0.02)
+        self.assertAlmostEqual(alignment["note_offset"]["edge_share"], 1 / 3)
+        self.assertAlmostEqual(alignment["note_offset_inside"]["median"], -0.015)
+        self.assertEqual(summary["pitch"]["rounded_max"], 81)
+        self.assertEqual(summary["pitch"]["outside_pitches"], 0)
+        self.assertTrue(np.isnan(level["by_player"]["1"]["rms_dbfs"]["median"]))
+
+
 class PublishTests(unittest.TestCase):
     def _run(self, folder: Path, dirty: bool) -> Path:
         run_dir = folder / "runs" / "x"
         run_dir.mkdir(parents=True)
-        record = {"status": "ok", "dir": str(run_dir), "command": ["/home/me/python", "-m", "x"],
-                  "config": {"root": "/home/me/data"}, "git": {"dirty": dirty}}
+        record = {"id": "x", "status": "ok", "dir": str(run_dir),
+                  "command": ["/home/me/python", "-m", "experiments.data_checks"],
+                  "config": {"root": "data/raw"}, "git": {"dirty": dirty}}
         (run_dir / "run.json").write_text(json.dumps(record), encoding="utf-8")
         (run_dir / "tracks.csv").write_text("track_id\n00_BN1-129-Eb_comp\n", encoding="utf-8")
         return run_dir

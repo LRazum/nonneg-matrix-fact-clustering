@@ -1,6 +1,9 @@
 # A4: provjera podataka prije modela
 
-Mjerenja na svih 360 snimki GuitarSeta, bez ikakve izmjene podataka: razina zvuka, poravnanje
+Mjerenja na svih 360 snimki GuitarSeta 1.1.0 (Q. Xi, R. M. Bittner, J. Pauwels, X. Ye i J. P. Bello,
+*GuitarSet: A Dataset for Guitar Transcription*, ISMIR 2018; podaci: Zenodo,
+[doi:10.5281/zenodo.3371780](https://doi.org/10.5281/zenodo.3371780), licenca CC BY 4.0), bez
+ikakve izmjene podataka: razina zvuka, poravnanje
 anotacija s mikrofonom, comp i solo, raspon tonova i savijanje žica te repertoar. Opis metode i
 odluke su u [metodologiji](../../docs/plan/METHODOLOGY.md), odjeljak 4.3.
 

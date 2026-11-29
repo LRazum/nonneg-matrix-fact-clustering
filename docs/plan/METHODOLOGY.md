@@ -324,15 +324,30 @@ ovise odluke prije modela. Rezultati su u [results/data_checks/](../../results/d
    okvira, uz $N=1024$ (46,4 ms), korak 128 (5,8 ms) i $\gamma=100$. Za svaku snimku traži se
    pomak do $\pm0{,}5$ s koji maksimizira kroskorelaciju toka s nizom anotiranih početaka (početci
    bliži od 30 ms spajaju se), a za svaku notu vrh toka unutar $\pm50$ ms. Pomak je vrijeme
-   vrha toka minus anotirani početak. Sam detektor ima pristranost: na sintetičkom signalu s
+   vrha toka minus anotirani početak. Ako je najveća vrijednost toka na prvom ili zadnjem
+   okviru prozora, unutar prozora nema vrha (npr. tiha nota), pa se takva nota broji
+   zasebno; izvještavaju se njezin udio i pomak samo nota s vrhom unutar prozora. Sam detektor ima pristranost: na sintetičkom signalu s
    poznatim početcima vrh toka dolazi oko 15 ms prije početka (centrirani prozor od 46 ms
    „vidi” notu prije njezina središta). Zato se pristranost mjeri u istom pokretanju i
-   oduzima. Pomak se ispravlja samo ako je usporediv s tolerancijom od 50 ms.
+   oduzima.
 3. **Comp i solo:** broj nota u sekundi, polifonija (srednji broj istodobnih nota u okvirima
    u kojima nešto svira, udio tišine) i raspon tonova.
 4. **Raspon tonova i savijanje žica:** najniža i najviša visina, broj nota po zaokruženom tonu
    iz `PITCHES` i udio nota koje od najbližeg polutona odstupaju više od 25 i 40 centi.
-5. **Repertoar:** sviraju li svi gitaristi iste isječke.
+5. **Repertoar:** sviraju li svi gitaristi iste isječke. Uspoređuju se nazivi isječaka
+   (stil, progresija, tempo, tonalitet), a ne note: pratnja i solo svakog gitarista svoja su
+   izvedba, a solo je improviziran.
+
+**Pravila odluke.** Prvo pokretanje (`20261129T123344Z-data_checks-f8f368`) napravljeno je prije
+nego što su pravila zapisana; zapisana su nakon njega, na Mislavljev prijedlog u pregledu
+PR-a #58. Zato se uz svako pravilo navodi koliko je odluka osjetljiva na izbor praga.
+
+- *Poravnanje:* stalni pomak cijelog skupa ispravlja se ako je medijan pomaka po snimci, nakon
+  oduzimanja pristranosti detektora, po iznosu veći od 10 ms (petine tolerancije od 50 ms).
+  Pojedina snimka s pomakom većim od 50 ms izostavlja se kao i dvije poznate.
+- *Normalizacija:* razina se normalizira ako se srednje vrijednosti spektrograma snimki
+  razlikuju više od 2 puta, jer bi tada uz KL neka snimka imala dvostruko veću težinu od druge.
+- *`PITCHES`:* tonovi bez ijedne anotirane note na krajevima raspona izbacuju se.
 
 Popis snimki s pomaknutim anotacijama sada je `gitara.data.SHIFTED_TRACKS`, na jednom mjestu
 za sve pokretače. Prijedlog postupanja s poznatim greškama iz [opisa podataka](../../data/README.md)

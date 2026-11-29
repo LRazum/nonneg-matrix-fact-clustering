@@ -30,7 +30,6 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-import shutil
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -43,6 +42,7 @@ from gitara.data import (
     DEFAULT_MANIFEST, DEFAULT_ROOT, INT16_SCALE, MODES, N_PLAYERS, SHIFTED_TRACKS,
     SOURCE_SAMPLE_RATE, Track, list_tracks, load_audio, load_notes,
 )
+from experiments.convergence import publish as publish_run
 from gitara.provenance import finish_run, start_run
 from gitara.spectrogram import F_MAX, HOP, N_WIN, PITCHES, SAMPLE_RATE, stft_magnitude
 
@@ -138,18 +138,23 @@ def track_lag(
 
 def local_offsets(
     flux: NDArray, times: NDArray, onsets: NDArray, lag: float = 0.0, window: float = WINDOW,
-) -> NDArray[np.float64]:
+) -> tuple[NDArray[np.float64], NDArray[np.bool_]]:
     """For each onset, time of the flux maximum within ``window`` of ``onset + lag``, minus onset.
 
-    Onsets whose search window lies outside the signal are skipped.
+    Also returns, per onset, whether the maximum lies on the first or last frame of the search
+    window. Such a maximum is not a peak inside the window (e.g. a quiet note whose flux keeps
+    rising or falling), so it is not a reliable detection. Onsets whose search window lies
+    outside the signal are skipped.
     """
-    offsets = []
+    offsets, at_edge = [], []
     for onset in np.asarray(onsets, dtype=np.float64):
         centre = onset + lag
         inside = np.flatnonzero(np.abs(times - centre) <= window)
         if inside.size:
-            offsets.append(times[inside[np.argmax(flux[inside])]] - onset)
-    return np.asarray(offsets)
+            best = int(np.argmax(flux[inside]))
+            offsets.append(times[inside[best]] - onset)
+            at_edge.append(best in (0, inside.size - 1))
+    return np.asarray(offsets, dtype=np.float64), np.asarray(at_edge, dtype=bool)
 
 
 def synthetic_notes(
@@ -173,7 +178,7 @@ def detector_bias(sr: int = SAMPLE_RATE) -> dict[str, float]:
     onsets = np.arange(0.5, 19.5, 0.37) + rng.uniform(0, 0.01, 52)
     pitches = rng.integers(40, 82, len(onsets))
     flux, times = onset_flux(synthetic_notes(onsets, pitches, 20.0, sr), sr)
-    offsets = local_offsets(flux, times, onsets)
+    offsets, _ = local_offsets(flux, times, onsets)
     return {"median": float(np.median(offsets)), "iqr": _iqr(offsets), "notes": len(offsets)}
 
 
@@ -226,11 +231,13 @@ def _iqr(values: NDArray) -> float:
 
 def _stats(values: Sequence[float]) -> dict[str, float]:
     v = np.asarray(values, dtype=np.float64)
+    if v.size == 0:
+        return {"median": float("nan"), "min": float("nan"), "max": float("nan")}
     return {"median": float(np.median(v)), "min": float(v.min()), "max": float(v.max())}
 
 
-def check_track(track: Track) -> tuple[dict[str, Any], NDArray, NDArray]:
-    """Measurements of one recording; also returns its note pitches and local onset offsets."""
+def check_track(track: Track) -> tuple[dict[str, Any], NDArray, NDArray, NDArray]:
+    """Measurements of one recording, its note pitches, onset offsets and their edge flags."""
     row: dict[str, Any] = {"track_id": track.track_id, "player": track.player, "mode": track.mode}
     source = read_source(track)
     row.update(level_stats(source))
@@ -248,15 +255,16 @@ def check_track(track: Track) -> tuple[dict[str, Any], NDArray, NDArray]:
     flux, flux_times = onset_flux(y)
     onsets = merge_onsets(intervals[:, 0])
     row["lag"] = track_lag(flux, flux_times, onsets)
-    offsets = local_offsets(flux, flux_times, onsets, row["lag"])
+    offsets, at_edge = local_offsets(flux, flux_times, onsets, row["lag"])
     row["offset_median"] = float(np.median(offsets)) if len(offsets) else float("nan")
     row["offset_iqr"] = _iqr(offsets)
+    row["offset_edge_share"] = float(at_edge.mean()) if len(at_edge) else float("nan")
     row["shifted_annotation"] = track.track_id in SHIFTED_TRACKS
-    return row, pitches, offsets
+    return row, pitches, offsets, at_edge
 
 
 def summarize(rows: Sequence[dict[str, Any]], pitches: NDArray, offsets: NDArray,
-              bias: dict[str, float], tracks: Sequence[Track]) -> dict[str, Any]:
+              at_edge: NDArray, bias: dict[str, float], tracks: Sequence[Track]) -> dict[str, Any]:
     """Aggregate the per-recording rows into the numbers the decisions need."""
     by_player = {
         str(player): {
@@ -285,8 +293,11 @@ def summarize(rows: Sequence[dict[str, Any]], pitches: NDArray, offsets: NDArray
             (row["track_id"], row["lag"]) for row in regular if abs(row["lag"]) > WINDOW),
         "shifted_tracks": {row["track_id"]: row["lag"] for row in rows if row["shifted_annotation"]},
         "note_offset": {"median": float(np.median(offsets)), "iqr": _iqr(offsets),
-                        "notes": int(len(offsets))},
+                        "notes": int(len(offsets)), "edge_share": float(np.mean(at_edge))},
         "note_offset_minus_bias": float(np.median(offsets) - bias["median"]),
+        "note_offset_inside": {"median": float(np.median(offsets[~at_edge])),
+                               "iqr": _iqr(offsets[~at_edge]),
+                               "notes": int(np.count_nonzero(~at_edge))},
     }
     modes = {
         mode: {
@@ -321,17 +332,11 @@ def write_csv(rows: Sequence[dict[str, Any]], path: Path) -> None:
 
 
 def publish(run_dir: Path, out_dir: Path = PUBLISHED) -> None:
-    """Copy a finished run of committed code to ``out_dir`` without local absolute paths."""
-    record = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
-    if record["status"] != "ok" or record["git"]["dirty"]:
-        raise ValueError("only a finished run of committed code can be published")
-    record.pop("dir", None)
-    record["command"] = ["python", "-m", "experiments.data_checks"]
-    record["config"]["root"] = "data/raw"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "summary.json").write_text(
-        json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    shutil.copyfile(run_dir / "tracks.csv", out_dir / "tracks.csv")
+    """Copy a finished run of committed code and its ``tracks.csv`` to ``out_dir``.
+
+    Uses the shared ``experiments.convergence.publish``, which drops local absolute paths.
+    """
+    publish_run(run_dir, out_dir, ("tracks.csv",))
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -361,18 +366,19 @@ def main(argv: Sequence[str] | None = None) -> None:
     run_dir = Path(record["dir"])
     try:
         bias = detector_bias()
-        rows, all_pitches, all_offsets = [], [], []
+        rows, all_pitches, all_offsets, all_edges = [], [], [], []
         for number, track in enumerate(tracks, 1):
-            row, pitches, offsets = check_track(track)
+            row, pitches, offsets, at_edge = check_track(track)
             rows.append(row)
             all_pitches.append(pitches)
             if not row["shifted_annotation"]:
                 all_offsets.append(offsets)
+                all_edges.append(at_edge)
             if number % 30 == 0:
                 print(f"{number}/{len(tracks)} snimki", flush=True)
         write_csv(rows, run_dir / "tracks.csv")
         summary = summarize(rows, np.concatenate(all_pitches), np.concatenate(all_offsets),
-                            bias, tracks)
+                            np.concatenate(all_edges), bias, tracks)
     except Exception as error:
         finish_run(record, "failed", errors=[repr(error)])
         raise
