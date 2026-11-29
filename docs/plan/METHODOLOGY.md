@@ -14,6 +14,14 @@ $H\in\mathbb{R}_{\geq0}^{r\times n}$ njihove težine. Model je $A\approx WH$;
 $\operatorname{rank}(WH)\leq r$. Navesti što retci, stupci i unutarnja dimenzija znače za
 odabrane podatke. Ako kod pohranjuje uzorke po retcima, izričito objasniti transponiranje.
 
+Za prepisivanje gitare koristimo iste oznake kao seminar: $i$ je frekvencijski bin (redak od
+$A$ i $W$), $j$ vremenski okvir (stupac od $A$ i $H$), $k$ ton, odnosno komponenta (stupac od
+$W$, redak od $H$), $\tau$ indeks uzorka, $N$ duljina prozora i $L$ korak STFT-a. Korak nije
+$H$ jer je $H$ matrica aktivacija. Imaginarna jedinica piše se uspravno, $\mathrm{i}$, i
+pojavljuje se samo u $\omega_N = e^{-2\pi\mathrm{i}/N}$. Početak note je $t^{\mathrm{on}}$, a
+vrijeme okvira $t_j$. U kodu se korak zove `hop`, a indeksi u docstringovima mogu imati druga
+imena; značenje je isto.
+
 Objasniti aditivne kombinacije, konus generiran komponentama, kompresiju niskim rangom,
 odnos prema skraćenom SVD-u i PCA-u te ograničenja interpretabilnosti. Nenegativni faktori
 ne moraju biti jedinstveni, rijetki ni semantički smisleni.
@@ -258,7 +266,7 @@ divergencija je homogena, $D(cA\,\|\,cV)=c\,D(A\,\|\,V)$, pa bi normalizacija pr
 težinu snimki u funkciji cilja. Najveće vrijednosti snimki razlikuju se oko 17 puta; odluka o
 normalizaciji pripada provjeri pretprocesiranja (A4).
 
-`gitara.data.load_notes` vraća note iz anotacija `note_midi` kao intervale $[t_0, t_0+d]$ u
+`gitara.data.load_notes` vraća note iz anotacija `note_midi` kao intervale $[t^{\mathrm{on}}, t^{\mathrm{on}}+d]$ u
 sekundama, izvorne necijele MIDI visine i žice 0–5, sortirano po početku. Zaokruživanje visina
 na tonove iz `PITCHES` dio je klavirske role (A2). Postupanje s poznatim greškama (dvije snimke
 s pomaknutim anotacijama, unisoni i duplikati na susjednim žicama) predlaže se u issueu #7 i
@@ -267,21 +275,21 @@ s pomaknutim anotacijama, unisoni i duplikati na susjednim žicama) predlaže se
 ### 4.2 Spektrogram i klavirska rola (A2)
 
 `gitara.spectrogram.stft_magnitude` računa amplitudni spektrogram
-$A_{kt}=\bigl|\sum_{n=0}^{N-1} w[n]\,y[tH+n-N/2]\,e^{-2\pi i kn/N}\bigr|$, gdje je
-$w[n]=\tfrac12-\tfrac12\cos(2\pi n/N)$ periodični Hannov prozor, a signal je s obje strane
-dopunjen s $N/2$ nula. Okvir $t$ centriran je na uzorku $tH$, pa je
-$t_j = jH/f_s$; to je zajedničko sučelje iz [podjele rada](PODJELA.md). Implementacija koristi
+$a_{ij}=\bigl|\sum_{\tau=0}^{N-1} g[\tau]\,y[jL+\tau-N/2]\,\omega_N^{\,i\tau}\bigr|$, gdje je
+$g[\tau]=\tfrac12-\tfrac12\cos(2\pi \tau/N)$ periodični Hannov prozor, a signal je s obje strane
+dopunjen s $N/2$ nula. Okvir $j$ centriran je na uzorku $jL$, pa je
+$t_j = jL/f_s$; to je zajedničko sučelje iz [podjele rada](PODJELA.md). Implementacija koristi
 `numpy.fft.rfft`, a test je uspoređuje sa `scipy.signal.stft` (podudaranje do $10^{-9}$).
 
 Početni parametri (konačan izbor u A6) su $f_s = 22\,050$ Hz, $N = 2048$ (92,9 ms),
-$H = 512$ (23,2 ms, preklapanje 75 %) i $f_{\max} = 5{,}5$ kHz, pa je
+$L = 512$ (23,2 ms, preklapanje 75 %) i $f_{\max} = 5{,}5$ kHz, pa je
 $\Delta f = f_s/N \approx 10{,}77$ Hz i $m = 511$ binova. Ispod granice ostaje 66 harmonika
 tona E2 (82,4 Hz), 6 harmonika tona A5 (880 Hz, najviši ton u anotacijama) i 4 harmonika tona E6
 (1318,5 Hz, vrh raspona `PITCHES`). Polustepen ispod oko 181 Hz uži je od jednog bina (kod E2
 iznosi 4,9 Hz), pa se susjedni duboki tonovi razlikuju po višim harmonicima, a ne po osnovnoj
 frekvenciji. Dulji prozor poboljšao bi frekvencijsku, a pogoršao vremensku rezoluciju.
 
-Amplituda se ne normalizira: sinus amplitude $a$ točno na frekvenciji bina daje $a\sum_n w[n]/2$.
+Amplituda se ne normalizira: sinus amplitude $c$ točno na frekvenciji bina daje $c\sum_\tau g[\tau]/2 = cN/4$.
 Model $A\approx WH$ pretpostavlja da se amplitude nota zbrajaju. Za kompleksne spektre to vrijedi
 točno, a za module vrijedi samo nejednakost trokuta $|X_1+X_2|\le|X_1|+|X_2|$; jednakost je
 približna kad se spektri ne preklapaju. Kod tonova s zajedničkim harmonicima (npr. oktava) zbroj
@@ -290,8 +298,8 @@ modula može precijeniti stvarni spektar. Test to ilustrira na dvama udaljenim s
 kraj signala razlijevaju energiju po svim binovima.
 
 `gitara.spectrogram.piano_roll` vraća logičku matricu $R\in\{0,1\}^{K\times n}$ s
-$R_{kt}=1$ ako neka nota visine $\lfloor p+\tfrac12\rfloor=\texttt{PITCHES}[k]$ zadovoljava
-$t_0\le t_j<t_0+d$. Note izvan raspona `PITCHES` (MIDI 40–88, $K = 49$) izostavljaju se uz
+$R_{kj}=1$ ako neka nota visine $\lfloor p+\tfrac12\rfloor=\texttt{PITCHES}[k]$ zadovoljava
+$t^{\mathrm{on}}\le t_j<t^{\mathrm{on}}+d$. Note izvan raspona `PITCHES` (MIDI 40–88, $K = 49$) izostavljaju se uz
 upozorenje s njihovim brojem. Najkraća nota traje 0,029 s, dulje od koraka od 23,2 ms, pa svaka
 nota pokriva barem jedan okvir.
 
@@ -361,10 +369,10 @@ odziv za najviše 0,26 %. Test na 100 nasumičnih transkripcija daje iste $P$, $
 `mir_eval.transcription.precision_recall_f1_overlap` uz `offset_ratio=None` (Raffel i sur.,
 ISMIR 2014).
 
-**Zbrajanje preko snimki (prijedlog, čeka potvrdu tima).** `gitara.evaluate.pool_scores` zbraja
-$\mathrm{TP}$, $|\mathcal R|$ i $|\mathcal E|$ preko snimki prije dijeljenja (mikro-prosjek), pa
+**Zbrajanje preko snimki (dogovoreno u PR-u #49, 2026-11-25).** `gitara.evaluate.pool_scores`
+zbraja $\mathrm{TP}$, $|\mathcal R|$ i $|\mathcal E|$ preko snimki prije dijeljenja (mikro-prosjek), pa
 svaka nota vrijedi jednako i snimka bez procjena ne čini mjeru nedefiniranom. Mikro-$F_1$ nije
-prosjek $F_1$ po snimkama. Predlažemo:
+prosjek $F_1$ po snimkama. Tim je potvrdio:
 
 1. Glavna mjera: mikro-$F_1$ za svakog od šest testnih gitarista u unakrsnoj provjeri;
    izvještavaju se svih šest vrijednosti, njihov prosjek i raspon. Svaki fold vrijedi
@@ -372,6 +380,9 @@ prosjek $F_1$ po snimkama. Predlažemo:
 2. Sporedna mjera, radi usporedbe s literaturom: srednji $F_1$ po snimkama, posebno za `comp` i
    `solo`.
 3. Za analizu pogrešaka: $F_1$ i sparene note (`matches`) svake snimke.
+
+Uz svaki broj u seminaru i na slajdovima piše koja je to mjera. Odluka se prenosi i u plan
+eksperimenata Z2 (#24).
 
 ## 7. Pisano i usmeno objašnjenje
 
