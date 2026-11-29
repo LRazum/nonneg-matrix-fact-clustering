@@ -21,5 +21,6 @@ pokretanje commitanog koda u ovu mapu, bez lokalnih apsolutnih putanja:
   svih mjerenja;
 - `results/data_checks/tracks.csv`: jedan redak po snimci.
 
-**Stanje:** objavljeno pokretanje `20261129T123344Z-data_checks-f8f368` (commit `43f275f`,
-čisto radno stablo, Python 3.12). Sažetak i prijedlozi su u metodologiji, odjeljak 4.3.
+**Stanje:** objavljeno pokretanje `20261129T193424Z-data_checks-9835d4` (commit `7dd918f`,
+čisto radno stablo, Python 3.12). Sažetak, pravila odluke i prijedlozi su u metodologiji,
+odjeljak 4.3.

@@ -1,8 +1,8 @@
 {
-  "id": "20261129T123344Z-data_checks-f8f368",
+  "id": "20261129T193424Z-data_checks-9835d4",
   "name": "data_checks",
   "status": "ok",
-  "started": "2026-11-29T12:33:44+00:00",
+  "started": "2026-11-29T19:34:24+00:00",
   "command": [
     "python",
     "-m",
@@ -10,7 +10,7 @@
   ],
   "config": {
     "data": "GuitarSet 1.1.0 (Zenodo 3371780, CC BY 4.0), audio_mono-mic and annotation",
-    "root": "data/raw",
+    "root": "data\\raw",
     "spectrogram": {
       "sample_rate": 22050,
       "n_win": 2048,
@@ -42,7 +42,7 @@
     "md5": "201aab8145f7e5937da4ad1b4c1e77a3"
   },
   "git": {
-    "commit": "43f275f878067e43d1bb26a8783e6e1a5dbf0a92",
+    "commit": "7dd918f31ecba2337d5ac9fa7f0d7c3e6ec3a493",
     "dirty": false,
     "diff": null
   },
@@ -57,14 +57,24 @@
       "MKL_NUM_THREADS": null
     },
     "packages": {
-      "decorator": "5.3.2",
+      "contourpy": "1.4.0",
+      "cycler": "0.12.1",
+      "decorator": "5.3.1",
+      "fonttools": "4.68.0",
       "gitara": "0.1.0",
+      "kiwisolver": "1.5.1",
+      "matplotlib": "3.11.2",
       "mir_eval": "0.8.2",
       "numpy": "2.5.4",
-      "scipy": "1.18.1"
+      "packaging": "26.4",
+      "pillow": "13.0.0",
+      "pyparsing": "3.3.3",
+      "python-dateutil": "4.0.0",
+      "scipy": "1.18.1",
+      "tzdata": "2026.6"
     }
   },
-  "finished": "2026-11-29T12:35:13+00:00",
+  "finished": "2026-11-29T19:36:20+00:00",
   "results": {
     "tracks": 360,
     "level": {
@@ -246,9 +256,15 @@
       "note_offset": {
         "median": -0.018381859410432355,
         "iqr": 0.006864399092862961,
-        "notes": 37155
+        "notes": 37155,
+        "edge_share": 0.027721706365226754
       },
-      "note_offset_minus_bias": -0.0036592624872051616
+      "note_offset_minus_bias": -0.0036592624872051616,
+      "note_offset_inside": {
+        "median": -0.018309297052027773,
+        "iqr": 0.00656598639478112,
+        "notes": 36125
+      }
     },
     "modes": {
       "comp": {

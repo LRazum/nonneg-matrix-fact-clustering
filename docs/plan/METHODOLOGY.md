@@ -353,8 +353,10 @@ Popis snimki s pomaknutim anotacijama sada je `gitara.data.SHIFTED_TRACKS`, na j
 za sve pokretače. Prijedlog postupanja s poznatim greškama iz [opisa podataka](../../data/README.md)
 već koriste B5 i B6; tim ga potvrđuje u PR-u za A4.
 
-**Rezultati** pokretanja `20261129T123344Z-data_checks-f8f368` (commit `43f275f`, čisto
-radno stablo, Python 3.12, Windows; sve snimke):
+**Rezultati** pokretanja `20261129T193424Z-data_checks-9835d4` (commit `7dd918f`, čisto
+radno stablo, Python 3.12, Windows; sve snimke). Sve brojke osim novog udjela vrhova na rubu
+prozora jednake su onima iz prvog pokretanja `20261129T123344Z-data_checks-f8f368`
+(commit `43f275f`):
 
 - **Razina.** RMS snimki je od $-44{,}5$ do $-14{,}9$ dBFS (medijan $-26{,}5$), a srednja
   vrijednost $A$ razlikuje se 31 puta između najtiše i najglasnije snimke; RMS i srednja
@@ -367,7 +369,9 @@ radno stablo, Python 3.12, Windows; sve snimke):
   Pomak po snimci (bez dviju poznatih) ima medijan $-17{,}4$ ms i raspon od $-29{,}0$ do
   $-11{,}6$ ms, odnosno $-2{,}7$ ms nakon oduzimanja pristranosti; nijedna snimka nema pomak veći
   od 50 ms. Po noti ($37\,155$ spojenih početaka) medijan je $-18{,}4$ ms uz IQR 6,9 ms, odnosno
-  $-3{,}7$ ms nakon oduzimanja pristranosti. Dvije poznate snimke imaju izmjereni pomak
+  $-3{,}7$ ms nakon oduzimanja pristranosti. Kod 2,8 % nota najveća vrijednost toka je na rubu
+  prozora od $\pm50$ ms (bez pravog vrha); bez njih ($36\,125$ nota) medijan je $-18{,}3$ ms uz
+  IQR 6,6 ms, pa rubne točke ne mijenjaju zaključak. Dvije poznate snimke imaju izmjereni pomak
   $-406$ ms (`04_BN3-154-E_comp`) i $-319$ ms (`04_Jazz1-200-B_comp`), u skladu s prijavljenih
   $+409$ i $+309$ ms kasnijih anotacija.
 - **Comp i solo** (medijani po snimkama): pratnja ima 7,8 nota u sekundi, u prosjeku 3,0
@@ -382,15 +386,16 @@ radno stablo, Python 3.12, Windows; sve snimke):
 
 **Prijedlozi** (čekaju odluku tima prije Z2, #24):
 
-1. *Normalizacija:* spektrogram svake snimke podijeliti njegovom srednjom vrijednošću,
+1. *Normalizacija:* razlika od 31 puta daleko je iznad praga od 2 puta iz pravila odluke
+   (i bilo kojeg praga do 30 puta). Spektrogram svake snimke podijeliti njegovom srednjom vrijednošću,
    $A \leftarrow A/\bar a$. Koristi samo tu snimku, ne koristi anotacije i jednako se
    primjenjuje na snimke za učenje i za test. Uklanja razliku od 31 puta u težini snimki u
    funkciji cilja i čini prag aktivacije prenosivim među gitaristima. Ograničenje: snimka s
    mnogo tišine ima manju srednju vrijednost, pa se više pojača. Ako se to pokaže važnim,
    alternativa je srednja vrijednost glasnijih okvira; usporedba ide u A6 samo na gitaristima
    za učenje.
-2. *Poravnanje:* ne ispravljati. Preostali pomak od nekoliko milisekundi mnogo je manji od
-   tolerancije od 50 ms; dvije poznate snimke ostaju izostavljene.
+2. *Poravnanje:* ne ispravljati. Preostali pomak od oko 3 ms ispod je praga od 10 ms iz
+   pravila odluke, a i bilo kojeg praga od 5 do 50 ms; dvije poznate snimke ostaju izostavljene.
 3. *`PITCHES`:* smanjiti na 40–81 ($K=42$), jer tonovi 82–88 nemaju nijednu notu ni u jednom
    foldu i u učenju s maskom ionako ostaju nul-stupci. Rezultat se time ne mijenja, ali rang i
    slike postaju jasniji. Promjena dira B5, B6, C2 i C3, pa se uvodi zasebnim PR-om nakon odluke.
