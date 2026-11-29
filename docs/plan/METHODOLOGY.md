@@ -97,6 +97,25 @@ u povijesti. Nerast iz izvornog dokaza odnosi se na točna multiplikativna pravi
 pretpostavkama. U kodu su porasti mogući zbog zaštite ε ili aritmetike s pomičnim zarezom.
 Ograničenja stacionarnosti opisuje [Gillis, odjeljak 3.1.2](https://arxiv.org/abs/1401.5226v2).
 
+Za mjerenje udaljenosti od stacionarnosti `gradients` vraća $\nabla_W f$ i svaki
+$\nabla_{H_b} f$. Uz $R_b = \mathbf 1 - A_b\oslash WH_b$ za KL, s nulom na mjestima gdje
+je $A_b=0$, i $R_b = WH_b - A_b$ za $\tfrac12\|A_b-WH_b\|_F^2$, vrijedi
+$\nabla_{H_b} f = W^TR_b$ i $\nabla_W f = \sum_b R_bH_b^T$. `stationarity` vraća
+$\|\min(W,\nabla_W f)\|_F$ i $\bigl(\sum_b\|\min(H_b,\nabla_{H_b} f)\|_F^2\bigr)^{1/2}$.
+Za $x\ge0$ vrijedi $\min(x,g)=0$ točno kada su $g\ge0$ i $xg=0$. Obje su vrijednosti
+zato nula točno u točki koja zadovoljava uvjete prvog reda (KKT) na nenegativnom ortantu.
+To je nužan uvjet, a ne dokaz lokalnog minimuma: za Frobeniusov cilj točka $W=0$, $H=0$
+zadovoljava uvjete, a nije lokalni minimum. Sama mjera mijenja se pri preskaliranju $WD$,
+$D^{-1}H$, koje čuva $WH$. Zato je `stationarity` zadano računa u uravnoteženom prikazu, u
+kojem stupac $k$ od $W$ i redak $k$ od $H$ (preko svih blokova) imaju jednaku $\ell_2$-normu.
+Taj je prikaz isti za svaku pozitivnu dijagonalnu $D$, pa rezultat ne ovisi o skaliranju.
+Uz $\ell_1$-normalizaciju iz `fit` elementi od $W$ su reda $1/m$, pa je
+$\min(W,\nabla_W f)\le W$ umjetno malen, a ostaci za $W$ i $H$ nisu usporedivi. Komponenta s
+nul-stupcem u $W$ ili nul-retkom u $H$ ne preskalira se. Test provjerava gradijente središnjim
+razlikama, a multiplikativna pravila kao skalirane gradijentne korake s koracima
+$\eta = H\oslash(W^T\mathbf 1)$ i $W\oslash(\mathbf 1H^T)$ za KL te
+$H\oslash(W^TWH)$ i $W\oslash(WHH^T)$ za Frobenius.
+
 ### 2.3 Ponašanje na stvarnim spektrogramima (B5)
 
 Brojevi u ovom odjeljku potječu iz pokretanja `20261126T081632Z-convergence-f0a504`
@@ -318,6 +337,41 @@ zapis pokretanja čiji su rezultati prikazani. Stabilnost kroz dogovorena sjemen
 interpretabilnost i ograničenja raspraviti odvojeno od kvalitete rekonstrukcije. Ako postoji
 izdvojeni skup za evaluaciju, parametre predobrade odrediti na dijelu za učenje i razvoj,
 a konačni evaluacijski skup ne koristiti za podešavanje.
+
+### 6.1 Mjere uspjeha na razini nota (A5)
+
+`gitara.evaluate.note_scores` uspoređuje procijenjene note $\mathcal E$ sa stvarnima
+$\mathcal R$. Par $(r, e)$ je dopušten ako se početci razlikuju najviše za $\Delta = 50$ ms, a
+visine najviše za 50 centi, tj. $100\,|p_e - p_r| \le 50$ u MIDI jedinicama. Kraj note se ne
+uspoređuje: ton gitare zamire postupno, pa je kraj nesiguran i u anotacijama. Oktava nije
+pogodak. Udaljenosti se prije usporedbe zaokružuju na 4 decimale, kao u `mir_eval`, kako
+razlika od točno 50 ms ili 50 centi ne bi bila odbijena zbog pogreške zaokruživanja.
+
+Svaka nota smije sudjelovati u najviše jednom paru, pa je $\mathrm{TP}$ veličina najvećeg
+sparivanja u bipartitnom grafu dopuštenih parova; računa ga
+`scipy.sparse.csgraph.maximum_bipartite_matching`. Pohlepno sparivanje s najbližom notom
+nije dovoljno: može potrošiti stvarnu notu koja je jedina mogućnost za neku drugu procjenu, pa
+daje manji $\mathrm{TP}$; po Bergeovu teoremu sparivanje je najveće točno kad nema
+proširujućeg puta. Zatim je $P = \mathrm{TP}/|\mathcal E|$, $R = \mathrm{TP}/|\mathcal R|$ i
+$F_1 = 2PR/(P+R)$.
+Za $\mathcal E = \emptyset$ preciznost nije definirana (vraća se `nan` uz upozorenje), a
+dogovorno je $F_1 = 0$; isto vrijedi za odziv kad je $\mathcal R = \emptyset$. Unison iste
+visine na dvjema žicama (odjeljak 4.1) jedna procjena može pokriti samo jednom, pa ograničava
+odziv za najviše 0,26 %. Test na 100 nasumičnih transkripcija daje iste $P$, $R$ i $F_1$ kao
+`mir_eval.transcription.precision_recall_f1_overlap` uz `offset_ratio=None` (Raffel i sur.,
+ISMIR 2014).
+
+**Zbrajanje preko snimki (prijedlog, čeka potvrdu tima).** `gitara.evaluate.pool_scores` zbraja
+$\mathrm{TP}$, $|\mathcal R|$ i $|\mathcal E|$ preko snimki prije dijeljenja (mikro-prosjek), pa
+svaka nota vrijedi jednako i snimka bez procjena ne čini mjeru nedefiniranom. Mikro-$F_1$ nije
+prosjek $F_1$ po snimkama. Predlažemo:
+
+1. Glavna mjera: mikro-$F_1$ za svakog od šest testnih gitarista u unakrsnoj provjeri;
+   izvještavaju se svih šest vrijednosti, njihov prosjek i raspon. Svaki fold vrijedi
+   jednako, a usporedba metoda čita se po gitaristima.
+2. Sporedna mjera, radi usporedbe s literaturom: srednji $F_1$ po snimkama, posebno za `comp` i
+   `solo`.
+3. Za analizu pogrešaka: $F_1$ i sparene note (`matches`) svake snimke.
 
 ## 7. Pisano i usmeno objašnjenje
 
