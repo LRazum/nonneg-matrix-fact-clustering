@@ -317,8 +317,10 @@ ovise odluke prije modela. Rezultati su u [results/data_checks/](../../results/d
    odrezanih uzoraka (vrijednosti $-32\,768$ i $32\,767$) i srednja vrijednost spektrograma $A$
    s projektnim parametrima, po snimci i po gitaristu. Zbog homogenosti KL-a
    ($D(cA\,\|\,cV)=c\,D(A\,\|\,V)$) glasnije snimke imaju veću težinu pri učenju predložaka.
-   Uz $\ell_1$-normirane stupce od $W$ glasnoća snimke prelazi u $H$, pa i prag aktivacije
-   ovisi o njoj. Normalizacija smije koristiti samo vrijednosti iste snimke.
+   Uz $\ell_1$-normirane stupce od $W$ glasnoća snimke prelazi u $H$; prag u
+   `gitara.transcribe.extract_notes` ipak se primjenjuje na $H$ podijeljen njegovim maksimumom
+   u snimci, pa prag sam po sebi ne ovisi o glasnoći. Normalizacija smije koristiti samo
+   vrijednosti iste snimke.
 2. **Poravnanje anotacija s mikrofonom.** Anotacije potječu iz heksafonskog pickupa. Funkcija
    početaka je spektralni tok: zbroj po binovima porasta $\log(1+\gamma|X|)$ između susjednih
    okvira, uz $N=1024$ (46,4 ms), korak 128 (5,8 ms) i $\gamma=100$. Za svaku snimku traži se
@@ -390,7 +392,8 @@ prozora jednake su onima iz prvog pokretanja `20261129T123344Z-data_checks-f8f36
    (i bilo kojeg praga do 30 puta). Spektrogram svake snimke podijeliti njegovom srednjom vrijednošću,
    $A \leftarrow A/\bar a$. Koristi samo tu snimku, ne koristi anotacije i jednako se
    primjenjuje na snimke za učenje i za test. Uklanja razliku od 31 puta u težini snimki u
-   funkciji cilja i čini prag aktivacije prenosivim među gitaristima. Ograničenje: snimka s
+   funkciji cilja pri učenju predložaka. (Prag aktivacije već je neovisan o glasnoći, jer
+   `extract_notes` dijeli $H$ maksimumom u snimci.) Ograničenje: snimka s
    mnogo tišine ima manju srednju vrijednost, pa se više pojača. Ako se to pokaže važnim,
    alternativa je srednja vrijednost glasnijih okvira; usporedba ide u A6 samo na gitaristima
    za učenje.
