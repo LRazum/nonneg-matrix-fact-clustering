@@ -14,8 +14,9 @@ uv run python -m experiments.data_checks --publish results/runs/<id>
 Prva naredba piše zapis pokretanja u `results/runs/<id>/` (izvan Gita), a druga kopira završeno
 pokretanje commitanog koda u ovu mapu, bez lokalnih apsolutnih putanja:
 
-- summary.json: zapis pokretanja (konfiguracija, okruženje, MD5 manifesta podataka) i sažetak
+- `results/data_checks/summary.json`: zapis pokretanja (konfiguracija, okruženje, MD5 manifesta podataka) i sažetak
   svih mjerenja;
-- tracks.csv: jedan redak po snimci.
+- `results/data_checks/tracks.csv`: jedan redak po snimci.
 
-**Stanje:** pokretanje još nije objavljeno.
+**Stanje:** objavljeno pokretanje `20261129T123344Z-data_checks-f8f368` (commit `43f275f`,
+čisto radno stablo, Python 3.12). Sažetak i prijedlozi su u metodologiji, odjeljak 4.3.
