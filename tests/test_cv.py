@@ -360,11 +360,20 @@ class ProvenanceTests(TemporaryDirectoryTestCase):
 
 
 class LoaderTests(TemporaryDirectoryTestCase):
+    def make_track(self, track_id: str, player: int, mode: str):
+        from gitara import data
+
+        audio_path = self.tmp / f"{track_id}.wav"
+        annotation_path = self.tmp / f"{track_id}.jams"
+        audio_path.write_bytes(b"audio")
+        annotation_path.write_bytes(b"annotation")
+        return data.Track(track_id, player, mode, audio_path, annotation_path)
+
     def test_loader_builds_cached_recordings_from_a_fake_dataset(self) -> None:
         from gitara import data
 
         tracks = [
-            data.Track(f"{p:02d}_BN1-100-C_{mode}", p, mode, Path("a.wav"), Path("a.jams"))
+            self.make_track(f"{p:02d}_BN1-100-C_{mode}", p, mode)
             for p in range(3) for mode in ("comp", "solo")
         ]
         audio = np.sin(2 * np.pi * 440 * np.arange(22050) / 22050) * 0.1
@@ -388,7 +397,7 @@ class LoaderTests(TemporaryDirectoryTestCase):
         from gitara import data
 
         tracks = [
-            data.Track(track_id, 4, "comp", Path("a.wav"), Path("a.jams"))
+            self.make_track(track_id, 4, "comp")
             for track_id in (*cv.SHIFTED_TRACKS, "04_BN1-100-C_comp")
         ]
         audio = np.sin(2 * np.pi * 440 * np.arange(22050) / 22050) * 0.1
@@ -398,6 +407,54 @@ class LoaderTests(TemporaryDirectoryTestCase):
                 mock.patch.object(data, "load_notes", return_value=notes):
             recordings, _, _ = cv.load_recordings(self.tmp / "raw", self.tmp / "cache")
         self.assertEqual([r.rec_id for r in recordings], ["04_BN1-100-C_comp"])
+
+    def test_full_fold_does_not_reuse_a_cached_subset(self) -> None:
+        from gitara import data
+
+        tracks = [self.make_track(f"{p:02d}_BN{i}-100-C_comp", p, "comp")
+                  for p in range(3) for i in (1, 2)]
+        audio = np.sin(2 * np.pi * 440 * np.arange(22050) / 22050) * 0.1
+        notes = (np.array([[0.2, 0.6]]), np.array([69.0]), np.array([2]))
+        config = small_config(methods=("frobenius",), max_iter=2, max_grid_rounds=0)
+        root, cache = self.tmp / "raw", self.tmp / "cache"
+
+        with mock.patch.object(data, "list_tracks", return_value=tracks), \
+                mock.patch.object(data, "load_audio", return_value=audio) as load_audio, \
+                mock.patch.object(data, "load_notes", return_value=notes):
+            subset, pitches, subset_key = cv.load_recordings(root, cache, limit_per_group=1)
+            first = cv.run_cv(subset, pitches, config, cache_root=cache, data_key=subset_key, folds=[0])
+
+            full, pitches, full_key = cv.load_recordings(root, cache)
+            second = cv.run_cv(full, pitches, config, cache_root=cache, data_key=full_key, folds=[0])
+
+        self.assertEqual(first["methods"]["frobenius"]["folds"]["0"]["pooled"]["n_tracks"], 1)
+        rows = second["methods"]["frobenius"]["folds"]["0"]["recordings"]
+        self.assertEqual([r["id"] for r in rows], [tracks[0].track_id, tracks[1].track_id])
+        self.assertNotEqual(full_key, subset_key)
+        self.assertEqual(load_audio.call_count, len(tracks))
+
+    def test_cache_is_invalidated_when_the_audio_or_annotations_change(self) -> None:
+        from gitara import data
+
+        track = self.make_track("00_BN1-100-C_comp", 0, "comp")
+        audio = np.sin(2 * np.pi * 440 * np.arange(22050) / 22050) * 0.1
+        original_notes = (np.array([[0.2, 0.6]]), np.array([69.0]), np.array([2]))
+        edited_notes = (np.array([[0.3, 0.6]]), np.array([69.0]), np.array([2]))
+        root, cache = self.tmp / "raw", self.tmp / "cache"
+
+        with mock.patch.object(data, "list_tracks", return_value=[track]), \
+                mock.patch.object(data, "load_audio", side_effect=(audio, 2 * audio, 2 * audio)), \
+                mock.patch.object(data, "load_notes",
+                                  side_effect=(original_notes, original_notes, edited_notes)):
+            original, _, original_key = cv.load_recordings(root, cache)
+            track.audio_path.write_bytes(b"new audio")
+            louder, _, louder_key = cv.load_recordings(root, cache)
+            track.annotation_path.write_bytes(b"new annotations")
+            edited, _, edited_key = cv.load_recordings(root, cache)
+
+        self.assertEqual(len({original_key, louder_key, edited_key}), 3)
+        np.testing.assert_allclose(louder[0].A, 2 * original[0].A)
+        np.testing.assert_array_equal(edited[0].intervals, edited_notes[0])
 
     def test_plan_counts_follow_the_actual_number_of_recordings(self) -> None:
         # 360 recordings minus the two shifted ones: 6 solves per recording.

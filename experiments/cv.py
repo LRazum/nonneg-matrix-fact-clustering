@@ -553,10 +553,7 @@ def load_recordings(
 
     params = {"sr": spectrogram.SAMPLE_RATE, "n_win": spectrogram.N_WIN, "hop": spectrogram.HOP,
               "f_max": spectrogram.F_MAX, "pitches": [int(p) for p in spectrogram.PITCHES]}
-    manifest = Path(DEFAULT_MANIFEST)
-    manifest_md5 = hashlib.md5(manifest.read_bytes()).hexdigest() if manifest.is_file() else None
-    data_key = _fingerprint(params, manifest_md5)
-    spec_dir = Path(cache_dir) / f"spec-{data_key}"
+    spec_dir = Path(cache_dir) / f"spec-{_fingerprint(params)}"
 
     tracks = [t for t in data.list_tracks(root) if t.track_id not in SHIFTED_TRACKS]
     if players is not None:
@@ -570,8 +567,13 @@ def load_recordings(
         tracks = kept
 
     recordings = []
+    selected = []
     for track in tracks:
-        path = spec_dir / f"{track.track_id}.npz"
+        track_key = _fingerprint(
+            data.md5_file(track.audio_path), data.md5_file(track.annotation_path),
+        )
+        selected.append((track.track_id, track.player, track.mode, track_key))
+        path = spec_dir / f"{track.track_id}-{track_key}.npz"
         if not path.is_file():
             y = data.load_audio(track, params["sr"])
             A, freqs, times = spectrogram.stft_magnitude(
@@ -585,6 +587,7 @@ def load_recordings(
                 track.track_id, track.player, track.mode, stored["A"], stored["freqs"],
                 stored["times"], params["hop"] / params["sr"], stored["R"], stored["intervals"],
                 stored["pitches"]))
+    data_key = _fingerprint(params, selected)
     return recordings, np.asarray(spectrogram.PITCHES, dtype=np.float64), data_key
 
 
