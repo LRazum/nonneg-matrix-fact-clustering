@@ -183,6 +183,39 @@ Na svih 360 snimki (2026-11-24): svaka ima 511 binova i 621–1969 okvira (14,4�
 se računa po snimci. Najveća vrijednost u $A$ je 368,5. Nijedna nota nije bez okvira i nijedna
 nije izvan raspona 40–88.
 
+### 4.3 Provjera pretprocesiranja (A4)
+
+`python -m experiments.data_checks` mjeri na svih 360 snimki, bez izmjene podataka, ono o čemu
+ovise odluke prije modela. Rezultati su u [results/data_checks/](../../results/data_checks/README.md).
+
+1. **Razina.** Vršna razina i RMS pohranjenog 16-bitnog signala mikrofona u dBFS, broj
+   odrezanih uzoraka (vrijednosti $-32\,768$ i $32\,767$) i srednja vrijednost spektrograma $A$
+   s projektnim parametrima, po snimci i po gitaristu. Zbog homogenosti KL-a
+   ($D(cA\,\|\,cV)=c\,D(A\,\|\,V)$) glasnije snimke imaju veću težinu pri učenju predložaka.
+   Uz $\ell_1$-normirane stupce od $W$ glasnoća snimke prelazi u $H$, pa i prag aktivacije
+   ovisi o njoj. Normalizacija smije koristiti samo vrijednosti iste snimke.
+2. **Poravnanje anotacija s mikrofonom.** Anotacije potječu iz heksafonskog pickupa. Funkcija
+   početaka je spektralni tok: zbroj po binovima porasta $\log(1+\gamma|X|)$ između susjednih
+   okvira, uz $N=1024$ (46,4 ms), korak 128 (5,8 ms) i $\gamma=100$. Za svaku snimku traži se
+   pomak do $\pm0{,}5$ s koji maksimizira kroskorelaciju toka s nizom anotiranih početaka (početci
+   bliži od 30 ms spajaju se), a za svaku notu vrh toka unutar $\pm50$ ms. Pomak je vrijeme
+   vrha toka minus anotirani početak. Sam detektor ima pristranost: na sintetičkom signalu s
+   poznatim početcima vrh toka dolazi oko 15 ms prije početka (centrirani prozor od 46 ms
+   „vidi” notu prije njezina središta). Zato se pristranost mjeri u istom pokretanju i
+   oduzima. Pomak se ispravlja samo ako je usporediv s tolerancijom od 50 ms.
+3. **Comp i solo:** broj nota u sekundi, polifonija (srednji broj istodobnih nota u okvirima
+   u kojima nešto svira, udio tišine) i raspon tonova.
+4. **Raspon tonova i savijanje žica:** najniža i najviša visina, broj nota po zaokruženom tonu
+   iz `PITCHES` i udio nota koje od najbližeg polutona odstupaju više od 25 i 40 centi.
+5. **Repertoar:** sviraju li svi gitaristi iste isječke.
+
+Popis snimki s pomaknutim anotacijama sada je `gitara.data.SHIFTED_TRACKS`, na jednom mjestu
+za sve pokretače. Prijedlog postupanja s poznatim greškama iz [opisa podataka](../../data/README.md)
+već koriste B5 i B6; tim ga potvrđuje u PR-u za A4.
+
+**Rezultati i odluke** (normalizacija, `PITCHES`, poravnanje) upisuju se ovdje nakon
+pokretanja na svim snimkama.
+
 ## 5. Provjera implementacije
 
 Na početku implementacije postaviti Python 3.12. Ovisnosti zaključati uz kod koji ih prvi koristi.

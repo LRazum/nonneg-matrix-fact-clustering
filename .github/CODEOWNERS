@@ -16,8 +16,10 @@
 /tests/test_spectrogram.py          @phantom5470
 /tests/test_evaluate.py             @phantom5470
 /tests/test_peaks.py                @phantom5470
+/tests/test_data_checks.py          @phantom5470
 /experiments/data_checks.py         @phantom5470
 /experiments/stft_sensitivity.py    @phantom5470
+/results/data_checks/               @phantom5470
 /data/                              @phantom5470
 /docs/plan/podjela/a-sara.md        @phantom5470
 
