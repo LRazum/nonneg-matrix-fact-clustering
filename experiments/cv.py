@@ -59,7 +59,8 @@ def default_axes() -> dict:
     added (or, if ``multiplicative``, multiplied) when an axis is extended.
     """
     return {
-        "theta": {"values": [0.1, 0.2, 0.3, 0.4, 0.5], "step": 0.1, "multiplicative": False,
+        # multiplicative: an additive step could never extend below 0.1 (theta must stay > 0)
+        "theta": {"values": [0.025, 0.05, 0.1, 0.2, 0.4], "step": 2.0, "multiplicative": True,
                   "lower": 0.0, "lower_open": True, "upper": 1.0, "include_none": False},
         "delta": {"values": [0.1, 0.2, 0.4], "step": 2.0, "multiplicative": True,
                   "lower": 0.0, "lower_open": True, "upper": None, "include_none": True},

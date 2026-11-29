@@ -99,6 +99,14 @@ class ExtensionTests(unittest.TestCase):
         self.assertEqual(cv._extension(self.delta, 0.4, 1), 0.8)
         self.assertEqual(cv._extension(self.delta, 0.1, -1), 0.05)
 
+    def test_default_theta_axis_extends_toward_zero_and_stops_at_one(self) -> None:
+        theta = cv.default_axes()["theta"]
+        cv.CVConfig().validate()
+        self.assertEqual(cv._extension(theta, min(theta["values"]), -1), 0.0125)  # never reaches 0
+        self.assertEqual(cv._extension(theta, 0.4, 1), 0.8)
+        self.assertEqual(cv._extension(theta, 0.8, 1), 1.0)  # clipped to the hard upper bound
+        self.assertIsNone(cv._extension(theta, 1.0, 1))
+
 
 def manual_recording(levels: dict[int, float]) -> tuple[cv.Recording, np.ndarray]:
     """One clean note on pitch 0 (level 1) and constant spurious activity on other pitches."""
