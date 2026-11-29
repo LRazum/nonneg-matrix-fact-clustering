@@ -37,6 +37,14 @@ class HistoryTests(unittest.TestCase):
                     self.assertEqual(stopped.n_iter, t)
                     self.assertEqual(stopped.objective, full.objective[: t + 1])
 
+    def test_zero_objective_takes_precedence_over_tolerance(self) -> None:
+        A = np.zeros((1, 1))
+        W0 = H0 = np.ones((1, 1))
+        stopped = fit([A], W0, [H0], objective="frobenius", tol=2)
+        self.assertEqual(stopped.objective, (0.5, 0.0))
+        self.assertEqual(stopped.stop_reason, "zero_objective")
+        self.assertIsNone(stopping_iteration(stopped.objective, tol=2))
+
 
 class SetupTests(unittest.TestCase):
     def test_masked_start_marks_unlabelled_pitches_inactive(self) -> None:

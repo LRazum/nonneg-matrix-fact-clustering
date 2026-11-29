@@ -81,13 +81,14 @@ def max_relative_increase(history: Sequence[float]) -> float:
 
 
 def stopping_iteration(history: Sequence[float], tol: float) -> int | None:
-    """Iteration at which ``fit(..., tol=tol)`` stops, or None if not within the history.
+    """First iteration where ``fit(..., tol=tol)`` would stop because of the tolerance.
 
-    Mirrors the rule in ``fit``: stop after the first iteration whose objective does not
-    increase and whose relative drop is below ``tol``.
+    Return None if the history ends before that happens or the objective reaches zero first.
     """
     for t in range(1, len(history)):
         previous, current = history[t - 1], history[t]
+        if previous == 0 or current == 0:
+            return None
         if current <= previous and (previous - current) / previous < tol:
             return t
     return None
