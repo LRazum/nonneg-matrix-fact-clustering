@@ -14,6 +14,14 @@ $H\in\mathbb{R}_{\geq0}^{r\times n}$ njihove težine. Model je $A\approx WH$;
 $\operatorname{rank}(WH)\leq r$. Navesti što retci, stupci i unutarnja dimenzija znače za
 odabrane podatke. Ako kod pohranjuje uzorke po retcima, izričito objasniti transponiranje.
 
+Za prepisivanje gitare koristimo iste oznake kao seminar: $i$ je frekvencijski bin (redak od
+$A$ i $W$), $j$ vremenski okvir (stupac od $A$ i $H$), $k$ ton, odnosno komponenta (stupac od
+$W$, redak od $H$), $\tau$ indeks uzorka, $N$ duljina prozora i $L$ korak STFT-a. Korak nije
+$H$ jer je $H$ matrica aktivacija. Imaginarna jedinica piše se uspravno, $\mathrm{i}$, i
+pojavljuje se samo u $\omega_N = e^{-2\pi\mathrm{i}/N}$. Početak note je $t^{\mathrm{on}}$, a
+vrijeme okvira $t_j$. U kodu se korak zove `hop`, a indeksi u docstringovima mogu imati druga
+imena; značenje je isto.
+
 Objasniti aditivne kombinacije, konus generiran komponentama, kompresiju niskim rangom,
 odnos prema skraćenom SVD-u i PCA-u te ograničenja interpretabilnosti. Nenegativni faktori
 ne moraju biti jedinstveni, rijetki ni semantički smisleni.
@@ -97,6 +105,123 @@ u povijesti. Nerast iz izvornog dokaza odnosi se na točna multiplikativna pravi
 pretpostavkama. U kodu su porasti mogući zbog zaštite ε ili aritmetike s pomičnim zarezom.
 Ograničenja stacionarnosti opisuje [Gillis, odjeljak 3.1.2](https://arxiv.org/abs/1401.5226v2).
 
+Za mjerenje udaljenosti od stacionarnosti `gradients` vraća $\nabla_W f$ i svaki
+$\nabla_{H_b} f$. Uz $R_b = \mathbf 1 - A_b\oslash WH_b$ za KL, s nulom na mjestima gdje
+je $A_b=0$, i $R_b = WH_b - A_b$ za $\tfrac12\|A_b-WH_b\|_F^2$, vrijedi
+$\nabla_{H_b} f = W^TR_b$ i $\nabla_W f = \sum_b R_bH_b^T$. `stationarity` vraća
+$\|\min(W,\nabla_W f)\|_F$ i $\bigl(\sum_b\|\min(H_b,\nabla_{H_b} f)\|_F^2\bigr)^{1/2}$.
+Za $x\ge0$ vrijedi $\min(x,g)=0$ točno kada su $g\ge0$ i $xg=0$. Obje su vrijednosti
+zato nula točno u točki koja zadovoljava uvjete prvog reda (KKT) na nenegativnom ortantu.
+To je nužan uvjet, a ne dokaz lokalnog minimuma: za Frobeniusov cilj točka $W=0$, $H=0$
+zadovoljava uvjete, a nije lokalni minimum. Sama mjera mijenja se pri preskaliranju $WD$,
+$D^{-1}H$, koje čuva $WH$. Zato je `stationarity` zadano računa u uravnoteženom prikazu, u
+kojem stupac $k$ od $W$ i redak $k$ od $H$ (preko svih blokova) imaju jednaku $\ell_2$-normu.
+Taj je prikaz isti za svaku pozitivnu dijagonalnu $D$, pa rezultat ne ovisi o skaliranju.
+Uz $\ell_1$-normalizaciju iz `fit` elementi od $W$ su reda $1/m$, pa je
+$\min(W,\nabla_W f)\le W$ umjetno malen, a ostaci za $W$ i $H$ nisu usporedivi. Komponenta s
+nul-stupcem u $W$ ili nul-retkom u $H$ ne preskalira se. Test provjerava gradijente središnjim
+razlikama, a multiplikativna pravila kao skalirane gradijentne korake s koracima
+$\eta = H\oslash(W^T\mathbf 1)$ i $W\oslash(\mathbf 1H^T)$ za KL te
+$H\oslash(W^TWH)$ i $W\oslash(WHH^T)$ za Frobenius.
+
+### 2.3 Ponašanje na stvarnim spektrogramima (B5)
+
+Brojevi u ovom odjeljku potječu iz pokretanja `20261126T081632Z-convergence-f0a504`
+(`python -m experiments.convergence`, commit `df7d34b`, čisto radno stablo, jedna BLAS
+dretva). Ranije pokretanje `20261125T092016Z-convergence-6f2ff9` (commit `eb94a59`) dalo je
+iste povijesti funkcije cilja; razlikuje se samo mjerenje vremena. Slike i sažetak zapisa nalaze se u mapi
+[results/convergence/](../../results/convergence/README.md). Učitani su samo gitaristi 0–4;
+gitarist 5 (testni u ovom foldu) nije učitan. Svaka postavka pokrenuta je za KL i Frobenius,
+za ε jednak $10^{-12}$, $10^{-9}$ i 0 te za sjemena 0, 1 i 2. Svako pokretanje ima `tol=0`, pa
+jedna povijest pokazuje gdje bi `fit` stao za svaku toleranciju.
+
+- **Bez nadzora:** snimka `00_BN1-129-Eb_comp` ($511\times962$), $r=49$, $W_0$ i $H_0$ iz
+  $U(0{,}5;\,1{,}5)$, 2000 iteracija.
+- **Učenje s maskom:** 20 snimki, po dvije za svaki par gitarista 0–4 i načina (sjeme odabira 0),
+  ukupno 26 438 okvira. $H_0$ je maska iz klavirske role s pozadinskim retkom. $W_0$ je iz
+  $U(0{,}5;\,1{,}5)$ za 38 označenih tonova i pozadinu; ostalih 11 tonova ima nul-stupac.
+  Ovo je zamjena za C3 prema njegovom planu, a ne konačna metoda. 200 iteracija.
+- **Transkripcija:** ista snimka kao bez nadzora, koja nije u uzorku za učenje. $W$ je fiksan i
+  jednak predlošcima iz učenja s maskom s istim ciljem i sjemenom. $H_0$ ima jedinice za
+  nenulte predloške, prema planu C2. Ažurira se samo $H$, 1000 iteracija.
+
+Opažanja su empirijska i vrijede za ove podatke i početke:
+
+1. Ni u jednom od 54 pokretanja funkcija cilja nije porasla. To je u skladu s nerastom točnih
+   pravila (L3, teoremi 1 i 2), ali to opažanje nije dokaz.
+2. Povijesti za tri vrijednosti ε jednake su bit po bit. Pokretač to provjerava za svaku
+   postavku, cilj i sjeme, a rezultat je u sažetku (`eps_histories_identical`). Donja granica
+   ε, dakle, ni u jednom pokretanju nije promijenila izračun, a uz ε = 0 nijedno pokretanje nije
+   palo. Izvedeno pravilo ovdje je jednako izvornom. Uz ε = 0 nulti nazivnik uz nenulti faktor
+   i brojnik prekinuo bi izvođenje, pa se to nije dogodilo; element s nultim faktorom ili s
+   nultim brojnikom i nazivnikom (npr. neaktivni tonovi s maskom) pravilo ne mijenja. Ovaj
+   rezultat zato ne govori što ε radi kad nazivnik nije pozitivan; to pokrivaju sintetički
+   testovi u `tests/test_nmf.py`.
+3. Iteracija u kojoj relativni pad prvi put padne ispod tolerancije, uz raspon po sjemenima. U
+   zagradi je koliko je vrijednost cilja u toj iteraciji veća od vrijednosti u posljednjoj
+   iteraciji:
+
+   | Postavka | Cilj | $10^{-3}$ | $10^{-4}$ | $10^{-5}$ |
+   |---|---|---|---|---|
+   | Bez nadzora | KL | 117–132 | 481–588 (2,8–5,0 %) | 1545, 1879, iza 2000 |
+   | Bez nadzora | Frobenius | 259–297 | 1499–1953 (0,4–5,3 %) | iza 2000 |
+   | S maskom | KL | 15 | 27–29 (0,12–0,22 %) | 58–95 |
+   | S maskom | Frobenius | 30–34 | 68–73 (0,34 %) | 165–171 |
+   | Transkripcija | KL | 23 | 46 (0,17 %) | 88 |
+   | Transkripcija | Frobenius | 35 | 84–86 (0,52–0,55 %) | 210–217 |
+
+   Relativni padovi KL-a i Frobeniusa nisu u istim jedinicama, pa se brojevi iteracija dvaju
+   ciljeva ne uspoređuju izravno. Razlika do posljednje iteracije nije udaljenost od optimuma.
+   Bez nadzora relativni pad po iteraciji nije monoton, pa pravilo zaustavljanja može stati na
+   privremenom usporavanju. Kod transkripcije, gdje je problem po $H$ konveksan, pad glatko
+   opada.
+4. Bez nadzora različita sjemena završavaju na različitim vrijednostima: KL od 3109,7 do 3177,4,
+   a Frobenius od 1114,0 do 1125,4 nakon 2000 iteracija. To je u skladu s nekonveksnošću
+   punog problema. S maskom se završne vrijednosti razlikuju najviše 0,03 % (KL) i 0,12 %
+   (Frobenius).
+5. Vrijeme je okvirno, jer računalo nije bilo izolirano za mjerenje. Prosjek po iteraciji
+   cijelog pokretanja (medijan po sjemenima i ε, jedna dretva, uključuje izračun cilja u
+   svakoj iteraciji):
+
+   | Postavka | KL | Frobenius |
+   |---|---|---|
+   | Bez nadzora | 23,1 ms | 14,3 ms |
+   | S maskom | 613 ms | 120 ms |
+   | Transkripcija | 18,3 ms | 4,6 ms |
+
+   Udio izračuna cilja mjeri se na završnim faktorima: medijan od pet izračuna cilja
+   podijeljen je medijanom od pet cijelih iteracija iz istih faktora, istim funkcijama kao u
+   `fit`. Udio je 0,69 za KL s maskom, 0,58–0,60 za KL bez nadzora i 0,64–0,80 za KL u
+   transkripciji. Za Frobenius je 0,39–0,48, a u transkripciji 0,61–0,68. Izračun KL cilja
+   dakle nosi većinu vremena KL iteracije. Uz linearni rast s brojem okvira KL iteracija s
+   maskom na cijelom skupu za učenje jednog folda (oko 390 000 okvira) trajala bi oko 9 s.
+6. Bez nadzora iteracija na kraju traje dulje od prosjeka: 28 ms prema 23 ms za KL i 46 ms
+   prema 14 ms za Frobenius. Pravila elemente približavaju nuli, ali ih ne postavljaju na nulu
+   (svojstvo „nule ostaju nule” vrijedi samo za početne nule). Takvi elementi postaju
+   subnormalni brojevi, a račun s njima je spor. Na kraju Frobeniusovog pokretanja bez
+   nadzora 886–1049 od 25 039 elemenata od $W$ i 412–465 elemenata od $H$ subnormalni su; kod
+   KL-a ih je 27–44 u $W$ i 207–268 u $H$. S maskom subnormalnih elemenata nema, a u
+   transkripciji ih ima 164–257 u $H$. Prvo pokretanje mjerilo je zato pogrešan udio: vrijeme
+   cilja na završnim faktorima dijelilo je prosjekom iteracija cijelog pokretanja, pa je za
+   Frobenius bez nadzora udio bio veći od 1.
+7. Uz podatke `fit` je dodatno zauzeo najviše 73 MiB pri učenju s maskom (KL, 103 MiB
+   podataka) i 32 MiB bez nadzora. Za cijeli fold to treba ponovno izmjeriti.
+
+**Prijedlog za Z2** (#24); ovo je prijedlog, a ne odluka:
+
+- učenje predložaka: `tol` $=10^{-4}$, uz `max_iter` $=200$ kao gornju granicu. S maskom je
+  vrijednost cilja pri tom zaustavljanju 0,12–0,34 % iznad vrijednosti nakon 200 iteracija;
+- transkripcija: `tol` $=10^{-5}$, uz `max_iter` $=500$, jer je jedna snimka jeftina. Pri tom
+  zaustavljanju vrijednost cilja je 0,03–0,12 % iznad vrijednosti nakon 1000 iteracija;
+- ε ostaje $10^{-12}$: ovdje nije utjecao, a štiti od dijeljenja nulom;
+- razmotriti rjeđi izračun funkcije cilja u `fit`, jer on nosi 58–80 % vremena KL iteracije.
+  To mijenja pravilo zaustavljanja, pa traži odluku tima, izmjenu B2 i testove;
+- subnormalne elemente za sada ne dirati. Uz predložene tolerancije učenje s maskom ih nema,
+  a u transkripciji je usporenje malo. Postavljanje malih elemenata na nulu promijenilo bi
+  pravilo i jamstvo nerasta, pa bi tražilo izvod i odluku tima;
+- brojeve iteracija provjeriti na cijelom foldu kada postoje C3 i C4, jer je ovdje uzorak od 20
+  snimki.
+
 ## 3. Izvod odabranog algoritma
 
 Nakon odabira algoritma izvesti njegova stvarna ažuriranja iz funkcije cilja, umjesto pukog
@@ -141,7 +266,7 @@ divergencija je homogena, $D(cA\,\|\,cV)=c\,D(A\,\|\,V)$, pa bi normalizacija pr
 težinu snimki u funkciji cilja. Najveće vrijednosti snimki razlikuju se oko 17 puta; odluka o
 normalizaciji pripada provjeri pretprocesiranja (A4).
 
-`gitara.data.load_notes` vraća note iz anotacija `note_midi` kao intervale $[t_0, t_0+d]$ u
+`gitara.data.load_notes` vraća note iz anotacija `note_midi` kao intervale $[t^{\mathrm{on}}, t^{\mathrm{on}}+d]$ u
 sekundama, izvorne necijele MIDI visine i žice 0–5, sortirano po početku. Zaokruživanje visina
 na tonove iz `PITCHES` dio je klavirske role (A2). Postupanje s poznatim greškama (dvije snimke
 s pomaknutim anotacijama, unisoni i duplikati na susjednim žicama) predlaže se u issueu #7 i
@@ -150,21 +275,21 @@ s pomaknutim anotacijama, unisoni i duplikati na susjednim žicama) predlaže se
 ### 4.2 Spektrogram i klavirska rola (A2)
 
 `gitara.spectrogram.stft_magnitude` računa amplitudni spektrogram
-$A_{kt}=\bigl|\sum_{n=0}^{N-1} w[n]\,y[tH+n-N/2]\,e^{-2\pi i kn/N}\bigr|$, gdje je
-$w[n]=\tfrac12-\tfrac12\cos(2\pi n/N)$ periodični Hannov prozor, a signal je s obje strane
-dopunjen s $N/2$ nula. Okvir $t$ centriran je na uzorku $tH$, pa je
-$t_j = jH/f_s$; to je zajedničko sučelje iz [podjele rada](PODJELA.md). Implementacija koristi
+$a_{ij}=\bigl|\sum_{\tau=0}^{N-1} g[\tau]\,y[jL+\tau-N/2]\,\omega_N^{\,i\tau}\bigr|$, gdje je
+$g[\tau]=\tfrac12-\tfrac12\cos(2\pi \tau/N)$ periodični Hannov prozor, a signal je s obje strane
+dopunjen s $N/2$ nula. Okvir $j$ centriran je na uzorku $jL$, pa je
+$t_j = jL/f_s$; to je zajedničko sučelje iz [podjele rada](PODJELA.md). Implementacija koristi
 `numpy.fft.rfft`, a test je uspoređuje sa `scipy.signal.stft` (podudaranje do $10^{-9}$).
 
 Početni parametri (konačan izbor u A6) su $f_s = 22\,050$ Hz, $N = 2048$ (92,9 ms),
-$H = 512$ (23,2 ms, preklapanje 75 %) i $f_{\max} = 5{,}5$ kHz, pa je
+$L = 512$ (23,2 ms, preklapanje 75 %) i $f_{\max} = 5{,}5$ kHz, pa je
 $\Delta f = f_s/N \approx 10{,}77$ Hz i $m = 511$ binova. Ispod granice ostaje 66 harmonika
 tona E2 (82,4 Hz), 6 harmonika tona A5 (880 Hz, najviši ton u anotacijama) i 4 harmonika tona E6
 (1318,5 Hz, vrh raspona `PITCHES`). Polustepen ispod oko 181 Hz uži je od jednog bina (kod E2
 iznosi 4,9 Hz), pa se susjedni duboki tonovi razlikuju po višim harmonicima, a ne po osnovnoj
 frekvenciji. Dulji prozor poboljšao bi frekvencijsku, a pogoršao vremensku rezoluciju.
 
-Amplituda se ne normalizira: sinus amplitude $a$ točno na frekvenciji bina daje $a\sum_n w[n]/2$.
+Amplituda se ne normalizira: sinus amplitude $c$ točno na frekvenciji bina daje $c\sum_\tau g[\tau]/2 = cN/4$.
 Model $A\approx WH$ pretpostavlja da se amplitude nota zbrajaju. Za kompleksne spektre to vrijedi
 točno, a za module vrijedi samo nejednakost trokuta $|X_1+X_2|\le|X_1|+|X_2|$; jednakost je
 približna kad se spektri ne preklapaju. Kod tonova s zajedničkim harmonicima (npr. oktava) zbroj
@@ -173,8 +298,8 @@ modula može precijeniti stvarni spektar. Test to ilustrira na dvama udaljenim s
 kraj signala razlijevaju energiju po svim binovima.
 
 `gitara.spectrogram.piano_roll` vraća logičku matricu $R\in\{0,1\}^{K\times n}$ s
-$R_{kt}=1$ ako neka nota visine $\lfloor p+\tfrac12\rfloor=\texttt{PITCHES}[k]$ zadovoljava
-$t_0\le t_j<t_0+d$. Note izvan raspona `PITCHES` (MIDI 40–88, $K = 49$) izostavljaju se uz
+$R_{kj}=1$ ako neka nota visine $\lfloor p+\tfrac12\rfloor=\texttt{PITCHES}[k]$ zadovoljava
+$t^{\mathrm{on}}\le t_j<t^{\mathrm{on}}+d$. Note izvan raspona `PITCHES` (MIDI 40–88, $K = 49$) izostavljaju se uz
 upozorenje s njihovim brojem. Najkraća nota traje 0,029 s, dulje od koraka od 23,2 ms, pa svaka
 nota pokriva barem jedan okvir.
 
@@ -320,10 +445,10 @@ odziv za najviše 0,26 %. Test na 100 nasumičnih transkripcija daje iste $P$, $
 `mir_eval.transcription.precision_recall_f1_overlap` uz `offset_ratio=None` (Raffel i sur.,
 ISMIR 2014).
 
-**Zbrajanje preko snimki (prijedlog, čeka potvrdu tima).** `gitara.evaluate.pool_scores` zbraja
-$\mathrm{TP}$, $|\mathcal R|$ i $|\mathcal E|$ preko snimki prije dijeljenja (mikro-prosjek), pa
+**Zbrajanje preko snimki (dogovoreno u PR-u #49, 2026-11-25).** `gitara.evaluate.pool_scores`
+zbraja $\mathrm{TP}$, $|\mathcal R|$ i $|\mathcal E|$ preko snimki prije dijeljenja (mikro-prosjek), pa
 svaka nota vrijedi jednako i snimka bez procjena ne čini mjeru nedefiniranom. Mikro-$F_1$ nije
-prosjek $F_1$ po snimkama. Predlažemo:
+prosjek $F_1$ po snimkama. Tim je potvrdio:
 
 1. Glavna mjera: mikro-$F_1$ za svakog od šest testnih gitarista u unakrsnoj provjeri;
    izvještavaju se svih šest vrijednosti, njihov prosjek i raspon. Svaki fold vrijedi
@@ -331,6 +456,9 @@ prosjek $F_1$ po snimkama. Predlažemo:
 2. Sporedna mjera, radi usporedbe s literaturom: srednji $F_1$ po snimkama, posebno za `comp` i
    `solo`.
 3. Za analizu pogrešaka: $F_1$ i sparene note (`matches`) svake snimke.
+
+Uz svaki broj u seminaru i na slajdovima piše koja je to mjera. Odluka se prenosi i u plan
+eksperimenata Z2 (#24).
 
 ## 7. Pisano i usmeno objašnjenje
 

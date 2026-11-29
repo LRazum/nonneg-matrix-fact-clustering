@@ -237,6 +237,25 @@ Sve radi samo na gitaristima za učenje, nikad na testnom.
 4. Utjecaj ε: vrijednosti $10^{-12}$ i $10^{-9}$ te bez ε gdje je to sigurno.
 5. `python -m experiments.convergence` sa zapisom podrijetla; slike i JSON u `results/`.
 
+**Stanje (2026-11-26):** provedeno pokretanje `20261126T081632Z-convergence-f0a504`. Rezultati i
+prijedlog za Z2 nalaze se u [metodologiji](../METHODOLOGY.md), odjeljak 2.3, a slike u mapi
+[results/convergence/](../../../results/convergence/README.md). Odstupanja od plana:
+
+1. Dodana je i transkripcija (fiksni $W$, ažurira se samo $H$), jer korak 3 traži prijedlog i za
+   nju.
+2. Učenje s maskom koristi zamjenu za C3 prema njegovom planu: uzorak od 20 snimki gitarista
+   0–4, a ne cijeli fold. Gitarist 5 nije učitan.
+3. Dvije snimke s pomaknutim anotacijama izostavljene su vlastitom konstantom dok `gitara.data`
+   nema `EXCLUDED_TRACKS` (prijedlog u #7).
+4. Dva ranija pokretanja istog dana prekinuta su i zapisana kao neuspjela, s razlogom: prvo zbog
+   nepotrebno dugog učenja s maskom i opterećenog računala, drugo zbog dodavanja transkripcije.
+5. Nakon pregleda (#53) udio izračuna cilja mjeri se prema iteraciji na istim završnim
+   faktorima, a zapis broji subnormalne elemente. Pokretanje `20261125T092016Z-convergence-6f2ff9`
+   dalo je iste povijesti, ali pogrešan udio. Pokretanje `20261125T203400Z-convergence-98e123`
+   prekinuto je prije kraja i ostalo je lokalno, u stanju `running`; ništa iz njega nije
+   korišteno. Ni `20261126T071737Z-convergence-864fbd` (commit `d703163`) nije korišten, jer je
+   još imao pogrešan udio.
+
 ## B6: konvergencija i stabilnost (#28)
 
 1. **KL prema Frobeniusu:**
@@ -248,9 +267,65 @@ Sve radi samo na gitaristima za učenje, nikad na testnom.
    - kosinusna sličnost istog tona kroz sjemena i kroz foldove (maska fiksira permutaciju);
    - kod NMF-a bez nadzora na jednoj snimki pokaži nejedinstvenost: komponente se uparuju
      tek nakon permutacije (Hungarian) i skaliranja. To je eksperimentalna ilustracija
-     Mislavove matematike.
+     Mislavove matematike. Taj dio i udaljenost od stacionarnosti (korak 3) ne čekaju C3:
+     `python -m experiments.stability` sparuje stupce od $W$ svih parova sjemena, za sliku
+     s prvim sjemenom kao proizvoljnom referencom, i mjeri `stationarity` na početku i na
+     kraju. Kontrola ranog zaustavljanja je isto pokretanje uz `--tol 0`.
+   - `python -m experiments.template_stability` uspoređuje predloške naučene s maskom kroz
+     sjemena i foldove. Dok C3 nije spojen, uči ih zamjenska funkcija `learn_masked`
+     (početak iz plana C3 i `fit`); kad C3 stigne, mijenja se samo ona.
 3. **Udaljenost od stacionarnosti** na kraju: npr. $\|\min(H,\nabla_Hf)\|$. Usporedi s onim
-   što je dokazano. Nerast je teorem, a mala udaljenost na kraju je opažanje.
+   što je dokazano. Nerast je teorem, a mala udaljenost na kraju je opažanje. Mjera je
+   `gitara.nmf.stationarity`, uz gradijente iz `gitara.nmf.gradients` (opis u
+   [metodologiji](../METHODOLOGY.md), odjeljak 2.2).
+
+**Stanje (2026-11-27):** proveden je dio koji ne čeka cijele foldove. Zaključci su opažanja,
+a ne teoremi. Sva pokretanja su iz commita `c32cd53`, na čistom stablu i s jednom BLAS dretvom.
+Slike i sažetci zapisa su u [results/stability/](../../../results/stability/README.md) i
+[results/template_stability/](../../../results/template_stability/README.md).
+
+- **Bez nadzora:** `20261127T142405Z-stability-0153e3`, 10 sjemena, `tol` $10^{-4}$, najviše
+  2000 iteracija.
+  - KL staje nakon 373–593 iteracija, a Frobenius nakon 1380–2000.
+  - Završne vrijednosti su KL 3181,3–3286,4 i Frobenius 1027,5–1238,7.
+  - Nakon Hungarian sparivanja srednja kosinusna sličnost s prvim sjemenom je 0,83–0,90, a bez
+    sparivanja 0,05–0,15. Sličnost iznad 0,99 ima samo 12–20 (KL) i 9–17 (Frobenius) od 49
+    komponenti. Podaci nisu točno ranga 49, pa različita sjemena dolaze do različitih
+    približnih faktorizacija iste matrice.
+  - Prvo sjeme nije neobično. Po svih 45 parova sjemena srednja sparena sličnost je 0,80–0,90
+    (KL) i 0,81–0,88 (Frobenius), a prosjek svakog sjemena prema ostalima 0,83–0,86 (KL) i
+    0,85–0,86 (Frobenius).
+  - Uravnotežena udaljenost od stacionarnosti na kraju podijeljena s $\|A\|_F$ iznosi za KL
+    0,09–0,21 ($W$) i 0,09–0,15 ($H$), a za Frobenius 0,020–0,028 i 0,028–0,043. KL i
+    Frobenius nisu u istim jedinicama, pa se te vrijednosti ne uspoređuju izravno. Relativni
+    pad ispod $10^{-4}$ dakle ne znači blizinu stacionarne točke.
+- **Kontrola ranog zaustavljanja:** `20261127T143014Z-stability-bc26ec`, isti početci, `tol=0` i
+  točno 2000 iteracija.
+  - Raspon završnih vrijednosti smanjuje se s 3,3 % na 2,9 % (KL, 3089,4–3177,4) i s 20,6 % na
+    15,0 % (Frobenius, 1027,5–1182,0).
+  - Srednja sparena sličnost po svim parovima je 0,82–0,92 (KL) i 0,81–0,88 (Frobenius).
+    Sličnost iznad 0,99 ima 14–26 (KL) i 10–16 (Frobenius) od 49 komponenti.
+  - Udaljenost od stacionarnosti kod KL-a pada na 0,04–0,12 ($W$) i 0,04–0,09 ($H$) od
+    $\|A\|_F$, a kod Frobeniusa ostaje 0,018–0,029 i 0,029–0,043.
+  - Rano zaustavljanje dakle objašnjava samo manji dio razlika. Sjemena i nakon 2000 iteracija
+    završavaju u različitim točkama.
+- **S maskom:** `20261127T144648Z-template_stability-7a9d17`.
+  - Postavke: 12 snimki (po jedna za svaki par gitarista i načina), 6 foldova, 3 sjemena,
+    `tol` $10^{-4}$. Uzorak uključuje sve gitariste, jer svaki fold izostavlja drugog, pa su
+    snimke testnog gitarista jednog folda u skupu za učenje ostalih. Ništa iz ovog pokretanja
+    ne služi za odabir parametara. Zamjena za C3 daje isti $W$ kao `learn_templates` iz #52.
+  - Kroz sjemena je medijan kosinusne sličnosti po tonu 1,0. Najmanji medijan po tonu je 0,9995
+    (KL) i 0,989 (Frobenius).
+  - Kroz foldove je medijan 0,97 (KL) i 0,97 (Frobenius). Najniži su rijetko označeni tonovi,
+    npr. MIDI 71 kod KL-a (0,70) i MIDI 40 kod Frobeniusa (0,60). Svaki fold uči iz 10 snimki,
+    a svaka dva folda dijele 8 snimki. Medijan se odnosi na predloške naučene na tako
+    preklopljenim skupovima.
+- Pokretanje `20261125T100918Z-stability-28d39b` mjerilo je stacionarnost uz
+  $\ell_1$-normalizaciju iz `fit` i ne koristi se (vidi #50). Pokretanja od 2026-11-25
+  (`638725`, `ef8b7e`) imaju iste faktore, ali bez sparivanja svih parova i relativne
+  stacionarnosti. Pokretanja od 2026-11-26 (`6215d1`, `1f50aa`, `a2b6a4`, commit `e075606`)
+  dala su iste brojke, ali su njihovi lokalni zapisi izgubljeni, pa su ponovljena.
+- Ostaju cijeli foldovi s `learn_templates` i usporedba vremena transkripcije (korak 1).
 
 **Gotovo kada:** slike konvergencije i stabilnosti imaju identifikatore pokretanja; zaključci su
 u nacrtu poglavlja; sva sjemena su prikazana, ne samo povoljna.
@@ -259,10 +334,14 @@ u nacrtu poglavlja; sva sjemena su prikazana, ne samo povoljna.
 
 Nacrt iz B4 dopuni:
 
-1. **Uvjeti optimalnosti:** gradijenti, KKT i primjer $(0,0)$.
+1. **Uvjeti optimalnosti:** gradijenti, KKT i primjer $(0,0)$. Objasni i vezu
+   $\min(x, g) = x - \max(0, x-g)$ za $x\geq 0$: to je ostatak projiciranog gradijentnog
+   koraka duljine 1.
 2. **Multiplikativna pravila:** izvod, svojstva i ručno izračunata iteracija.
 3. **Dokaz nerasta:** cijeli dokaz za KL i skica za Frobenius.
 4. **Praktični detalji:** ε, normalizacija, zaustavljanje i složenost, uz rezultate iz B5 i B6.
+   Uz sličnost predložaka kroz foldove navedi da se 8 od 10 snimki za učenje preklapa za svaki
+   par foldova.
 
 Svaka tvrdnja u kodu (npr. „funkcija cilja ne raste”) ima pripadajući test ili pokretanje.
 
