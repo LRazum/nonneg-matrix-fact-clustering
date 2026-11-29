@@ -279,7 +279,7 @@ prijedlog za Z2 nalaze se u [metodologiji](../METHODOLOGY.md), odjeljak 2.3, a s
    `gitara.nmf.stationarity`, uz gradijente iz `gitara.nmf.gradients` (opis u
    [metodologiji](../METHODOLOGY.md), odjeljak 2.2).
 
-**Stanje (2026-11-26):** proveden je dio koji ne čeka cijele foldove. Zaključci su opažanja,
+**Stanje (2026-11-27):** proveden je dio koji ne čeka cijele foldove. Zaključci su opažanja,
 a ne teoremi. Sva pokretanja su iz commita `c32cd53`, na čistom stablu i s jednom BLAS dretvom.
 Slike i sažetci zapisa su u [results/stability/](../../../results/stability/README.md) i
 [results/template_stability/](../../../results/template_stability/README.md).
@@ -317,7 +317,9 @@ Slike i sažetci zapisa su u [results/stability/](../../../results/stability/REA
   - Kroz sjemena je medijan kosinusne sličnosti po tonu 1,0. Najmanji medijan po tonu je 0,9995
     (KL) i 0,989 (Frobenius).
   - Kroz foldove je medijan 0,97 (KL) i 0,97 (Frobenius). Najniži su rijetko označeni tonovi,
-    npr. MIDI 71 kod KL-a (0,70) i MIDI 40 kod Frobeniusa (0,60).
+    npr. MIDI 71 kod KL-a (0,70) i MIDI 40 kod Frobeniusa (0,60). Svaki fold uči iz 10 snimki,
+    a svaka dva folda dijele 8 snimki. Medijan se odnosi na predloške naučene na tako
+    preklopljenim skupovima.
 - Pokretanje `20261125T100918Z-stability-28d39b` mjerilo je stacionarnost uz
   $\ell_1$-normalizaciju iz `fit` i ne koristi se (vidi #50). Pokretanja od 2026-11-25
   (`638725`, `ef8b7e`) imaju iste faktore, ali bez sparivanja svih parova i relativne
@@ -332,10 +334,14 @@ u nacrtu poglavlja; sva sjemena su prikazana, ne samo povoljna.
 
 Nacrt iz B4 dopuni:
 
-1. **Uvjeti optimalnosti:** gradijenti, KKT i primjer $(0,0)$.
+1. **Uvjeti optimalnosti:** gradijenti, KKT i primjer $(0,0)$. Objasni i vezu
+   $\min(x, g) = x - \max(0, x-g)$ za $x\geq 0$: to je ostatak projiciranog gradijentnog
+   koraka duljine 1.
 2. **Multiplikativna pravila:** izvod, svojstva i ručno izračunata iteracija.
 3. **Dokaz nerasta:** cijeli dokaz za KL i skica za Frobenius.
 4. **Praktični detalji:** ε, normalizacija, zaustavljanje i složenost, uz rezultate iz B5 i B6.
+   Uz sličnost predložaka kroz foldove navedi da se 8 od 10 snimki za učenje preklapa za svaki
+   par foldova.
 
 Svaka tvrdnja u kodu (npr. „funkcija cilja ne raste”) ima pripadajući test ili pokretanje.
 

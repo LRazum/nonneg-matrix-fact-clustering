@@ -16,5 +16,6 @@ Pokretanje `20261127T144648Z-template_stability-7a9d17` (commit `c32cd53`, čist
 - `results/template_stability/template_stability.png`: srednja kosinusna sličnost predloška istog tona kroz sjemena
   (medijan po foldovima) i kroz foldove (prvo sjeme), po MIDI visini.
 
-Uzorak uključuje sve gitariste, jer svaki fold izostavlja drugog; ništa iz njega ne služi za
-odabir parametara. Tumačenje je u [planu B6](../../docs/plan/podjela/b-lovro.md).
+Uzorak uključuje sve gitariste, jer svaki fold izostavlja drugog. Svaki fold uči iz 10 snimki,
+a svaka dva folda dijele 8 snimki, pa se sličnost odnosi na predloške iz preklopljenih skupova
+za učenje. Uzorak služi za opis stabilnosti. Tumačenje je u [planu B6](../../docs/plan/podjela/b-lovro.md).
