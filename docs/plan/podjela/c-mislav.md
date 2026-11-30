@@ -183,6 +183,8 @@ Testni gitarist nikad ne sudjeluje u izboru hiperparametara.
    foldovima.
 5. **Predmemorija i nastavak:**
    - aktivacije i predlošci spremaju se unutar results/runs/;
+   - pretprocesirana snimka koristi ključ iz postavki STFT-a i kontrolnih zbrojeva zvuka i
+     anotacija. Ključ pokusa obuhvaća i stvarni odabir snimki;
    - zapisivanje je atomsko, a ponovno pokretanje preskače gotovo;
    - svako pokretanje ima zapis podrijetla (`gitara.provenance`).
 6. **Proračun.** KL učenje na velikom foldu može trajati desetke minuta. Na računalu s 8 GB
