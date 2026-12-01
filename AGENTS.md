@@ -39,8 +39,9 @@ Svaka nit sadrži matematiku, kod, eksperimente, seminar i slajdove. Pregled ide
 A pregledava B, B pregledava C, a C pregledava A.
 
 Za implementaciju koristimo **Python 3.12** i dodajemo ovisnosti kad ih kod zatreba (ADR-0006).
-Način učenja predložaka, parametri STFT-a i hiperparametri još su otvoreni. Tim vodi seminar,
-prezentaciju i raspored izvan repozitorija (ADR-0005). Primjer ili prijedlog metode ne pretvaraj
+Način učenja predložaka, parametri STFT-a i hiperparametri još su otvoreni. Tim piše seminar
+i prezentaciju na Overleafu i vodi raspored izvan repozitorija; završni PDF-ovi spremaju se u
+`materijali/` (ADR-0005). Primjer ili prijedlog metode ne pretvaraj
 u prihvaćenu odluku. Jezgra NMF-a opisana je u metodologiji i pokrivena sintetičkim testovima.
 
 ## 2. Znanstvena i numerička pravila
@@ -102,8 +103,8 @@ u prihvaćenu odluku. Jezgra NMF-a opisana je u metodologiji i pokrivena sinteti
   neke prekršaje otkriva naknadno.
   Lovro je 2026-10-15 izričito odobrio spajanje bez pregleda drugog člana za početni PR #1
   s grane `codex/seminar-workflow` i za prijevod u PR-u #2 s grane `codex/croatian-project-docs`,
-  zatim 2026-10-29 za PR #4 s grane `lovro/ai-authorship`, a 2026-11-05 za podjelu rada u PR-u #39 s
-  grane `lovro/podjela-rada`. To su iznimke samo za navedene parove broja i grane, a ne tuđa
+  zatim 2026-10-29 za PR #4 s grane `lovro/ai-authorship`, 2026-11-05 za podjelu rada u PR-u #39 s
+  grane `lovro/podjela-rada`, a 2026-12-01 za README u PR-u #69 s grane `lovro/readme-materijali`. To su iznimke samo za navedene parove broja i grane, a ne tuđa
   odobrenja. Ostali PR-ovi slijede redovno pravilo. Pogledaj datirane dodatke zapisa ADR-0002.
 - AI alati rade commit/push, otvaraju PR-ove/issuee, objavljuju preglede/komentare ili šalju
   poruke samo uz korisnikovo ovlaštenje za tu radnju. Ovlaštenje ostaje valjano unutar
@@ -128,7 +129,8 @@ struktura opisane su u [tijeku rada](docs/plan/PIPELINE.md).
 Planirana područja: `src/` za višekratno upotrebljiv Python kod, `tests/` za numeričke provjere,
 `experiments/` za ponovljiva izvođenja, `data/` za lokalne ulaze i njihov opis i `results/` za
 rezultate, uključujući slike i tablice za seminar. Stvaraj ih kada imaju koristan sadržaj.
-Tim vodi materijale za predaju izvan repozitorija. Istraživanje u bilježnici mora se povezati
+Tekst seminara i prezentacije nastaje na Overleafu, a izvezeni PDF-ovi za predaju idu u
+`materijali/`. Istraživanje u bilježnici mora se povezati
 s ponovljivim izvođenjem.
 
 - Pristupne podatke i osobne postavke ne spremaj u Git. Zasad nije potreban API ključ.

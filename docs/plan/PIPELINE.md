@@ -56,10 +56,11 @@ tests/                               projektni testovi
 experiments/                         reproducibilne ulazne točke eksperimenata (`python -m experiments.<naziv>`)
 data/                                README i manifest GuitarSeta; sirove datoteke su izvan Gita
 results/                             odabrane slike i sažeci pokretanja; results/runs/ je izvan Gita
+materijali/                          završni PDF-ovi seminara i prezentacije (izvor na Overleafu)
 ```
 
-Planirane mape uvode se kada za njih postoji stvaran sadržaj. Tim vodi materijale za predaju
-izvan repozitorija.
+Planirane mape uvode se kada za njih postoji stvaran sadržaj. Tekst seminara i
+prezentacije nastaje na Overleafu; završni PDF-ovi spremaju se u `materijali/`.
 Provjerite integraciju s aplikacijom prije tvrdnje da je Codex završni hook aktivan.
 
 ## Provjere dostupne pri postavljanju
