@@ -85,6 +85,7 @@ class FindingsTests(unittest.TestCase):
         for number, branch in (
             (1, "codex/seminar-workflow"), (2, "codex/croatian-project-docs"), (4, "lovro/ai-authorship"),
             (39, "lovro/podjela-rada"),
+            (69, "lovro/readme-materijali"),
         ):
             with self.subTest(number=number, branch=branch):
                 authorized = merged(number, [])
