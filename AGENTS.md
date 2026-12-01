@@ -155,6 +155,7 @@ uv run python -m gitara.data download  # preuzima GuitarSet (~0,7 GB) i provjera
 uv run python -m experiments.convergence  # B5: konvergencija na stvarnim spektrogramima
 uv run python -m experiments.stability  # B6: nejedinstvenost i stacionarnost bez nadzora
 uv run python -m experiments.template_stability  # B6: stabilnost predložaka s maskom
+uv run python -m experiments.templates_compare  # C3: masked NMF naspram prosječnih spektara, harmonici predložaka
 gh issue list --label finding --state open
 ```
 

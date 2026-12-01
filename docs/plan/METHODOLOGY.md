@@ -487,6 +487,17 @@ prosjek $F_1$ po snimkama. Tim je potvrdio:
 Uz svaki broj u seminaru i na slajdovima piše koja je to mjera. Odluka se prenosi i u plan
 eksperimenata Z2 (#24).
 
+### 6.2 Razvojna usporedba predložaka (C3)
+
+[Opis usporedbe i reprodukcije](../../results/templates_compare/README.md) razlikuje izvorno
+pokretanje iz #62 od reprodukcije u zaključanom Pythonu 3.12. Usporedba na unutarnjim
+podjelama (0, 1) i (2, 3) ne daje procjenu vanjskog testnog F1. Postavka odabrana na istim
+validacijskim snimkama daje optimističan rezultat; zasebno se prikazuje unaprijed fiksna
+postavka. Maskirani model ima pozadinu, a prosječni predlošci je nemaju, pa se uspoređuju
+cijeli postupci. Harmonijsko obogaćenje koristi zbroj amplituda predloška, ne fizikalnu
+energiju signala. Uz sažetak i sliku objavljuje se detaljni comparison.json koji omogućuje
+provjeru brojeva po snimci i tonu. Izbor postupka za C5 ostaje otvoren u Z2.
+
 ## 7. Pisano i usmeno objašnjenje
 
 Seminar povezuje problem, matricu, funkciju cilja, izvod, kod, eksperimente i zaključke.

@@ -64,6 +64,7 @@ experiments/
   stability.py         B  nejedinstvenost i udaljenost od stacionarnosti (B6)
   template_stability.py B stabilnost predložaka s maskom kroz sjemena i foldove (B6)
   cv.py                C  unakrsna provjera po gitaristu za sve metode
+  templates_compare.py C  masked NMF naspram prosječnih spektara, harmonici predložaka (C3)
   errors.py            C  analiza pogrešaka
 data/                  README i manifest kontrolnih zbrojeva; sirovi podaci izvan Gita
 results/               odabrane tablice i slike; results/runs/ izvan Gita
