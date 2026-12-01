@@ -110,9 +110,9 @@ Model $A\approx WH$ taj spektrogram opisuje kao zbroj spektralnih predložaka. $
 \toprule
 Status & Što možeš tvrditi\\\midrule
 Dogovoreno & Tema GuitarSet transkripcije; amplitudni spektrogram; generalizirana KL divergencija; multiplikativna pravila; test po izostavljenom gitaristu; note kao jedinica evaluacije; Frobenius i spektralni vrhovi kao reference.\\
-Lokalno implementirano & Učitavanje i provjera podataka, STFT, klavirska rola, blokovna KL i Frobeniusova jezgra, gradijenti, mjera stacionarnosti i zapis podrijetla.\\
-Lokalno provedeno & B5: ponašanje funkcije cilja. B6: usporedba sjemena, stacionarnosti i stabilnosti predložaka na uzorcima.\\
-Razrađeno u planu & Konačno učenje predložaka, izlučivanje nota, ugniježđena provjera i završna usporedba triju metoda. Lokalna mapa \texttt{src/gitara} ne sadrži konačne module za transkripciju, predloške ni evaluaciju.\\
+Implementirano (\texttt{main}) & Učitavanje i provjera podataka, STFT, klavirska rola, blokovna KL i Frobeniusova jezgra, gradijenti, mjera stacionarnosti, zapis podrijetla, učenje predložaka (\texttt{gitara.templates}), izlučivanje nota (\texttt{gitara.transcribe}), notni $F_1$ (\texttt{gitara.evaluate}) i pokretač ugniježđene provjere (\texttt{experiments.cv}). Spektralni vrhovi (\texttt{gitara.peaks}) su u PR-u \#68.\\
+Provedeno & B5: ponašanje funkcije cilja. B6: usporedba sjemena, stacionarnosti i stabilnosti predložaka na uzorcima. A4: provjera predobrade. C3: razvojna usporedba maske i prosjeka na dva unutarnja folda. A6: osjetljivost STFT-a na jednom unutarnjem foldu.\\
+Predloženo (Z2, ADR-0007) & Protokol završnog pokretanja: normalizacija po snimci, maskirani predlošci, $K=49$, tolerancije, mreža hiperparametara, sjemena i opisna statistika. Završna usporedba triju metoda (C5) još nije pokrenuta.\\
 Još za provjeru & Konačni hiperparametri, predobrada i postupanje s poznatim greškama; završni rezultati i tvrdnje u materijalima izvan repozitorija.\\
 \bottomrule
 \end{tabularx}
@@ -637,7 +637,7 @@ nula točno kad su ispunjeni odgovarajući uvjeti prvoga reda. Za masku se slobo
 \lesson{Kako iz anotacija naučiti predloške}{templates}
 \textbf{Bez nadzora:} slobodno učenje $W,H$ može dati dobre spektralne komponente, ali ne zna koja je nota koji stupac. Dvije komponente mogu dijeliti spektar jedne note. Za transkripciju moramo povezati komponente s visinama.
 
-\textbf{Maskirano učenje, razrađena mogućnost.} Anotacije pretvori u $R_{kj}=1$ kad nota visine $p_k$ traje u središtu okvira $t_j$. U sadašnjem kodu interval je $t_{\rm on}\leq t_j<t_{\rm off}$, a visina se zaokružuje s $\lfloor p+1/2\rfloor$.
+\textbf{Maskirano učenje (\texttt{gitara.templates.learn\_templates}).} Anotacije pretvori u $R_{kj}=1$ kad nota visine $p_k$ traje u središtu okvira $t_j$. U sadašnjem kodu interval je $t_{\rm on}\leq t_j<t_{\rm off}$, a visina se zaokružuje s $\lfloor p+1/2\rfloor$.
 Od $R$ napravi masku $M$, uz mogući dodatni pozadinski redak pun jedinica. Rješavaj
 \[
  \min_{W,H_b\geq0}\sum_b\D(A_b\|WH_b),\quad
@@ -647,24 +647,24 @@ Početni $H_{0,b}=M_b$ ima nule na zabranjenim mjestima. Multiplikativna pravila
 
 \textbf{Zašto pozadina?} Okvir može sadržavati šum ili zamiranje koje anotacija ne pokriva. Ako su sve aktivacije toga okvira zabranjene, model daje nulti stupac, a pozitivan podatak uzrokuje beskonačan KL cilj. Svugdje dopuštena pozadina s pozitivnim početnim predloškom osigurava početnu pokrivenost; nije jamstvo savršenog razdvajanja šuma.
 
-\textbf{Nedostupan ton.} Ton bez označenog okvira u skupu za učenje nema informaciju za učenje. U zamjenskom kodu dobiva nulti predložak i ostaje neaktivan; to treba prijaviti. Nije dopušteno naučiti ga iz testnih anotacija.
+\textbf{Nedostupan ton.} Ton bez označenog okvira u skupu za učenje nema informaciju za učenje. U \texttt{learn\_templates} dobiva nulti predložak i ostaje neaktivan; to treba prijaviti. Nije dopušteno naučiti ga iz testnih anotacija.
 
-\textbf{Druga mogućnost iz plana:} prosjek normaliziranih spektara okvira u kojima svira samo jedna visina. Jednostavno je, ali zahtijeva dovoljno takvih okvira. Maskirani NMF može koristiti i polifone okvire, uz ovisnost o anotacijama i nejedinstvenosti.
+\textbf{Druga mogućnost (\texttt{average\_templates}):} prosjek normaliziranih spektara okvira u kojima svira samo jedna visina. Jednostavno je, ali zahtijeva dovoljno takvih okvira. Maskirani NMF može koristiti i polifone okvire, uz ovisnost o anotacijama i nejedinstvenosti. Obje su u kodu. Razvojna usporedba C3 (\#62) na dva unutarnja folda dala je za KL malu razliku u korist maske (oko $+0{,}01$ do $+0{,}03$ $F_1$), a za Frobenius predznak ovisi o postavci. ADR-0007 predlaže masku; odluka je dio Z2.
 
 \begin{say}
 „Maska uvodi nadzor i veže indeks komponente uz oznaku tona. Učenje je i dalje optimizacija faktora. Dokaz nerasta primjenjujemo na dopušteni nosač, a ne tvrdimo da smo time riješili puni NMF bez ograničenja.”
 \end{say}
 \checkq{Što bi se dogodilo s nenultim spektrom šuma u okviru u kojem je cijeli $H$ zabranjen?}
-\src{Plan C3; \texttt{experiments.convergence.masked\_start}; zamjena \texttt{learn\_masked}; vlastita formalizacija iz stare skripte. Konačan izbor učenja ostaje otvoren.}
+\src{\texttt{gitara.templates} (C3, \#52 i \#62); vlastita formalizacija iz stare skripte. Konačan izbor učenja ostaje za Z2 (ADR-0007).}
 
 \lesson{Od aktivacija do popisa nota}{decode}
 Na novoj snimci anotacije ne sudjeluju u procjeni. Naučeni $W$ fiksiramo i rješavamo
 \[
  H^*\in\mathop{\arg\min}_{H\geq0}\D(A\|WH)
 \]
-istim korakom po $H$, bez ažuriranja $W$. U planu je početni $H$ jednak 1 za dostupne predloške i 0 za neaktivne. Pozadinski redak može sudjelovati u optimizaciji, ali ne postaje nota.
+istim korakom po $H$, bez ažuriranja $W$ (\texttt{gitara.transcribe.activations}). U kodu je početni $H$ jednak 1 za dostupne predloške i 0 za neaktivne. Pozadinski redak može sudjelovati u optimizaciji, ali ne postaje nota.
 
-\textbf{Planirani postupak C2} prvih $K$ redaka dijeli \emph{jednim zajedničkim maksimumom tonskih aktivacija po snimci}:
+\textbf{Postupak C2} (\texttt{gitara.transcribe.extract\_notes}) prvih $K$ redaka dijeli \emph{jednim zajedničkim maksimumom tonskih aktivacija po snimci}:
 \[
  c=\max_{k\leq K,j}h_{kj},\quad
  \widehat h_{kj}=h_{kj}/c\ (c>0),\quad
@@ -675,17 +675,17 @@ Ako je $c=0$, nema predviđenih nota. Svaki najveći niz uzastopnih jedinica u r
  t_{\rm on}=t_s,\quad
  t_{\rm off}=\begin{cases}t_{e+1},&e<n-1,\\t_e+L/f_s,&e=n-1.\end{cases}
 \]
-Indeksi su ovdje $0,\ldots,n-1$. Odbacuje se trajanje manje od $d_{\min}$. Opcionalni prag porasta $\delta$ dijeli segment pri ponovljenom trzaju iste visine. To je dodatno pravilo dekodiranja, a ne dio NMF funkcije cilja.
+Indeksi su ovdje $0,\ldots,n-1$. Odbacuje se trajanje manje od $d_{\min}$. Opcionalni prag porasta $\delta$ dijeli segment pri ponovljenom trzaju iste visine: rez je ispred okvira u kojem porast premašuje $\delta$ i lokalni je maksimum porasta, ali samo ako je od prošlog reza aktivacija barem jednom prestala rasti (porast $\le0$). To je dodatno pravilo dekodiranja, a ne dio NMF funkcije cilja.
 
 \textbf{Primjer.} Uz korak 0,02 s i aktivnost jedne visine u okvirima $2,3,4$, nota traje $[0{,}04,0{,}10)$ s, odnosno 0,06 s. Za $d_{\min}=0{,}08$ s odbacuje se. To je ilustracija, ne odabir parametra.
 
 \textbf{Učinak praga.} Visok prag često uklanja lažne note, ali propušta slabije. Nizak prag često povećava odziv i broj lažnih detekcija. Konačan smjer učinka na $F_1$ mora se izmjeriti. Zajednički maksimum čuva omjere tonova, ali vrlo jak ton može potisnuti slabe. Normiranje svakog retka zasebno bilo bi drugo pravilo s drugim ponašanjem.
 
 \begin{care}
-Ovo je specifikacija iz plana C2, a ne tvrdnja da konačan modul već postoji u ovoj kopiji. $H$ ne daje automatski početke i krajeve nota, posebno kod ponovljenih udaraca.
+Ovo opisuje \texttt{extract\_notes} u kodu. $H$ ne daje automatski početke i krajeve nota, posebno kod ponovljenih udaraca.
 \end{care}
 \checkq{Zašto se prag i minimalno trajanje podešavaju prema notnom $F_1$, a ne samo KL cilju?}
-\src{Plan C2 i sučelja u podjeli rada; ilustrativni račun trajanja.}
+\src{\texttt{gitara.transcribe} (C2); ilustrativni račun trajanja.}
 
 \lesson{Kako pošteno testirati novoga gitarista}{cv}
 GuitarSet ima šest gitarista, označenih $0,\ldots,5$. Slučajno razdvajanje okvira ili snimki može ostaviti istoga gitarista u učenju i testu. To ne odgovara pitanju o novom gitaristu, a susjedni okviri još su i jako ovisni.
@@ -738,7 +738,7 @@ Rubne slučajeve s praznim skupovima treba izričito definirati u evaluacijskom 
 
 \textbf{Počeci i krajevi nisu ista metrika.} ADR definira tolerancije početka i visine. Ako se krajevi ne provjeravaju, duga pogrešna nota može dobiti pogodak na početku. Dodatna metrika s krajem mora biti zasebno označena. U \texttt{mir\_eval} zadana provjera uključuje krajeve; za ignoriranje krajeva potrebno je \texttt{offset\_ratio=None}. Inače je zadana tolerancija kraja veća od dviju vrijednosti: 50 ms i 20\% referentnog trajanja. Provjeri stvarnu konfiguraciju prije citiranja rezultata.
 
-\textbf{Agregacija.} Prosjek $F_1$ po snimkama nije isto što i $F_1$ iz ukupnih $TP,FP,FN$. Prosjek po gitaristima jednako ponderira šest osoba. Reci što koristiš. Okvirni $F_1$ mjeri aktivnost po vremenskim okvirima i druga je mjera od notnoga $F_1$.
+\textbf{Agregacija.} Prosjek $F_1$ po snimkama nije isto što i $F_1$ iz ukupnih $TP,FP,FN$. Prosjek po gitaristima jednako ponderira šest osoba. Dogovor (PR \#49 i ADR-0007): mikro-$F_1$ za svakog gitarista, zatim jednako ponderiran prosjek šest gitarista. Okvirni $F_1$ mjeri aktivnost po vremenskim okvirima i druga je mjera od notnoga $F_1$.
 
 \checkq{Ako jednu točnu notu predvidiš dvaput, koliko je najviše $TP$? Kako ostatak utječe na preciznost?}
 \src{ADR-0003; [S4], \texttt{match\_notes} i \texttt{precision\_recall\_f1\_overlap}; vlastiti račun primjera.}
@@ -749,7 +749,7 @@ Rubne slučajeve s praznim skupovima treba izričito definirati u evaluacijskom 
 \item Ni u jednom pokretanju cilj nije porastao. To je empirijska potpora, a ne zamjena za dokaz.
 \item Povijesti za $\varepsilon\in\{0,10^{-12},10^{-9}\}$ jednake su bit po bit. Zaštita u tim pokretanjima nije promijenila rezultat; ne zaključuj da nikada nije potrebna.
 \item Bez nadzora nakon 2000 iteracija KL je 3109,7--3177,4 za tri sjemena. Različiti završeci slažu se s nekonveksnošću; nisu dokaz različitih lokalnih minimuma.
-\item Učenje s maskom koristilo je 20 snimki i zamjensku implementaciju prema planu C3. To nije završno učenje na svim vanjskim foldovima.
+\item Učenje s maskom koristilo je 20 snimki i zamjensku implementaciju prema planu C3 (daje isti $W$ kao kasniji \texttt{learn\_templates}). To nije završno učenje na svim vanjskim foldovima.
 \end{itemize}
 
 \textbf{B6: bez nadzora.} Izvođenje \texttt{20261127T142405Z-stability-0153e3}, commit \texttt{c32cd53}; 10 sjemena, jedna snimka $511\times962$, $r=49$, \texttt{tol} $=10^{-4}$. Komponente se sparuju po kosinusnoj sličnosti:

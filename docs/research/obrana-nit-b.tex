@@ -181,7 +181,7 @@ $f_{\max}=5500$ Hz & $m=511$ frekvencijskih binova\\
 \begin{itemize}
 \item Razina: srednja vrijednost $A$ razlikuje se \textbf{31 puta} između najtiše i najglasnije snimke. Zbog homogenosti KL-a glasnija snimka više vuče predloške. Prijedlog: $A\leftarrow A/\bar a$ po snimci (čeka odluku tima).
 \item Poravnanje anotacija s mikrofonom: nakon oduzimanja pristranosti detektora preostaje oko 3 ms, ispod praga 10 ms, pa se ne ispravlja. Dvije poznate snimke s pomakom od oko 0,3--0,4 s izostavljaju se.
-\item Pratnja: medijan 3,0 istodobne note; solo: 1,06. Tonovi 82--88 nemaju nijednu notu (prijedlog $K=42$).
+\item Pratnja: medijan 3,0 istodobne note; solo: 1,06. Tonovi 82--88 nemaju nijednu notu. Prijedlog $K=42$ iz A4 je povučen (\#71); ADR-0007 zadržava $K=49$, jer promjena $K$ mijenja inicijalizaciju, a izbacivanje tonova prema anotacijama svih gitarista gleda i testne podatke.
 \item \textbf{Svi gitaristi sviraju isti repertoar.} Izostavljeni gitarist znači nov svirač i snimka, ne nova glazba.
 \end{itemize}
 
@@ -190,7 +190,7 @@ Procijenjena nota smije se spariti s referentnom ako je početak unutar 50 ms i 
 \[
 P=\frac{TP}{N_{\rm est}},\quad R=\frac{TP}{N_{\rm ref}},\quad F_1=\frac{2PR}{P+R}=\frac{2TP}{2TP+FP+FN}.
 \]
-Primjer: 10 referenci, 12 procjena, 8 parova $\Rightarrow$ $P=2/3$, $R=0{,}8$, $F_1=16/22\approx0{,}73$. Preko snimki se zbrajaju $TP$, $N_{\rm ref}$, $N_{\rm est}$ pa se tek onda dijeli (mikro-prosjek, dogovor iz PR-a \#49).
+Primjer: 10 referenci, 12 procjena, 8 parova $\Rightarrow$ $P=2/3$, $R=0{,}8$, $F_1=16/22\approx0{,}73$. Preko snimki se zbrajaju $TP$, $N_{\rm ref}$, $N_{\rm est}$ pa se tek onda dijeli (mikro-$F_1$, dogovor iz PR-a \#49). To se radi zasebno za svakog gitarista; završni broj je jednako ponderiran prosjek šest mikro-$F_1$.
 
 Referentna metoda \textbf{spektralnih vrhova} (A6): bez učenja, note iz najjačih vrhova spektra. Slaba je kad je harmonik jači od osnovnog tona (oktavne pogreške).
 
@@ -226,7 +226,7 @@ Na novoj snimci $W$ je fiksan: $H^*\in\argmin_{H\ge0}\D(A\|WH)$, isti korak po $
 \item tonske retke podijeli \emph{jednim} maksimumom po snimci (prag ne ovisi o glasnoći);
 \item okvir je aktivan ako je normirana aktivacija $\ge\theta$;
 \item svaki niz uzastopnih aktivnih okvira u retku $k$ je nota tona $k$;
-\item opcionalno: novi trzaj iste note (porast veći od $\delta$, lokalni maksimum porasta, a između je aktivacija barem jednom pala) dijeli niz;
+\item opcionalno: novi trzaj iste note (porast veći od $\delta$, lokalni maksimum porasta, a od prošlog reza aktivacija je barem jednom prestala rasti, tj. porast $\le0$) dijeli niz;
 \item odbaci note kraće od $d_{\min}$.
 \end{enumerate}
 
@@ -793,7 +793,7 @@ Izračun KL \emph{cilja} (logaritmi po elementima) nosi 58--80\,\% vremena KL it
 \item[Što je test na neviđenom gitaristu?] Njegove snimke ne sudjeluju ni u učenju $W$ ni u izboru $(\theta,\delta,d_{\min})$. Repertoar je isti, pa to nije test nove glazbe.
 \item[Zašto dva kruga provjere?] Unutarnji bira, vanjski mjeri. Izbor na testu daje optimističnu procjenu.
 \item[Zašto ne samo rekonstrukcijska pogreška?] Dobra rekonstrukcija može imati oktavne pogreške i loše granice nota.
-\item[Kako se računa $F_1$?] Sparivanje jedan na jedan (početak 50 ms, visina 50 centi), $F_1=2TP/(2TP+FP+FN)$, mikro-prosjek preko snimki.
+\item[Kako se računa $F_1$?] Sparivanje jedan na jedan (početak 50 ms, visina 50 centi), $F_1=2TP/(2TP+FP+FN)$. $TP$, $FP$ i $FN$ zbrajaju se preko snimki unutar gitarista (mikro-$F_1$), a zatim se uzima jednako ponderiran prosjek šest gitarista.
 \item[Koliki je vaš $F_1$?] „Pokretač unakrsne provjere je spojen, ali u stanju na kojem sam učio završna tablica još nije objavljena.” (Ako postoji do obrane, nauči je.)
 \end{description}
 
