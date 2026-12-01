@@ -1,0 +1,4418 @@
+{
+  "id": "20261201T194758Z-stft_sensitivity-9f1087",
+  "name": "stft_sensitivity",
+  "status": "ok",
+  "started": "2026-12-01T19:47:58+00:00",
+  "command": [
+    "python",
+    "-m",
+    "experiments.stft_sensitivity",
+    "--root",
+    "<local path>"
+  ],
+  "config": {
+    "data": "GuitarSet 1.1.0, audio_mono-mic, data/README.md",
+    "settings": [
+      [
+        2048,
+        512
+      ],
+      [
+        2048,
+        256
+      ],
+      [
+        4096,
+        512
+      ],
+      [
+        4096,
+        256
+      ]
+    ],
+    "sample_rate": 22050,
+    "f_max": 5500.0,
+    "magnitude": "STFT magnitude, no level normalization",
+    "test_player": 5,
+    "validation_player": 4,
+    "tracks_per_group": 3,
+    "selection_seed": 0,
+    "validation_per_group": null,
+    "excluded": [
+      "04_BN3-154-E_comp",
+      "04_Jazz1-200-B_comp"
+    ],
+    "train_tracks": [
+      "00_Jazz2-187-F#_comp",
+      "00_Rock1-130-A_comp",
+      "00_Rock3-148-C_comp",
+      "00_BN1-129-Eb_solo",
+      "00_BN1-147-Gb_solo",
+      "00_BN2-131-B_solo",
+      "01_Jazz2-187-F#_comp",
+      "01_Rock1-130-A_comp",
+      "01_SS2-107-Ab_comp",
+      "01_Jazz3-137-Eb_solo",
+      "01_Rock1-130-A_solo",
+      "01_Rock2-142-D_solo",
+      "02_Funk1-97-C_comp",
+      "02_Rock2-142-D_comp",
+      "02_Rock3-148-C_comp",
+      "02_BN1-147-Gb_solo",
+      "02_Jazz3-137-Eb_solo",
+      "02_SS1-100-C#_solo",
+      "03_BN2-131-B_comp",
+      "03_BN3-154-E_comp",
+      "03_Rock3-148-C_comp",
+      "03_BN2-131-B_solo",
+      "03_Funk2-108-Eb_solo",
+      "03_Jazz2-187-F#_solo"
+    ],
+    "validation_tracks": [
+      "04_BN1-129-Eb_comp",
+      "04_BN1-129-Eb_solo",
+      "04_BN1-147-Gb_comp",
+      "04_BN1-147-Gb_solo",
+      "04_BN2-131-B_comp",
+      "04_BN2-131-B_solo",
+      "04_BN2-166-Ab_comp",
+      "04_BN2-166-Ab_solo",
+      "04_BN3-119-G_comp",
+      "04_BN3-119-G_solo",
+      "04_BN3-154-E_solo",
+      "04_Funk1-114-Ab_comp",
+      "04_Funk1-114-Ab_solo",
+      "04_Funk1-97-C_comp",
+      "04_Funk1-97-C_solo",
+      "04_Funk2-108-Eb_comp",
+      "04_Funk2-108-Eb_solo",
+      "04_Funk2-119-G_comp",
+      "04_Funk2-119-G_solo",
+      "04_Funk3-112-C#_comp",
+      "04_Funk3-112-C#_solo",
+      "04_Funk3-98-A_comp",
+      "04_Funk3-98-A_solo",
+      "04_Jazz1-130-D_comp",
+      "04_Jazz1-130-D_solo",
+      "04_Jazz1-200-B_solo",
+      "04_Jazz2-110-Bb_comp",
+      "04_Jazz2-110-Bb_solo",
+      "04_Jazz2-187-F#_comp",
+      "04_Jazz2-187-F#_solo",
+      "04_Jazz3-137-Eb_comp",
+      "04_Jazz3-137-Eb_solo",
+      "04_Jazz3-150-C_comp",
+      "04_Jazz3-150-C_solo",
+      "04_Rock1-130-A_comp",
+      "04_Rock1-130-A_solo",
+      "04_Rock1-90-C#_comp",
+      "04_Rock1-90-C#_solo",
+      "04_Rock2-142-D_comp",
+      "04_Rock2-142-D_solo",
+      "04_Rock2-85-F_comp",
+      "04_Rock2-85-F_solo",
+      "04_Rock3-117-Bb_comp",
+      "04_Rock3-117-Bb_solo",
+      "04_Rock3-148-C_comp",
+      "04_Rock3-148-C_solo",
+      "04_SS1-100-C#_comp",
+      "04_SS1-100-C#_solo",
+      "04_SS1-68-E_comp",
+      "04_SS1-68-E_solo",
+      "04_SS2-107-Ab_comp",
+      "04_SS2-107-Ab_solo",
+      "04_SS2-88-F_comp",
+      "04_SS2-88-F_solo",
+      "04_SS3-84-Bb_comp",
+      "04_SS3-84-Bb_solo",
+      "04_SS3-98-C_comp",
+      "04_SS3-98-C_solo"
+    ],
+    "methods": [
+      "kl",
+      "peaks"
+    ],
+    "cv": {
+      "methods": [
+        "kl",
+        "frobenius"
+      ],
+      "template_method": "masked",
+      "background": true,
+      "max_iter": 200,
+      "tol": 0.0001,
+      "seed": 0,
+      "max_grid_rounds": 3,
+      "axes": {
+        "theta": {
+          "values": [
+            0.025,
+            0.05,
+            0.1,
+            0.2,
+            0.4
+          ],
+          "step": 2.0,
+          "multiplicative": true,
+          "lower": 0.0,
+          "lower_open": true,
+          "upper": 1.0,
+          "include_none": false
+        },
+        "delta": {
+          "values": [
+            0.1,
+            0.2,
+            0.4
+          ],
+          "step": 2.0,
+          "multiplicative": true,
+          "lower": 0.0,
+          "lower_open": true,
+          "upper": null,
+          "include_none": true
+        },
+        "dmin": {
+          "values": [
+            0.0,
+            0.03,
+            0.06,
+            0.1
+          ],
+          "step": 0.03,
+          "multiplicative": false,
+          "lower": 0.0,
+          "lower_open": false,
+          "upper": null,
+          "include_none": false
+        }
+      }
+    },
+    "selection": "best mean per-recording F1 on the validation player (optimistic, for comparison only)"
+  },
+  "seeds": [
+    0
+  ],
+  "data_manifest": {
+    "path": "data/manifest.csv",
+    "md5": "201aab8145f7e5937da4ad1b4c1e77a3"
+  },
+  "git": {
+    "commit": "51d01b347678ff24ad40c64ee346a8161205f5e2",
+    "dirty": false,
+    "diff": null
+  },
+  "environment": {
+    "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 12,
+    "threads": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    },
+    "packages": {
+      "contourpy": "1.4.0",
+      "cycler": "0.12.1",
+      "decorator": "5.3.1",
+      "fonttools": "4.68.0",
+      "gitara": "0.1.0",
+      "kiwisolver": "1.5.1",
+      "matplotlib": "3.11.2",
+      "mir_eval": "0.8.2",
+      "numpy": "2.5.4",
+      "packaging": "26.4",
+      "pillow": "13.0.0",
+      "pyparsing": "3.3.3",
+      "python-dateutil": "4.0.0",
+      "scipy": "1.18.1",
+      "tzdata": "2026.6"
+    }
+  },
+  "finished": "2026-12-01T20:18:13+00:00",
+  "results": {
+    "settings": [
+      {
+        "n_win": 2048,
+        "hop": 512,
+        "params": {
+          "sr": 22050,
+          "n_win": 2048,
+          "hop": 512,
+          "f_max": 5500.0,
+          "pitches": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88
+          ]
+        },
+        "methods": {
+          "kl": {
+            "status": "ok",
+            "learning_seconds": 34.839525103001506,
+            "activation_seconds": 130.65822106098494,
+            "selected": {
+              "theta": 0.05,
+              "delta": 0.05,
+              "dmin": 0.1
+            },
+            "validation_mean_f1": 0.7400327395306313,
+            "validation_pooled": {
+              "precision": 0.6803270709627178,
+              "recall": 0.7031894556796459,
+              "f1": 0.6915693647338215,
+              "tp": 6989,
+              "n_ref": 9939,
+              "n_est": 10273,
+              "n_tracks": 58
+            },
+            "grid_rounds": 2,
+            "at_bound": [],
+            "unresolved_edges": [],
+            "recordings": [
+              {
+                "id": "04_BN1-129-Eb_comp",
+                "mode": "comp",
+                "f1": 0.6790123456790125,
+                "tp": 110,
+                "n_ref": 127,
+                "n_est": 197
+              },
+              {
+                "id": "04_BN1-129-Eb_solo",
+                "mode": "solo",
+                "f1": 0.8536585365853658,
+                "tp": 35,
+                "n_ref": 42,
+                "n_est": 40
+              },
+              {
+                "id": "04_BN1-147-Gb_comp",
+                "mode": "comp",
+                "f1": 0.59375,
+                "tp": 114,
+                "n_ref": 169,
+                "n_est": 215
+              },
+              {
+                "id": "04_BN1-147-Gb_solo",
+                "mode": "solo",
+                "f1": 0.8548387096774194,
+                "tp": 53,
+                "n_ref": 62,
+                "n_est": 62
+              },
+              {
+                "id": "04_BN2-131-B_comp",
+                "mode": "comp",
+                "f1": 0.7892376681614349,
+                "tp": 176,
+                "n_ref": 206,
+                "n_est": 240
+              },
+              {
+                "id": "04_BN2-131-B_solo",
+                "mode": "solo",
+                "f1": 0.8571428571428571,
+                "tp": 57,
+                "n_ref": 67,
+                "n_est": 66
+              },
+              {
+                "id": "04_BN2-166-Ab_comp",
+                "mode": "comp",
+                "f1": 0.7081545064377681,
+                "tp": 165,
+                "n_ref": 219,
+                "n_est": 247
+              },
+              {
+                "id": "04_BN2-166-Ab_solo",
+                "mode": "solo",
+                "f1": 0.7961165048543689,
+                "tp": 41,
+                "n_ref": 48,
+                "n_est": 55
+              },
+              {
+                "id": "04_BN3-119-G_comp",
+                "mode": "comp",
+                "f1": 0.7090909090909091,
+                "tp": 156,
+                "n_ref": 172,
+                "n_est": 268
+              },
+              {
+                "id": "04_BN3-119-G_solo",
+                "mode": "solo",
+                "f1": 0.7567567567567568,
+                "tp": 56,
+                "n_ref": 69,
+                "n_est": 79
+              },
+              {
+                "id": "04_BN3-154-E_solo",
+                "mode": "solo",
+                "f1": 0.8258064516129031,
+                "tp": 64,
+                "n_ref": 84,
+                "n_est": 71
+              },
+              {
+                "id": "04_Funk1-114-Ab_comp",
+                "mode": "comp",
+                "f1": 0.6843267108167771,
+                "tp": 155,
+                "n_ref": 232,
+                "n_est": 221
+              },
+              {
+                "id": "04_Funk1-114-Ab_solo",
+                "mode": "solo",
+                "f1": 0.7126436781609194,
+                "tp": 62,
+                "n_ref": 102,
+                "n_est": 72
+              },
+              {
+                "id": "04_Funk1-97-C_comp",
+                "mode": "comp",
+                "f1": 0.712871287128713,
+                "tp": 72,
+                "n_ref": 99,
+                "n_est": 103
+              },
+              {
+                "id": "04_Funk1-97-C_solo",
+                "mode": "solo",
+                "f1": 0.8380952380952381,
+                "tp": 88,
+                "n_ref": 111,
+                "n_est": 99
+              },
+              {
+                "id": "04_Funk2-108-Eb_comp",
+                "mode": "comp",
+                "f1": 0.6888519134775375,
+                "tp": 207,
+                "n_ref": 329,
+                "n_est": 272
+              },
+              {
+                "id": "04_Funk2-108-Eb_solo",
+                "mode": "solo",
+                "f1": 0.788135593220339,
+                "tp": 93,
+                "n_ref": 119,
+                "n_est": 117
+              },
+              {
+                "id": "04_Funk2-119-G_comp",
+                "mode": "comp",
+                "f1": 0.6656626506024096,
+                "tp": 221,
+                "n_ref": 352,
+                "n_est": 312
+              },
+              {
+                "id": "04_Funk2-119-G_solo",
+                "mode": "solo",
+                "f1": 0.7822222222222222,
+                "tp": 88,
+                "n_ref": 124,
+                "n_est": 101
+              },
+              {
+                "id": "04_Funk3-112-C#_comp",
+                "mode": "comp",
+                "f1": 0.6261558784676353,
+                "tp": 237,
+                "n_ref": 395,
+                "n_est": 362
+              },
+              {
+                "id": "04_Funk3-112-C#_solo",
+                "mode": "solo",
+                "f1": 0.7731958762886597,
+                "tp": 75,
+                "n_ref": 90,
+                "n_est": 104
+              },
+              {
+                "id": "04_Funk3-98-A_comp",
+                "mode": "comp",
+                "f1": 0.701058201058201,
+                "tp": 265,
+                "n_ref": 404,
+                "n_est": 352
+              },
+              {
+                "id": "04_Funk3-98-A_solo",
+                "mode": "solo",
+                "f1": 0.7699530516431924,
+                "tp": 82,
+                "n_ref": 115,
+                "n_est": 98
+              },
+              {
+                "id": "04_Jazz1-130-D_comp",
+                "mode": "comp",
+                "f1": 0.6243093922651932,
+                "tp": 113,
+                "n_ref": 206,
+                "n_est": 156
+              },
+              {
+                "id": "04_Jazz1-130-D_solo",
+                "mode": "solo",
+                "f1": 0.7800000000000001,
+                "tp": 39,
+                "n_ref": 55,
+                "n_est": 45
+              },
+              {
+                "id": "04_Jazz1-200-B_solo",
+                "mode": "solo",
+                "f1": 0.890625,
+                "tp": 57,
+                "n_ref": 65,
+                "n_est": 63
+              },
+              {
+                "id": "04_Jazz2-110-Bb_comp",
+                "mode": "comp",
+                "f1": 0.7266666666666666,
+                "tp": 109,
+                "n_ref": 133,
+                "n_est": 167
+              },
+              {
+                "id": "04_Jazz2-110-Bb_solo",
+                "mode": "solo",
+                "f1": 0.8500000000000001,
+                "tp": 68,
+                "n_ref": 78,
+                "n_est": 82
+              },
+              {
+                "id": "04_Jazz2-187-F#_comp",
+                "mode": "comp",
+                "f1": 0.6704545454545454,
+                "tp": 118,
+                "n_ref": 171,
+                "n_est": 181
+              },
+              {
+                "id": "04_Jazz2-187-F#_solo",
+                "mode": "solo",
+                "f1": 0.819672131147541,
+                "tp": 50,
+                "n_ref": 66,
+                "n_est": 56
+              },
+              {
+                "id": "04_Jazz3-137-Eb_comp",
+                "mode": "comp",
+                "f1": 0.6945054945054945,
+                "tp": 158,
+                "n_ref": 229,
+                "n_est": 226
+              },
+              {
+                "id": "04_Jazz3-137-Eb_solo",
+                "mode": "solo",
+                "f1": 0.764331210191083,
+                "tp": 60,
+                "n_ref": 79,
+                "n_est": 78
+              },
+              {
+                "id": "04_Jazz3-150-C_comp",
+                "mode": "comp",
+                "f1": 0.6966292134831461,
+                "tp": 124,
+                "n_ref": 180,
+                "n_est": 176
+              },
+              {
+                "id": "04_Jazz3-150-C_solo",
+                "mode": "solo",
+                "f1": 0.8433734939759037,
+                "tp": 70,
+                "n_ref": 88,
+                "n_est": 78
+              },
+              {
+                "id": "04_Rock1-130-A_comp",
+                "mode": "comp",
+                "f1": 0.7474747474747476,
+                "tp": 148,
+                "n_ref": 190,
+                "n_est": 206
+              },
+              {
+                "id": "04_Rock1-130-A_solo",
+                "mode": "solo",
+                "f1": 0.7374301675977653,
+                "tp": 66,
+                "n_ref": 94,
+                "n_est": 85
+              },
+              {
+                "id": "04_Rock1-90-C#_comp",
+                "mode": "comp",
+                "f1": 0.681912681912682,
+                "tp": 164,
+                "n_ref": 238,
+                "n_est": 243
+              },
+              {
+                "id": "04_Rock1-90-C#_solo",
+                "mode": "solo",
+                "f1": 0.8125,
+                "tp": 65,
+                "n_ref": 74,
+                "n_est": 86
+              },
+              {
+                "id": "04_Rock2-142-D_comp",
+                "mode": "comp",
+                "f1": 0.6687500000000001,
+                "tp": 214,
+                "n_ref": 353,
+                "n_est": 287
+              },
+              {
+                "id": "04_Rock2-142-D_solo",
+                "mode": "solo",
+                "f1": 0.8,
+                "tp": 58,
+                "n_ref": 72,
+                "n_est": 73
+              },
+              {
+                "id": "04_Rock2-85-F_comp",
+                "mode": "comp",
+                "f1": 0.47520661157024796,
+                "tp": 115,
+                "n_ref": 126,
+                "n_est": 358
+              },
+              {
+                "id": "04_Rock2-85-F_solo",
+                "mode": "solo",
+                "f1": 0.8454545454545455,
+                "tp": 93,
+                "n_ref": 111,
+                "n_est": 109
+              },
+              {
+                "id": "04_Rock3-117-Bb_comp",
+                "mode": "comp",
+                "f1": 0.6236811254396248,
+                "tp": 266,
+                "n_ref": 509,
+                "n_est": 344
+              },
+              {
+                "id": "04_Rock3-117-Bb_solo",
+                "mode": "solo",
+                "f1": 0.8,
+                "tp": 84,
+                "n_ref": 107,
+                "n_est": 103
+              },
+              {
+                "id": "04_Rock3-148-C_comp",
+                "mode": "comp",
+                "f1": 0.619205298013245,
+                "tp": 187,
+                "n_ref": 374,
+                "n_est": 230
+              },
+              {
+                "id": "04_Rock3-148-C_solo",
+                "mode": "solo",
+                "f1": 0.7499999999999999,
+                "tp": 60,
+                "n_ref": 71,
+                "n_est": 89
+              },
+              {
+                "id": "04_SS1-100-C#_comp",
+                "mode": "comp",
+                "f1": 0.7777777777777777,
+                "tp": 140,
+                "n_ref": 162,
+                "n_est": 198
+              },
+              {
+                "id": "04_SS1-100-C#_solo",
+                "mode": "solo",
+                "f1": 0.7746478873239436,
+                "tp": 55,
+                "n_ref": 71,
+                "n_est": 71
+              },
+              {
+                "id": "04_SS1-68-E_comp",
+                "mode": "comp",
+                "f1": 0.5590659340659341,
+                "tp": 407,
+                "n_ref": 733,
+                "n_est": 723
+              },
+              {
+                "id": "04_SS1-68-E_solo",
+                "mode": "solo",
+                "f1": 0.8521739130434782,
+                "tp": 98,
+                "n_ref": 112,
+                "n_est": 118
+              },
+              {
+                "id": "04_SS2-107-Ab_comp",
+                "mode": "comp",
+                "f1": 0.6280701754385966,
+                "tp": 179,
+                "n_ref": 232,
+                "n_est": 338
+              },
+              {
+                "id": "04_SS2-107-Ab_solo",
+                "mode": "solo",
+                "f1": 0.8666666666666668,
+                "tp": 65,
+                "n_ref": 67,
+                "n_est": 83
+              },
+              {
+                "id": "04_SS2-88-F_comp",
+                "mode": "comp",
+                "f1": 0.5536912751677853,
+                "tp": 165,
+                "n_ref": 185,
+                "n_est": 411
+              },
+              {
+                "id": "04_SS2-88-F_solo",
+                "mode": "solo",
+                "f1": 0.8502994011976047,
+                "tp": 71,
+                "n_ref": 83,
+                "n_est": 84
+              },
+              {
+                "id": "04_SS3-84-Bb_comp",
+                "mode": "comp",
+                "f1": 0.6701570680628273,
+                "tp": 256,
+                "n_ref": 362,
+                "n_est": 402
+              },
+              {
+                "id": "04_SS3-84-Bb_solo",
+                "mode": "solo",
+                "f1": 0.8307692307692307,
+                "tp": 108,
+                "n_ref": 135,
+                "n_est": 125
+              },
+              {
+                "id": "04_SS3-98-C_comp",
+                "mode": "comp",
+                "f1": 0.6172006745362563,
+                "tp": 183,
+                "n_ref": 268,
+                "n_est": 325
+              },
+              {
+                "id": "04_SS3-98-C_solo",
+                "mode": "solo",
+                "f1": 0.8524590163934428,
+                "tp": 104,
+                "n_ref": 123,
+                "n_est": 121
+              }
+            ]
+          },
+          "peaks": {
+            "status": "ok",
+            "learning_seconds": 3.8809994293842465e-06,
+            "activation_seconds": 0.08826157699149917,
+            "selected": {
+              "theta": 0.1,
+              "delta": 0.05,
+              "dmin": 0.1
+            },
+            "validation_mean_f1": 0.4159810692380997,
+            "validation_pooled": {
+              "precision": 0.30562567616300035,
+              "recall": 0.5116208874132206,
+              "f1": 0.38266169996613614,
+              "tp": 5085,
+              "n_ref": 9939,
+              "n_est": 16638,
+              "n_tracks": 58
+            },
+            "grid_rounds": 2,
+            "at_bound": [],
+            "unresolved_edges": [],
+            "recordings": [
+              {
+                "id": "04_BN1-129-Eb_comp",
+                "mode": "comp",
+                "f1": 0.3697813121272366,
+                "tp": 93,
+                "n_ref": 127,
+                "n_est": 376
+              },
+              {
+                "id": "04_BN1-129-Eb_solo",
+                "mode": "solo",
+                "f1": 0.5098039215686274,
+                "tp": 26,
+                "n_ref": 42,
+                "n_est": 60
+              },
+              {
+                "id": "04_BN1-147-Gb_comp",
+                "mode": "comp",
+                "f1": 0.2789223454833597,
+                "tp": 88,
+                "n_ref": 169,
+                "n_est": 462
+              },
+              {
+                "id": "04_BN1-147-Gb_solo",
+                "mode": "solo",
+                "f1": 0.3944954128440367,
+                "tp": 43,
+                "n_ref": 62,
+                "n_est": 156
+              },
+              {
+                "id": "04_BN2-131-B_comp",
+                "mode": "comp",
+                "f1": 0.40401146131805155,
+                "tp": 141,
+                "n_ref": 206,
+                "n_est": 492
+              },
+              {
+                "id": "04_BN2-131-B_solo",
+                "mode": "solo",
+                "f1": 0.4821428571428571,
+                "tp": 54,
+                "n_ref": 67,
+                "n_est": 157
+              },
+              {
+                "id": "04_BN2-166-Ab_comp",
+                "mode": "comp",
+                "f1": 0.34951456310679613,
+                "tp": 126,
+                "n_ref": 219,
+                "n_est": 502
+              },
+              {
+                "id": "04_BN2-166-Ab_solo",
+                "mode": "solo",
+                "f1": 0.5263157894736842,
+                "tp": 30,
+                "n_ref": 48,
+                "n_est": 66
+              },
+              {
+                "id": "04_BN3-119-G_comp",
+                "mode": "comp",
+                "f1": 0.42651296829971186,
+                "tp": 148,
+                "n_ref": 172,
+                "n_est": 522
+              },
+              {
+                "id": "04_BN3-119-G_solo",
+                "mode": "solo",
+                "f1": 0.42038216560509556,
+                "tp": 33,
+                "n_ref": 69,
+                "n_est": 88
+              },
+              {
+                "id": "04_BN3-154-E_solo",
+                "mode": "solo",
+                "f1": 0.45344129554655865,
+                "tp": 56,
+                "n_ref": 84,
+                "n_est": 163
+              },
+              {
+                "id": "04_Funk1-114-Ab_comp",
+                "mode": "comp",
+                "f1": 0.329489291598023,
+                "tp": 100,
+                "n_ref": 232,
+                "n_est": 375
+              },
+              {
+                "id": "04_Funk1-114-Ab_solo",
+                "mode": "solo",
+                "f1": 0.40613026819923365,
+                "tp": 53,
+                "n_ref": 102,
+                "n_est": 159
+              },
+              {
+                "id": "04_Funk1-97-C_comp",
+                "mode": "comp",
+                "f1": 0.4364820846905537,
+                "tp": 67,
+                "n_ref": 99,
+                "n_est": 208
+              },
+              {
+                "id": "04_Funk1-97-C_solo",
+                "mode": "solo",
+                "f1": 0.5217391304347826,
+                "tp": 84,
+                "n_ref": 111,
+                "n_est": 211
+              },
+              {
+                "id": "04_Funk2-108-Eb_comp",
+                "mode": "comp",
+                "f1": 0.30726256983240224,
+                "tp": 110,
+                "n_ref": 329,
+                "n_est": 387
+              },
+              {
+                "id": "04_Funk2-108-Eb_solo",
+                "mode": "solo",
+                "f1": 0.5093632958801498,
+                "tp": 68,
+                "n_ref": 119,
+                "n_est": 148
+              },
+              {
+                "id": "04_Funk2-119-G_comp",
+                "mode": "comp",
+                "f1": 0.3534303534303534,
+                "tp": 170,
+                "n_ref": 352,
+                "n_est": 610
+              },
+              {
+                "id": "04_Funk2-119-G_solo",
+                "mode": "solo",
+                "f1": 0.483271375464684,
+                "tp": 65,
+                "n_ref": 124,
+                "n_est": 145
+              },
+              {
+                "id": "04_Funk3-112-C#_comp",
+                "mode": "comp",
+                "f1": 0.28743961352657,
+                "tp": 119,
+                "n_ref": 395,
+                "n_est": 433
+              },
+              {
+                "id": "04_Funk3-112-C#_solo",
+                "mode": "solo",
+                "f1": 0.37837837837837834,
+                "tp": 63,
+                "n_ref": 90,
+                "n_est": 243
+              },
+              {
+                "id": "04_Funk3-98-A_comp",
+                "mode": "comp",
+                "f1": 0.2995169082125604,
+                "tp": 124,
+                "n_ref": 404,
+                "n_est": 424
+              },
+              {
+                "id": "04_Funk3-98-A_solo",
+                "mode": "solo",
+                "f1": 0.4452296819787986,
+                "tp": 63,
+                "n_ref": 115,
+                "n_est": 168
+              },
+              {
+                "id": "04_Jazz1-130-D_comp",
+                "mode": "comp",
+                "f1": 0.3341902313624679,
+                "tp": 65,
+                "n_ref": 206,
+                "n_est": 183
+              },
+              {
+                "id": "04_Jazz1-130-D_solo",
+                "mode": "solo",
+                "f1": 0.48387096774193544,
+                "tp": 30,
+                "n_ref": 55,
+                "n_est": 69
+              },
+              {
+                "id": "04_Jazz1-200-B_solo",
+                "mode": "solo",
+                "f1": 0.537313432835821,
+                "tp": 36,
+                "n_ref": 65,
+                "n_est": 69
+              },
+              {
+                "id": "04_Jazz2-110-Bb_comp",
+                "mode": "comp",
+                "f1": 0.4237726098191214,
+                "tp": 82,
+                "n_ref": 133,
+                "n_est": 254
+              },
+              {
+                "id": "04_Jazz2-110-Bb_solo",
+                "mode": "solo",
+                "f1": 0.5258620689655172,
+                "tp": 61,
+                "n_ref": 78,
+                "n_est": 154
+              },
+              {
+                "id": "04_Jazz2-187-F#_comp",
+                "mode": "comp",
+                "f1": 0.45664739884393063,
+                "tp": 79,
+                "n_ref": 171,
+                "n_est": 175
+              },
+              {
+                "id": "04_Jazz2-187-F#_solo",
+                "mode": "solo",
+                "f1": 0.5526315789473685,
+                "tp": 42,
+                "n_ref": 66,
+                "n_est": 86
+              },
+              {
+                "id": "04_Jazz3-137-Eb_comp",
+                "mode": "comp",
+                "f1": 0.39713774597495527,
+                "tp": 111,
+                "n_ref": 229,
+                "n_est": 330
+              },
+              {
+                "id": "04_Jazz3-137-Eb_solo",
+                "mode": "solo",
+                "f1": 0.46846846846846846,
+                "tp": 52,
+                "n_ref": 79,
+                "n_est": 143
+              },
+              {
+                "id": "04_Jazz3-150-C_comp",
+                "mode": "comp",
+                "f1": 0.4019138755980862,
+                "tp": 84,
+                "n_ref": 180,
+                "n_est": 238
+              },
+              {
+                "id": "04_Jazz3-150-C_solo",
+                "mode": "solo",
+                "f1": 0.4657534246575343,
+                "tp": 34,
+                "n_ref": 88,
+                "n_est": 58
+              },
+              {
+                "id": "04_Rock1-130-A_comp",
+                "mode": "comp",
+                "f1": 0.2925851703406814,
+                "tp": 146,
+                "n_ref": 190,
+                "n_est": 808
+              },
+              {
+                "id": "04_Rock1-130-A_solo",
+                "mode": "solo",
+                "f1": 0.47191011235955055,
+                "tp": 42,
+                "n_ref": 94,
+                "n_est": 84
+              },
+              {
+                "id": "04_Rock1-90-C#_comp",
+                "mode": "comp",
+                "f1": 0.42955326460481097,
+                "tp": 125,
+                "n_ref": 238,
+                "n_est": 344
+              },
+              {
+                "id": "04_Rock1-90-C#_solo",
+                "mode": "solo",
+                "f1": 0.4845814977973568,
+                "tp": 55,
+                "n_ref": 74,
+                "n_est": 153
+              },
+              {
+                "id": "04_Rock2-142-D_comp",
+                "mode": "comp",
+                "f1": 0.39171974522292985,
+                "tp": 123,
+                "n_ref": 353,
+                "n_est": 275
+              },
+              {
+                "id": "04_Rock2-142-D_solo",
+                "mode": "solo",
+                "f1": 0.3581081081081081,
+                "tp": 53,
+                "n_ref": 72,
+                "n_est": 224
+              },
+              {
+                "id": "04_Rock2-85-F_comp",
+                "mode": "comp",
+                "f1": 0.2926829268292683,
+                "tp": 102,
+                "n_ref": 126,
+                "n_est": 571
+              },
+              {
+                "id": "04_Rock2-85-F_solo",
+                "mode": "solo",
+                "f1": 0.4444444444444444,
+                "tp": 46,
+                "n_ref": 111,
+                "n_est": 96
+              },
+              {
+                "id": "04_Rock3-117-Bb_comp",
+                "mode": "comp",
+                "f1": 0.4056508577194753,
+                "tp": 201,
+                "n_ref": 509,
+                "n_est": 482
+              },
+              {
+                "id": "04_Rock3-117-Bb_solo",
+                "mode": "solo",
+                "f1": 0.4108108108108108,
+                "tp": 38,
+                "n_ref": 107,
+                "n_est": 78
+              },
+              {
+                "id": "04_Rock3-148-C_comp",
+                "mode": "comp",
+                "f1": 0.2933810375670841,
+                "tp": 82,
+                "n_ref": 374,
+                "n_est": 185
+              },
+              {
+                "id": "04_Rock3-148-C_solo",
+                "mode": "solo",
+                "f1": 0.3857142857142857,
+                "tp": 54,
+                "n_ref": 71,
+                "n_est": 209
+              },
+              {
+                "id": "04_SS1-100-C#_comp",
+                "mode": "comp",
+                "f1": 0.5623582766439909,
+                "tp": 124,
+                "n_ref": 162,
+                "n_est": 279
+              },
+              {
+                "id": "04_SS1-100-C#_solo",
+                "mode": "solo",
+                "f1": 0.4096385542168674,
+                "tp": 51,
+                "n_ref": 71,
+                "n_est": 178
+              },
+              {
+                "id": "04_SS1-68-E_comp",
+                "mode": "comp",
+                "f1": 0.3477173233270794,
+                "tp": 278,
+                "n_ref": 733,
+                "n_est": 866
+              },
+              {
+                "id": "04_SS1-68-E_solo",
+                "mode": "solo",
+                "f1": 0.43478260869565216,
+                "tp": 70,
+                "n_ref": 112,
+                "n_est": 210
+              },
+              {
+                "id": "04_SS2-107-Ab_comp",
+                "mode": "comp",
+                "f1": 0.3436807095343681,
+                "tp": 155,
+                "n_ref": 232,
+                "n_est": 670
+              },
+              {
+                "id": "04_SS2-107-Ab_solo",
+                "mode": "solo",
+                "f1": 0.437956204379562,
+                "tp": 60,
+                "n_ref": 67,
+                "n_est": 207
+              },
+              {
+                "id": "04_SS2-88-F_comp",
+                "mode": "comp",
+                "f1": 0.2760041194644696,
+                "tp": 134,
+                "n_ref": 185,
+                "n_est": 786
+              },
+              {
+                "id": "04_SS2-88-F_solo",
+                "mode": "solo",
+                "f1": 0.4666666666666666,
+                "tp": 42,
+                "n_ref": 83,
+                "n_est": 97
+              },
+              {
+                "id": "04_SS3-84-Bb_comp",
+                "mode": "comp",
+                "f1": 0.37151702786377705,
+                "tp": 180,
+                "n_ref": 362,
+                "n_est": 607
+              },
+              {
+                "id": "04_SS3-84-Bb_solo",
+                "mode": "solo",
+                "f1": 0.39999999999999997,
+                "tp": 76,
+                "n_ref": 135,
+                "n_est": 245
+              },
+              {
+                "id": "04_SS3-98-C_comp",
+                "mode": "comp",
+                "f1": 0.4149377593360996,
+                "tp": 150,
+                "n_ref": 268,
+                "n_est": 455
+              },
+              {
+                "id": "04_SS3-98-C_solo",
+                "mode": "solo",
+                "f1": 0.5798816568047337,
+                "tp": 98,
+                "n_ref": 123,
+                "n_est": 215
+              }
+            ]
+          }
+        },
+        "train_frames": 26725,
+        "bins": 511,
+        "preprocessing_seconds_train": 0.7013504399983503
+      },
+      {
+        "n_win": 2048,
+        "hop": 256,
+        "params": {
+          "sr": 22050,
+          "n_win": 2048,
+          "hop": 256,
+          "f_max": 5500.0,
+          "pitches": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88
+          ]
+        },
+        "methods": {
+          "kl": {
+            "status": "ok",
+            "learning_seconds": 64.26164012400113,
+            "activation_seconds": 229.6891224330211,
+            "selected": {
+              "theta": 0.05,
+              "delta": 0.05,
+              "dmin": 0.1
+            },
+            "validation_mean_f1": 0.7477492412568407,
+            "validation_pooled": {
+              "precision": 0.6922469915170645,
+              "recall": 0.7061072542509307,
+              "f1": 0.6991084325347412,
+              "tp": 7018,
+              "n_ref": 9939,
+              "n_est": 10138,
+              "n_tracks": 58
+            },
+            "grid_rounds": 2,
+            "at_bound": [],
+            "unresolved_edges": [],
+            "recordings": [
+              {
+                "id": "04_BN1-129-Eb_comp",
+                "mode": "comp",
+                "f1": 0.69375,
+                "tp": 111,
+                "n_ref": 127,
+                "n_est": 193
+              },
+              {
+                "id": "04_BN1-129-Eb_solo",
+                "mode": "solo",
+                "f1": 0.8674698795180722,
+                "tp": 36,
+                "n_ref": 42,
+                "n_est": 41
+              },
+              {
+                "id": "04_BN1-147-Gb_comp",
+                "mode": "comp",
+                "f1": 0.6329787234042553,
+                "tp": 119,
+                "n_ref": 169,
+                "n_est": 207
+              },
+              {
+                "id": "04_BN1-147-Gb_solo",
+                "mode": "solo",
+                "f1": 0.8548387096774194,
+                "tp": 53,
+                "n_ref": 62,
+                "n_est": 62
+              },
+              {
+                "id": "04_BN2-131-B_comp",
+                "mode": "comp",
+                "f1": 0.778021978021978,
+                "tp": 177,
+                "n_ref": 206,
+                "n_est": 249
+              },
+              {
+                "id": "04_BN2-131-B_solo",
+                "mode": "solo",
+                "f1": 0.8721804511278195,
+                "tp": 58,
+                "n_ref": 67,
+                "n_est": 66
+              },
+              {
+                "id": "04_BN2-166-Ab_comp",
+                "mode": "comp",
+                "f1": 0.712742980561555,
+                "tp": 165,
+                "n_ref": 219,
+                "n_est": 244
+              },
+              {
+                "id": "04_BN2-166-Ab_solo",
+                "mode": "solo",
+                "f1": 0.7884615384615384,
+                "tp": 41,
+                "n_ref": 48,
+                "n_est": 56
+              },
+              {
+                "id": "04_BN3-119-G_comp",
+                "mode": "comp",
+                "f1": 0.7247706422018348,
+                "tp": 158,
+                "n_ref": 172,
+                "n_est": 264
+              },
+              {
+                "id": "04_BN3-119-G_solo",
+                "mode": "solo",
+                "f1": 0.7448275862068965,
+                "tp": 54,
+                "n_ref": 69,
+                "n_est": 76
+              },
+              {
+                "id": "04_BN3-154-E_solo",
+                "mode": "solo",
+                "f1": 0.8311688311688312,
+                "tp": 64,
+                "n_ref": 84,
+                "n_est": 70
+              },
+              {
+                "id": "04_Funk1-114-Ab_comp",
+                "mode": "comp",
+                "f1": 0.6952789699570816,
+                "tp": 162,
+                "n_ref": 232,
+                "n_est": 234
+              },
+              {
+                "id": "04_Funk1-114-Ab_solo",
+                "mode": "solo",
+                "f1": 0.7200000000000001,
+                "tp": 63,
+                "n_ref": 102,
+                "n_est": 73
+              },
+              {
+                "id": "04_Funk1-97-C_comp",
+                "mode": "comp",
+                "f1": 0.7156862745098039,
+                "tp": 73,
+                "n_ref": 99,
+                "n_est": 105
+              },
+              {
+                "id": "04_Funk1-97-C_solo",
+                "mode": "solo",
+                "f1": 0.8411214953271028,
+                "tp": 90,
+                "n_ref": 111,
+                "n_est": 103
+              },
+              {
+                "id": "04_Funk2-108-Eb_comp",
+                "mode": "comp",
+                "f1": 0.6972176759410802,
+                "tp": 213,
+                "n_ref": 329,
+                "n_est": 282
+              },
+              {
+                "id": "04_Funk2-108-Eb_solo",
+                "mode": "solo",
+                "f1": 0.7844827586206896,
+                "tp": 91,
+                "n_ref": 119,
+                "n_est": 113
+              },
+              {
+                "id": "04_Funk2-119-G_comp",
+                "mode": "comp",
+                "f1": 0.6805970149253731,
+                "tp": 228,
+                "n_ref": 352,
+                "n_est": 318
+              },
+              {
+                "id": "04_Funk2-119-G_solo",
+                "mode": "solo",
+                "f1": 0.7657657657657656,
+                "tp": 85,
+                "n_ref": 124,
+                "n_est": 98
+              },
+              {
+                "id": "04_Funk3-112-C#_comp",
+                "mode": "comp",
+                "f1": 0.6675496688741721,
+                "tp": 252,
+                "n_ref": 395,
+                "n_est": 360
+              },
+              {
+                "id": "04_Funk3-112-C#_solo",
+                "mode": "solo",
+                "f1": 0.7692307692307692,
+                "tp": 75,
+                "n_ref": 90,
+                "n_est": 105
+              },
+              {
+                "id": "04_Funk3-98-A_comp",
+                "mode": "comp",
+                "f1": 0.6946264744429883,
+                "tp": 265,
+                "n_ref": 404,
+                "n_est": 359
+              },
+              {
+                "id": "04_Funk3-98-A_solo",
+                "mode": "solo",
+                "f1": 0.7887323943661971,
+                "tp": 84,
+                "n_ref": 115,
+                "n_est": 98
+              },
+              {
+                "id": "04_Jazz1-130-D_comp",
+                "mode": "comp",
+                "f1": 0.6368715083798883,
+                "tp": 114,
+                "n_ref": 206,
+                "n_est": 152
+              },
+              {
+                "id": "04_Jazz1-130-D_solo",
+                "mode": "solo",
+                "f1": 0.7878787878787878,
+                "tp": 39,
+                "n_ref": 55,
+                "n_est": 44
+              },
+              {
+                "id": "04_Jazz1-200-B_solo",
+                "mode": "solo",
+                "f1": 0.8750000000000001,
+                "tp": 56,
+                "n_ref": 65,
+                "n_est": 63
+              },
+              {
+                "id": "04_Jazz2-110-Bb_comp",
+                "mode": "comp",
+                "f1": 0.7389830508474576,
+                "tp": 109,
+                "n_ref": 133,
+                "n_est": 162
+              },
+              {
+                "id": "04_Jazz2-110-Bb_solo",
+                "mode": "solo",
+                "f1": 0.8518518518518519,
+                "tp": 69,
+                "n_ref": 78,
+                "n_est": 84
+              },
+              {
+                "id": "04_Jazz2-187-F#_comp",
+                "mode": "comp",
+                "f1": 0.6666666666666667,
+                "tp": 118,
+                "n_ref": 171,
+                "n_est": 183
+              },
+              {
+                "id": "04_Jazz2-187-F#_solo",
+                "mode": "solo",
+                "f1": 0.8387096774193549,
+                "tp": 52,
+                "n_ref": 66,
+                "n_est": 58
+              },
+              {
+                "id": "04_Jazz3-137-Eb_comp",
+                "mode": "comp",
+                "f1": 0.7130434782608696,
+                "tp": 164,
+                "n_ref": 229,
+                "n_est": 231
+              },
+              {
+                "id": "04_Jazz3-137-Eb_solo",
+                "mode": "solo",
+                "f1": 0.7749999999999999,
+                "tp": 62,
+                "n_ref": 79,
+                "n_est": 81
+              },
+              {
+                "id": "04_Jazz3-150-C_comp",
+                "mode": "comp",
+                "f1": 0.7292817679558011,
+                "tp": 132,
+                "n_ref": 180,
+                "n_est": 182
+              },
+              {
+                "id": "04_Jazz3-150-C_solo",
+                "mode": "solo",
+                "f1": 0.8433734939759037,
+                "tp": 70,
+                "n_ref": 88,
+                "n_est": 78
+              },
+              {
+                "id": "04_Rock1-130-A_comp",
+                "mode": "comp",
+                "f1": 0.7468030690537084,
+                "tp": 146,
+                "n_ref": 190,
+                "n_est": 201
+              },
+              {
+                "id": "04_Rock1-130-A_solo",
+                "mode": "solo",
+                "f1": 0.7472527472527473,
+                "tp": 68,
+                "n_ref": 94,
+                "n_est": 88
+              },
+              {
+                "id": "04_Rock1-90-C#_comp",
+                "mode": "comp",
+                "f1": 0.6902286902286902,
+                "tp": 166,
+                "n_ref": 238,
+                "n_est": 243
+              },
+              {
+                "id": "04_Rock1-90-C#_solo",
+                "mode": "solo",
+                "f1": 0.8481012658227848,
+                "tp": 67,
+                "n_ref": 74,
+                "n_est": 84
+              },
+              {
+                "id": "04_Rock2-142-D_comp",
+                "mode": "comp",
+                "f1": 0.6837060702875399,
+                "tp": 214,
+                "n_ref": 353,
+                "n_est": 273
+              },
+              {
+                "id": "04_Rock2-142-D_solo",
+                "mode": "solo",
+                "f1": 0.8219178082191781,
+                "tp": 60,
+                "n_ref": 72,
+                "n_est": 74
+              },
+              {
+                "id": "04_Rock2-85-F_comp",
+                "mode": "comp",
+                "f1": 0.48333333333333334,
+                "tp": 116,
+                "n_ref": 126,
+                "n_est": 354
+              },
+              {
+                "id": "04_Rock2-85-F_solo",
+                "mode": "solo",
+                "f1": 0.8506787330316742,
+                "tp": 94,
+                "n_ref": 111,
+                "n_est": 110
+              },
+              {
+                "id": "04_Rock3-117-Bb_comp",
+                "mode": "comp",
+                "f1": 0.6272189349112426,
+                "tp": 265,
+                "n_ref": 509,
+                "n_est": 336
+              },
+              {
+                "id": "04_Rock3-117-Bb_solo",
+                "mode": "solo",
+                "f1": 0.8113207547169811,
+                "tp": 86,
+                "n_ref": 107,
+                "n_est": 105
+              },
+              {
+                "id": "04_Rock3-148-C_comp",
+                "mode": "comp",
+                "f1": 0.6195286195286196,
+                "tp": 184,
+                "n_ref": 374,
+                "n_est": 220
+              },
+              {
+                "id": "04_Rock3-148-C_solo",
+                "mode": "solo",
+                "f1": 0.7530864197530862,
+                "tp": 61,
+                "n_ref": 71,
+                "n_est": 91
+              },
+              {
+                "id": "04_SS1-100-C#_comp",
+                "mode": "comp",
+                "f1": 0.7777777777777777,
+                "tp": 140,
+                "n_ref": 162,
+                "n_est": 198
+              },
+              {
+                "id": "04_SS1-100-C#_solo",
+                "mode": "solo",
+                "f1": 0.8,
+                "tp": 58,
+                "n_ref": 71,
+                "n_est": 74
+              },
+              {
+                "id": "04_SS1-68-E_comp",
+                "mode": "comp",
+                "f1": 0.5322697606961566,
+                "tp": 367,
+                "n_ref": 733,
+                "n_est": 646
+              },
+              {
+                "id": "04_SS1-68-E_solo",
+                "mode": "solo",
+                "f1": 0.8508771929824562,
+                "tp": 97,
+                "n_ref": 112,
+                "n_est": 116
+              },
+              {
+                "id": "04_SS2-107-Ab_comp",
+                "mode": "comp",
+                "f1": 0.6319569120287253,
+                "tp": 176,
+                "n_ref": 232,
+                "n_est": 325
+              },
+              {
+                "id": "04_SS2-107-Ab_solo",
+                "mode": "solo",
+                "f1": 0.88,
+                "tp": 66,
+                "n_ref": 67,
+                "n_est": 83
+              },
+              {
+                "id": "04_SS2-88-F_comp",
+                "mode": "comp",
+                "f1": 0.5773913043478262,
+                "tp": 166,
+                "n_ref": 185,
+                "n_est": 390
+              },
+              {
+                "id": "04_SS2-88-F_solo",
+                "mode": "solo",
+                "f1": 0.8554216867469879,
+                "tp": 71,
+                "n_ref": 83,
+                "n_est": 83
+              },
+              {
+                "id": "04_SS3-84-Bb_comp",
+                "mode": "comp",
+                "f1": 0.6558704453441296,
+                "tp": 243,
+                "n_ref": 362,
+                "n_est": 379
+              },
+              {
+                "id": "04_SS3-84-Bb_solo",
+                "mode": "solo",
+                "f1": 0.8593155893536122,
+                "tp": 113,
+                "n_ref": 135,
+                "n_est": 128
+              },
+              {
+                "id": "04_SS3-98-C_comp",
+                "mode": "comp",
+                "f1": 0.6346483704974272,
+                "tp": 185,
+                "n_ref": 268,
+                "n_est": 315
+              },
+              {
+                "id": "04_SS3-98-C_solo",
+                "mode": "solo",
+                "f1": 0.852589641434263,
+                "tp": 107,
+                "n_ref": 123,
+                "n_est": 128
+              }
+            ]
+          },
+          "peaks": {
+            "status": "ok",
+            "learning_seconds": 3.670000296551734e-06,
+            "activation_seconds": 0.16882869200708228,
+            "selected": {
+              "theta": 0.1,
+              "delta": 0.025,
+              "dmin": 0.1
+            },
+            "validation_mean_f1": 0.41552578530122053,
+            "validation_pooled": {
+              "precision": 0.30346208195949126,
+              "recall": 0.5185632357380018,
+              "f1": 0.382869665341901,
+              "tp": 5154,
+              "n_ref": 9939,
+              "n_est": 16984,
+              "n_tracks": 58
+            },
+            "grid_rounds": 3,
+            "at_bound": [],
+            "unresolved_edges": [],
+            "recordings": [
+              {
+                "id": "04_BN1-129-Eb_comp",
+                "mode": "comp",
+                "f1": 0.3483365949119374,
+                "tp": 89,
+                "n_ref": 127,
+                "n_est": 384
+              },
+              {
+                "id": "04_BN1-129-Eb_solo",
+                "mode": "solo",
+                "f1": 0.5192307692307693,
+                "tp": 27,
+                "n_ref": 42,
+                "n_est": 62
+              },
+              {
+                "id": "04_BN1-147-Gb_comp",
+                "mode": "comp",
+                "f1": 0.26865671641791045,
+                "tp": 81,
+                "n_ref": 169,
+                "n_est": 434
+              },
+              {
+                "id": "04_BN1-147-Gb_solo",
+                "mode": "solo",
+                "f1": 0.41441441441441446,
+                "tp": 46,
+                "n_ref": 62,
+                "n_est": 160
+              },
+              {
+                "id": "04_BN2-131-B_comp",
+                "mode": "comp",
+                "f1": 0.3959537572254335,
+                "tp": 137,
+                "n_ref": 206,
+                "n_est": 486
+              },
+              {
+                "id": "04_BN2-131-B_solo",
+                "mode": "solo",
+                "f1": 0.4741379310344827,
+                "tp": 55,
+                "n_ref": 67,
+                "n_est": 165
+              },
+              {
+                "id": "04_BN2-166-Ab_comp",
+                "mode": "comp",
+                "f1": 0.3585434173669468,
+                "tp": 128,
+                "n_ref": 219,
+                "n_est": 495
+              },
+              {
+                "id": "04_BN2-166-Ab_solo",
+                "mode": "solo",
+                "f1": 0.5344827586206896,
+                "tp": 31,
+                "n_ref": 48,
+                "n_est": 68
+              },
+              {
+                "id": "04_BN3-119-G_comp",
+                "mode": "comp",
+                "f1": 0.4225759768451519,
+                "tp": 146,
+                "n_ref": 172,
+                "n_est": 519
+              },
+              {
+                "id": "04_BN3-119-G_solo",
+                "mode": "solo",
+                "f1": 0.422360248447205,
+                "tp": 34,
+                "n_ref": 69,
+                "n_est": 92
+              },
+              {
+                "id": "04_BN3-154-E_solo",
+                "mode": "solo",
+                "f1": 0.4505928853754941,
+                "tp": 57,
+                "n_ref": 84,
+                "n_est": 169
+              },
+              {
+                "id": "04_Funk1-114-Ab_comp",
+                "mode": "comp",
+                "f1": 0.33876221498371334,
+                "tp": 104,
+                "n_ref": 232,
+                "n_est": 382
+              },
+              {
+                "id": "04_Funk1-114-Ab_solo",
+                "mode": "solo",
+                "f1": 0.42066420664206644,
+                "tp": 57,
+                "n_ref": 102,
+                "n_est": 169
+              },
+              {
+                "id": "04_Funk1-97-C_comp",
+                "mode": "comp",
+                "f1": 0.43086816720257237,
+                "tp": 67,
+                "n_ref": 99,
+                "n_est": 212
+              },
+              {
+                "id": "04_Funk1-97-C_solo",
+                "mode": "solo",
+                "f1": 0.5212121212121212,
+                "tp": 86,
+                "n_ref": 111,
+                "n_est": 219
+              },
+              {
+                "id": "04_Funk2-108-Eb_comp",
+                "mode": "comp",
+                "f1": 0.32388663967611336,
+                "tp": 120,
+                "n_ref": 329,
+                "n_est": 412
+              },
+              {
+                "id": "04_Funk2-108-Eb_solo",
+                "mode": "solo",
+                "f1": 0.5109489051094891,
+                "tp": 70,
+                "n_ref": 119,
+                "n_est": 155
+              },
+              {
+                "id": "04_Funk2-119-G_comp",
+                "mode": "comp",
+                "f1": 0.3575757575757576,
+                "tp": 177,
+                "n_ref": 352,
+                "n_est": 638
+              },
+              {
+                "id": "04_Funk2-119-G_solo",
+                "mode": "solo",
+                "f1": 0.4945454545454545,
+                "tp": 68,
+                "n_ref": 124,
+                "n_est": 151
+              },
+              {
+                "id": "04_Funk3-112-C#_comp",
+                "mode": "comp",
+                "f1": 0.27341772151898736,
+                "tp": 108,
+                "n_ref": 395,
+                "n_est": 395
+              },
+              {
+                "id": "04_Funk3-112-C#_solo",
+                "mode": "solo",
+                "f1": 0.3760683760683761,
+                "tp": 66,
+                "n_ref": 90,
+                "n_est": 261
+              },
+              {
+                "id": "04_Funk3-98-A_comp",
+                "mode": "comp",
+                "f1": 0.30034924330616997,
+                "tp": 129,
+                "n_ref": 404,
+                "n_est": 455
+              },
+              {
+                "id": "04_Funk3-98-A_solo",
+                "mode": "solo",
+                "f1": 0.43598615916955014,
+                "tp": 63,
+                "n_ref": 115,
+                "n_est": 174
+              },
+              {
+                "id": "04_Jazz1-130-D_comp",
+                "mode": "comp",
+                "f1": 0.3225806451612903,
+                "tp": 65,
+                "n_ref": 206,
+                "n_est": 197
+              },
+              {
+                "id": "04_Jazz1-130-D_solo",
+                "mode": "solo",
+                "f1": 0.5116279069767442,
+                "tp": 33,
+                "n_ref": 55,
+                "n_est": 74
+              },
+              {
+                "id": "04_Jazz1-200-B_solo",
+                "mode": "solo",
+                "f1": 0.5294117647058824,
+                "tp": 36,
+                "n_ref": 65,
+                "n_est": 71
+              },
+              {
+                "id": "04_Jazz2-110-Bb_comp",
+                "mode": "comp",
+                "f1": 0.40750670241286857,
+                "tp": 76,
+                "n_ref": 133,
+                "n_est": 240
+              },
+              {
+                "id": "04_Jazz2-110-Bb_solo",
+                "mode": "solo",
+                "f1": 0.5344827586206897,
+                "tp": 62,
+                "n_ref": 78,
+                "n_est": 154
+              },
+              {
+                "id": "04_Jazz2-187-F#_comp",
+                "mode": "comp",
+                "f1": 0.4293785310734463,
+                "tp": 76,
+                "n_ref": 171,
+                "n_est": 183
+              },
+              {
+                "id": "04_Jazz2-187-F#_solo",
+                "mode": "solo",
+                "f1": 0.5490196078431373,
+                "tp": 42,
+                "n_ref": 66,
+                "n_est": 87
+              },
+              {
+                "id": "04_Jazz3-137-Eb_comp",
+                "mode": "comp",
+                "f1": 0.3881118881118881,
+                "tp": 111,
+                "n_ref": 229,
+                "n_est": 343
+              },
+              {
+                "id": "04_Jazz3-137-Eb_solo",
+                "mode": "solo",
+                "f1": 0.47441860465116287,
+                "tp": 51,
+                "n_ref": 79,
+                "n_est": 136
+              },
+              {
+                "id": "04_Jazz3-150-C_comp",
+                "mode": "comp",
+                "f1": 0.3981481481481482,
+                "tp": 86,
+                "n_ref": 180,
+                "n_est": 252
+              },
+              {
+                "id": "04_Jazz3-150-C_solo",
+                "mode": "solo",
+                "f1": 0.48366013071895425,
+                "tp": 37,
+                "n_ref": 88,
+                "n_est": 65
+              },
+              {
+                "id": "04_Rock1-130-A_comp",
+                "mode": "comp",
+                "f1": 0.301119023397762,
+                "tp": 148,
+                "n_ref": 190,
+                "n_est": 793
+              },
+              {
+                "id": "04_Rock1-130-A_solo",
+                "mode": "solo",
+                "f1": 0.4419889502762431,
+                "tp": 40,
+                "n_ref": 94,
+                "n_est": 87
+              },
+              {
+                "id": "04_Rock1-90-C#_comp",
+                "mode": "comp",
+                "f1": 0.42617449664429535,
+                "tp": 127,
+                "n_ref": 238,
+                "n_est": 358
+              },
+              {
+                "id": "04_Rock1-90-C#_solo",
+                "mode": "solo",
+                "f1": 0.4814814814814815,
+                "tp": 52,
+                "n_ref": 74,
+                "n_est": 142
+              },
+              {
+                "id": "04_Rock2-142-D_comp",
+                "mode": "comp",
+                "f1": 0.4,
+                "tp": 129,
+                "n_ref": 353,
+                "n_est": 292
+              },
+              {
+                "id": "04_Rock2-142-D_solo",
+                "mode": "solo",
+                "f1": 0.3503184713375796,
+                "tp": 55,
+                "n_ref": 72,
+                "n_est": 242
+              },
+              {
+                "id": "04_Rock2-85-F_comp",
+                "mode": "comp",
+                "f1": 0.28818443804034577,
+                "tp": 100,
+                "n_ref": 126,
+                "n_est": 568
+              },
+              {
+                "id": "04_Rock2-85-F_solo",
+                "mode": "solo",
+                "f1": 0.4507042253521127,
+                "tp": 48,
+                "n_ref": 111,
+                "n_est": 102
+              },
+              {
+                "id": "04_Rock3-117-Bb_comp",
+                "mode": "comp",
+                "f1": 0.43363728470111446,
+                "tp": 214,
+                "n_ref": 509,
+                "n_est": 478
+              },
+              {
+                "id": "04_Rock3-117-Bb_solo",
+                "mode": "solo",
+                "f1": 0.4108108108108108,
+                "tp": 38,
+                "n_ref": 107,
+                "n_est": 78
+              },
+              {
+                "id": "04_Rock3-148-C_comp",
+                "mode": "comp",
+                "f1": 0.30795847750865046,
+                "tp": 89,
+                "n_ref": 374,
+                "n_est": 204
+              },
+              {
+                "id": "04_Rock3-148-C_solo",
+                "mode": "solo",
+                "f1": 0.3902439024390244,
+                "tp": 56,
+                "n_ref": 71,
+                "n_est": 216
+              },
+              {
+                "id": "04_SS1-100-C#_comp",
+                "mode": "comp",
+                "f1": 0.56,
+                "tp": 126,
+                "n_ref": 162,
+                "n_est": 288
+              },
+              {
+                "id": "04_SS1-100-C#_solo",
+                "mode": "solo",
+                "f1": 0.3875968992248062,
+                "tp": 50,
+                "n_ref": 71,
+                "n_est": 187
+              },
+              {
+                "id": "04_SS1-68-E_comp",
+                "mode": "comp",
+                "f1": 0.3510971786833856,
+                "tp": 280,
+                "n_ref": 733,
+                "n_est": 862
+              },
+              {
+                "id": "04_SS1-68-E_solo",
+                "mode": "solo",
+                "f1": 0.427299703264095,
+                "tp": 72,
+                "n_ref": 112,
+                "n_est": 225
+              },
+              {
+                "id": "04_SS2-107-Ab_comp",
+                "mode": "comp",
+                "f1": 0.3358946212952799,
+                "tp": 153,
+                "n_ref": 232,
+                "n_est": 679
+              },
+              {
+                "id": "04_SS2-107-Ab_solo",
+                "mode": "solo",
+                "f1": 0.43971631205673767,
+                "tp": 62,
+                "n_ref": 67,
+                "n_est": 215
+              },
+              {
+                "id": "04_SS2-88-F_comp",
+                "mode": "comp",
+                "f1": 0.2665330661322645,
+                "tp": 133,
+                "n_ref": 185,
+                "n_est": 813
+              },
+              {
+                "id": "04_SS2-88-F_solo",
+                "mode": "solo",
+                "f1": 0.47727272727272724,
+                "tp": 42,
+                "n_ref": 83,
+                "n_est": 93
+              },
+              {
+                "id": "04_SS3-84-Bb_comp",
+                "mode": "comp",
+                "f1": 0.3763763763763764,
+                "tp": 188,
+                "n_ref": 362,
+                "n_est": 637
+              },
+              {
+                "id": "04_SS3-84-Bb_solo",
+                "mode": "solo",
+                "f1": 0.39795918367346933,
+                "tp": 78,
+                "n_ref": 135,
+                "n_est": 257
+              },
+              {
+                "id": "04_SS3-98-C_comp",
+                "mode": "comp",
+                "f1": 0.4096385542168675,
+                "tp": 153,
+                "n_ref": 268,
+                "n_est": 479
+              },
+              {
+                "id": "04_SS3-98-C_solo",
+                "mode": "solo",
+                "f1": 0.56657223796034,
+                "tp": 100,
+                "n_ref": 123,
+                "n_est": 230
+              }
+            ]
+          }
+        },
+        "train_frames": 53436,
+        "bins": 511,
+        "preprocessing_seconds_train": 0.7265316140001232
+      },
+      {
+        "n_win": 4096,
+        "hop": 512,
+        "params": {
+          "sr": 22050,
+          "n_win": 4096,
+          "hop": 512,
+          "f_max": 5500.0,
+          "pitches": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88
+          ]
+        },
+        "methods": {
+          "kl": {
+            "status": "ok",
+            "learning_seconds": 62.741853593001,
+            "activation_seconds": 246.17988249299742,
+            "selected": {
+              "theta": 0.1,
+              "delta": 0.025,
+              "dmin": 0.1
+            },
+            "validation_mean_f1": 0.7074359741225721,
+            "validation_pooled": {
+              "precision": 0.7530216090831401,
+              "recall": 0.6205855719891337,
+              "f1": 0.680419194704909,
+              "tp": 6168,
+              "n_ref": 9939,
+              "n_est": 8191,
+              "n_tracks": 58
+            },
+            "grid_rounds": 3,
+            "at_bound": [],
+            "unresolved_edges": [],
+            "recordings": [
+              {
+                "id": "04_BN1-129-Eb_comp",
+                "mode": "comp",
+                "f1": 0.6996466431095406,
+                "tp": 99,
+                "n_ref": 127,
+                "n_est": 156
+              },
+              {
+                "id": "04_BN1-129-Eb_solo",
+                "mode": "solo",
+                "f1": 0.7887323943661971,
+                "tp": 28,
+                "n_ref": 42,
+                "n_est": 29
+              },
+              {
+                "id": "04_BN1-147-Gb_comp",
+                "mode": "comp",
+                "f1": 0.6923076923076924,
+                "tp": 108,
+                "n_ref": 169,
+                "n_est": 143
+              },
+              {
+                "id": "04_BN1-147-Gb_solo",
+                "mode": "solo",
+                "f1": 0.7636363636363636,
+                "tp": 42,
+                "n_ref": 62,
+                "n_est": 48
+              },
+              {
+                "id": "04_BN2-131-B_comp",
+                "mode": "comp",
+                "f1": 0.7882037533512065,
+                "tp": 147,
+                "n_ref": 206,
+                "n_est": 167
+              },
+              {
+                "id": "04_BN2-131-B_solo",
+                "mode": "solo",
+                "f1": 0.7936507936507936,
+                "tp": 50,
+                "n_ref": 67,
+                "n_est": 59
+              },
+              {
+                "id": "04_BN2-166-Ab_comp",
+                "mode": "comp",
+                "f1": 0.748166259168704,
+                "tp": 153,
+                "n_ref": 219,
+                "n_est": 190
+              },
+              {
+                "id": "04_BN2-166-Ab_solo",
+                "mode": "solo",
+                "f1": 0.8387096774193549,
+                "tp": 39,
+                "n_ref": 48,
+                "n_est": 45
+              },
+              {
+                "id": "04_BN3-119-G_comp",
+                "mode": "comp",
+                "f1": 0.787878787878788,
+                "tp": 130,
+                "n_ref": 172,
+                "n_est": 158
+              },
+              {
+                "id": "04_BN3-119-G_solo",
+                "mode": "solo",
+                "f1": 0.7153284671532847,
+                "tp": 49,
+                "n_ref": 69,
+                "n_est": 68
+              },
+              {
+                "id": "04_BN3-154-E_solo",
+                "mode": "solo",
+                "f1": 0.6901408450704226,
+                "tp": 49,
+                "n_ref": 84,
+                "n_est": 58
+              },
+              {
+                "id": "04_Funk1-114-Ab_comp",
+                "mode": "comp",
+                "f1": 0.7162790697674418,
+                "tp": 154,
+                "n_ref": 232,
+                "n_est": 198
+              },
+              {
+                "id": "04_Funk1-114-Ab_solo",
+                "mode": "solo",
+                "f1": 0.5822784810126583,
+                "tp": 46,
+                "n_ref": 102,
+                "n_est": 56
+              },
+              {
+                "id": "04_Funk1-97-C_comp",
+                "mode": "comp",
+                "f1": 0.745945945945946,
+                "tp": 69,
+                "n_ref": 99,
+                "n_est": 86
+              },
+              {
+                "id": "04_Funk1-97-C_solo",
+                "mode": "solo",
+                "f1": 0.7707317073170732,
+                "tp": 79,
+                "n_ref": 111,
+                "n_est": 94
+              },
+              {
+                "id": "04_Funk2-108-Eb_comp",
+                "mode": "comp",
+                "f1": 0.6904315196998123,
+                "tp": 184,
+                "n_ref": 329,
+                "n_est": 204
+              },
+              {
+                "id": "04_Funk2-108-Eb_solo",
+                "mode": "solo",
+                "f1": 0.7200000000000001,
+                "tp": 81,
+                "n_ref": 119,
+                "n_est": 106
+              },
+              {
+                "id": "04_Funk2-119-G_comp",
+                "mode": "comp",
+                "f1": 0.6925675675675675,
+                "tp": 205,
+                "n_ref": 352,
+                "n_est": 240
+              },
+              {
+                "id": "04_Funk2-119-G_solo",
+                "mode": "solo",
+                "f1": 0.7177033492822966,
+                "tp": 75,
+                "n_ref": 124,
+                "n_est": 85
+              },
+              {
+                "id": "04_Funk3-112-C#_comp",
+                "mode": "comp",
+                "f1": 0.673972602739726,
+                "tp": 246,
+                "n_ref": 395,
+                "n_est": 335
+              },
+              {
+                "id": "04_Funk3-112-C#_solo",
+                "mode": "solo",
+                "f1": 0.7861271676300577,
+                "tp": 68,
+                "n_ref": 90,
+                "n_est": 83
+              },
+              {
+                "id": "04_Funk3-98-A_comp",
+                "mode": "comp",
+                "f1": 0.6919831223628692,
+                "tp": 246,
+                "n_ref": 404,
+                "n_est": 307
+              },
+              {
+                "id": "04_Funk3-98-A_solo",
+                "mode": "solo",
+                "f1": 0.700507614213198,
+                "tp": 69,
+                "n_ref": 115,
+                "n_est": 82
+              },
+              {
+                "id": "04_Jazz1-130-D_comp",
+                "mode": "comp",
+                "f1": 0.5146579804560261,
+                "tp": 79,
+                "n_ref": 206,
+                "n_est": 101
+              },
+              {
+                "id": "04_Jazz1-130-D_solo",
+                "mode": "solo",
+                "f1": 0.64,
+                "tp": 32,
+                "n_ref": 55,
+                "n_est": 45
+              },
+              {
+                "id": "04_Jazz1-200-B_solo",
+                "mode": "solo",
+                "f1": 0.8067226890756303,
+                "tp": 48,
+                "n_ref": 65,
+                "n_est": 54
+              },
+              {
+                "id": "04_Jazz2-110-Bb_comp",
+                "mode": "comp",
+                "f1": 0.7480314960629922,
+                "tp": 95,
+                "n_ref": 133,
+                "n_est": 121
+              },
+              {
+                "id": "04_Jazz2-110-Bb_solo",
+                "mode": "solo",
+                "f1": 0.6375,
+                "tp": 51,
+                "n_ref": 78,
+                "n_est": 82
+              },
+              {
+                "id": "04_Jazz2-187-F#_comp",
+                "mode": "comp",
+                "f1": 0.6495176848874599,
+                "tp": 101,
+                "n_ref": 171,
+                "n_est": 140
+              },
+              {
+                "id": "04_Jazz2-187-F#_solo",
+                "mode": "solo",
+                "f1": 0.7603305785123968,
+                "tp": 46,
+                "n_ref": 66,
+                "n_est": 55
+              },
+              {
+                "id": "04_Jazz3-137-Eb_comp",
+                "mode": "comp",
+                "f1": 0.7021791767554479,
+                "tp": 145,
+                "n_ref": 229,
+                "n_est": 184
+              },
+              {
+                "id": "04_Jazz3-137-Eb_solo",
+                "mode": "solo",
+                "f1": 0.7466666666666666,
+                "tp": 56,
+                "n_ref": 79,
+                "n_est": 71
+              },
+              {
+                "id": "04_Jazz3-150-C_comp",
+                "mode": "comp",
+                "f1": 0.6551724137931035,
+                "tp": 114,
+                "n_ref": 180,
+                "n_est": 168
+              },
+              {
+                "id": "04_Jazz3-150-C_solo",
+                "mode": "solo",
+                "f1": 0.6787878787878787,
+                "tp": 56,
+                "n_ref": 88,
+                "n_est": 77
+              },
+              {
+                "id": "04_Rock1-130-A_comp",
+                "mode": "comp",
+                "f1": 0.7077747989276141,
+                "tp": 132,
+                "n_ref": 190,
+                "n_est": 183
+              },
+              {
+                "id": "04_Rock1-130-A_solo",
+                "mode": "solo",
+                "f1": 0.6304347826086957,
+                "tp": 58,
+                "n_ref": 94,
+                "n_est": 90
+              },
+              {
+                "id": "04_Rock1-90-C#_comp",
+                "mode": "comp",
+                "f1": 0.7347931873479319,
+                "tp": 151,
+                "n_ref": 238,
+                "n_est": 173
+              },
+              {
+                "id": "04_Rock1-90-C#_solo",
+                "mode": "solo",
+                "f1": 0.759493670886076,
+                "tp": 60,
+                "n_ref": 74,
+                "n_est": 84
+              },
+              {
+                "id": "04_Rock2-142-D_comp",
+                "mode": "comp",
+                "f1": 0.6350245499181669,
+                "tp": 194,
+                "n_ref": 353,
+                "n_est": 258
+              },
+              {
+                "id": "04_Rock2-142-D_solo",
+                "mode": "solo",
+                "f1": 0.6621621621621623,
+                "tp": 49,
+                "n_ref": 72,
+                "n_est": 76
+              },
+              {
+                "id": "04_Rock2-85-F_comp",
+                "mode": "comp",
+                "f1": 0.5938375350140057,
+                "tp": 106,
+                "n_ref": 126,
+                "n_est": 231
+              },
+              {
+                "id": "04_Rock2-85-F_solo",
+                "mode": "solo",
+                "f1": 0.7761194029850748,
+                "tp": 78,
+                "n_ref": 111,
+                "n_est": 90
+              },
+              {
+                "id": "04_Rock3-117-Bb_comp",
+                "mode": "comp",
+                "f1": 0.5987421383647799,
+                "tp": 238,
+                "n_ref": 509,
+                "n_est": 286
+              },
+              {
+                "id": "04_Rock3-117-Bb_solo",
+                "mode": "solo",
+                "f1": 0.7562189054726367,
+                "tp": 76,
+                "n_ref": 107,
+                "n_est": 94
+              },
+              {
+                "id": "04_Rock3-148-C_comp",
+                "mode": "comp",
+                "f1": 0.5377532228360957,
+                "tp": 146,
+                "n_ref": 374,
+                "n_est": 169
+              },
+              {
+                "id": "04_Rock3-148-C_solo",
+                "mode": "solo",
+                "f1": 0.7631578947368421,
+                "tp": 58,
+                "n_ref": 71,
+                "n_est": 81
+              },
+              {
+                "id": "04_SS1-100-C#_comp",
+                "mode": "comp",
+                "f1": 0.8126984126984127,
+                "tp": 128,
+                "n_ref": 162,
+                "n_est": 153
+              },
+              {
+                "id": "04_SS1-100-C#_solo",
+                "mode": "solo",
+                "f1": 0.6814814814814815,
+                "tp": 46,
+                "n_ref": 71,
+                "n_est": 64
+              },
+              {
+                "id": "04_SS1-68-E_comp",
+                "mode": "comp",
+                "f1": 0.5568627450980392,
+                "tp": 355,
+                "n_ref": 733,
+                "n_est": 542
+              },
+              {
+                "id": "04_SS1-68-E_solo",
+                "mode": "solo",
+                "f1": 0.7906976744186047,
+                "tp": 85,
+                "n_ref": 112,
+                "n_est": 103
+              },
+              {
+                "id": "04_SS2-107-Ab_comp",
+                "mode": "comp",
+                "f1": 0.6761133603238867,
+                "tp": 167,
+                "n_ref": 232,
+                "n_est": 262
+              },
+              {
+                "id": "04_SS2-107-Ab_solo",
+                "mode": "solo",
+                "f1": 0.9402985074626865,
+                "tp": 63,
+                "n_ref": 67,
+                "n_est": 67
+              },
+              {
+                "id": "04_SS2-88-F_comp",
+                "mode": "comp",
+                "f1": 0.569620253164557,
+                "tp": 135,
+                "n_ref": 185,
+                "n_est": 289
+              },
+              {
+                "id": "04_SS2-88-F_solo",
+                "mode": "solo",
+                "f1": 0.8053691275167785,
+                "tp": 60,
+                "n_ref": 83,
+                "n_est": 66
+              },
+              {
+                "id": "04_SS3-84-Bb_comp",
+                "mode": "comp",
+                "f1": 0.6511627906976744,
+                "tp": 210,
+                "n_ref": 362,
+                "n_est": 283
+              },
+              {
+                "id": "04_SS3-84-Bb_solo",
+                "mode": "solo",
+                "f1": 0.6848249027237355,
+                "tp": 88,
+                "n_ref": 135,
+                "n_est": 122
+              },
+              {
+                "id": "04_SS3-98-C_comp",
+                "mode": "comp",
+                "f1": 0.6761133603238866,
+                "tp": 167,
+                "n_ref": 268,
+                "n_est": 226
+              },
+              {
+                "id": "04_SS3-98-C_solo",
+                "mode": "solo",
+                "f1": 0.696035242290749,
+                "tp": 79,
+                "n_ref": 123,
+                "n_est": 104
+              }
+            ]
+          },
+          "peaks": {
+            "status": "ok",
+            "learning_seconds": 2.4620021576993167e-06,
+            "activation_seconds": 0.17165195500274422,
+            "selected": {
+              "theta": 0.1,
+              "delta": 0.025,
+              "dmin": 0.16
+            },
+            "validation_mean_f1": 0.4736839955079573,
+            "validation_pooled": {
+              "precision": 0.4117950481430536,
+              "recall": 0.48193983298118526,
+              "f1": 0.44411478373742524,
+              "tp": 4790,
+              "n_ref": 9939,
+              "n_est": 11632,
+              "n_tracks": 58
+            },
+            "grid_rounds": 3,
+            "at_bound": [],
+            "unresolved_edges": [],
+            "recordings": [
+              {
+                "id": "04_BN1-129-Eb_comp",
+                "mode": "comp",
+                "f1": 0.5194174757281553,
+                "tp": 107,
+                "n_ref": 127,
+                "n_est": 285
+              },
+              {
+                "id": "04_BN1-129-Eb_solo",
+                "mode": "solo",
+                "f1": 0.48837209302325585,
+                "tp": 21,
+                "n_ref": 42,
+                "n_est": 44
+              },
+              {
+                "id": "04_BN1-147-Gb_comp",
+                "mode": "comp",
+                "f1": 0.43933054393305443,
+                "tp": 105,
+                "n_ref": 169,
+                "n_est": 309
+              },
+              {
+                "id": "04_BN1-147-Gb_solo",
+                "mode": "solo",
+                "f1": 0.5180722891566264,
+                "tp": 43,
+                "n_ref": 62,
+                "n_est": 104
+              },
+              {
+                "id": "04_BN2-131-B_comp",
+                "mode": "comp",
+                "f1": 0.5785123966942148,
+                "tp": 140,
+                "n_ref": 206,
+                "n_est": 278
+              },
+              {
+                "id": "04_BN2-131-B_solo",
+                "mode": "solo",
+                "f1": 0.5945945945945946,
+                "tp": 55,
+                "n_ref": 67,
+                "n_est": 118
+              },
+              {
+                "id": "04_BN2-166-Ab_comp",
+                "mode": "comp",
+                "f1": 0.4665314401622718,
+                "tp": 115,
+                "n_ref": 219,
+                "n_est": 274
+              },
+              {
+                "id": "04_BN2-166-Ab_solo",
+                "mode": "solo",
+                "f1": 0.6851851851851851,
+                "tp": 37,
+                "n_ref": 48,
+                "n_est": 60
+              },
+              {
+                "id": "04_BN3-119-G_comp",
+                "mode": "comp",
+                "f1": 0.6133333333333333,
+                "tp": 138,
+                "n_ref": 172,
+                "n_est": 278
+              },
+              {
+                "id": "04_BN3-119-G_solo",
+                "mode": "solo",
+                "f1": 0.425531914893617,
+                "tp": 30,
+                "n_ref": 69,
+                "n_est": 72
+              },
+              {
+                "id": "04_BN3-154-E_solo",
+                "mode": "solo",
+                "f1": 0.5,
+                "tp": 50,
+                "n_ref": 84,
+                "n_est": 116
+              },
+              {
+                "id": "04_Funk1-114-Ab_comp",
+                "mode": "comp",
+                "f1": 0.37524950099800397,
+                "tp": 94,
+                "n_ref": 232,
+                "n_est": 269
+              },
+              {
+                "id": "04_Funk1-114-Ab_solo",
+                "mode": "solo",
+                "f1": 0.4344262295081967,
+                "tp": 53,
+                "n_ref": 102,
+                "n_est": 142
+              },
+              {
+                "id": "04_Funk1-97-C_comp",
+                "mode": "comp",
+                "f1": 0.46351931330472096,
+                "tp": 54,
+                "n_ref": 99,
+                "n_est": 134
+              },
+              {
+                "id": "04_Funk1-97-C_solo",
+                "mode": "solo",
+                "f1": 0.5753424657534246,
+                "tp": 63,
+                "n_ref": 111,
+                "n_est": 108
+              },
+              {
+                "id": "04_Funk2-108-Eb_comp",
+                "mode": "comp",
+                "f1": 0.3263888888888889,
+                "tp": 94,
+                "n_ref": 329,
+                "n_est": 247
+              },
+              {
+                "id": "04_Funk2-108-Eb_solo",
+                "mode": "solo",
+                "f1": 0.45493562231759654,
+                "tp": 53,
+                "n_ref": 119,
+                "n_est": 114
+              },
+              {
+                "id": "04_Funk2-119-G_comp",
+                "mode": "comp",
+                "f1": 0.37329700272479566,
+                "tp": 137,
+                "n_ref": 352,
+                "n_est": 382
+              },
+              {
+                "id": "04_Funk2-119-G_solo",
+                "mode": "solo",
+                "f1": 0.4954128440366973,
+                "tp": 54,
+                "n_ref": 124,
+                "n_est": 94
+              },
+              {
+                "id": "04_Funk3-112-C#_comp",
+                "mode": "comp",
+                "f1": 0.34177215189873417,
+                "tp": 135,
+                "n_ref": 395,
+                "n_est": 395
+              },
+              {
+                "id": "04_Funk3-112-C#_solo",
+                "mode": "solo",
+                "f1": 0.3949843260188088,
+                "tp": 63,
+                "n_ref": 90,
+                "n_est": 229
+              },
+              {
+                "id": "04_Funk3-98-A_comp",
+                "mode": "comp",
+                "f1": 0.3131782945736434,
+                "tp": 101,
+                "n_ref": 404,
+                "n_est": 241
+              },
+              {
+                "id": "04_Funk3-98-A_solo",
+                "mode": "solo",
+                "f1": 0.5128205128205128,
+                "tp": 60,
+                "n_ref": 115,
+                "n_est": 119
+              },
+              {
+                "id": "04_Jazz1-130-D_comp",
+                "mode": "comp",
+                "f1": 0.40880503144654096,
+                "tp": 65,
+                "n_ref": 206,
+                "n_est": 112
+              },
+              {
+                "id": "04_Jazz1-130-D_solo",
+                "mode": "solo",
+                "f1": 0.5142857142857142,
+                "tp": 27,
+                "n_ref": 55,
+                "n_est": 50
+              },
+              {
+                "id": "04_Jazz1-200-B_solo",
+                "mode": "solo",
+                "f1": 0.5178571428571428,
+                "tp": 29,
+                "n_ref": 65,
+                "n_est": 47
+              },
+              {
+                "id": "04_Jazz2-110-Bb_comp",
+                "mode": "comp",
+                "f1": 0.5602605863192183,
+                "tp": 86,
+                "n_ref": 133,
+                "n_est": 174
+              },
+              {
+                "id": "04_Jazz2-110-Bb_solo",
+                "mode": "solo",
+                "f1": 0.6009389671361502,
+                "tp": 64,
+                "n_ref": 78,
+                "n_est": 135
+              },
+              {
+                "id": "04_Jazz2-187-F#_comp",
+                "mode": "comp",
+                "f1": 0.49390243902439024,
+                "tp": 81,
+                "n_ref": 171,
+                "n_est": 157
+              },
+              {
+                "id": "04_Jazz2-187-F#_solo",
+                "mode": "solo",
+                "f1": 0.48120300751879697,
+                "tp": 32,
+                "n_ref": 66,
+                "n_est": 67
+              },
+              {
+                "id": "04_Jazz3-137-Eb_comp",
+                "mode": "comp",
+                "f1": 0.4840182648401827,
+                "tp": 106,
+                "n_ref": 229,
+                "n_est": 209
+              },
+              {
+                "id": "04_Jazz3-137-Eb_solo",
+                "mode": "solo",
+                "f1": 0.5454545454545454,
+                "tp": 48,
+                "n_ref": 79,
+                "n_est": 97
+              },
+              {
+                "id": "04_Jazz3-150-C_comp",
+                "mode": "comp",
+                "f1": 0.5302593659942364,
+                "tp": 92,
+                "n_ref": 180,
+                "n_est": 167
+              },
+              {
+                "id": "04_Jazz3-150-C_solo",
+                "mode": "solo",
+                "f1": 0.4782608695652173,
+                "tp": 33,
+                "n_ref": 88,
+                "n_est": 50
+              },
+              {
+                "id": "04_Rock1-130-A_comp",
+                "mode": "comp",
+                "f1": 0.372093023255814,
+                "tp": 120,
+                "n_ref": 190,
+                "n_est": 455
+              },
+              {
+                "id": "04_Rock1-130-A_solo",
+                "mode": "solo",
+                "f1": 0.43902439024390244,
+                "tp": 36,
+                "n_ref": 94,
+                "n_est": 70
+              },
+              {
+                "id": "04_Rock1-90-C#_comp",
+                "mode": "comp",
+                "f1": 0.4493996569468268,
+                "tp": 131,
+                "n_ref": 238,
+                "n_est": 345
+              },
+              {
+                "id": "04_Rock1-90-C#_solo",
+                "mode": "solo",
+                "f1": 0.5388601036269429,
+                "tp": 52,
+                "n_ref": 74,
+                "n_est": 119
+              },
+              {
+                "id": "04_Rock2-142-D_comp",
+                "mode": "comp",
+                "f1": 0.4742951907131011,
+                "tp": 143,
+                "n_ref": 353,
+                "n_est": 250
+              },
+              {
+                "id": "04_Rock2-142-D_solo",
+                "mode": "solo",
+                "f1": 0.4524886877828055,
+                "tp": 50,
+                "n_ref": 72,
+                "n_est": 149
+              },
+              {
+                "id": "04_Rock2-85-F_comp",
+                "mode": "comp",
+                "f1": 0.3626373626373627,
+                "tp": 99,
+                "n_ref": 126,
+                "n_est": 420
+              },
+              {
+                "id": "04_Rock2-85-F_solo",
+                "mode": "solo",
+                "f1": 0.5053763440860216,
+                "tp": 47,
+                "n_ref": 111,
+                "n_est": 75
+              },
+              {
+                "id": "04_Rock3-117-Bb_comp",
+                "mode": "comp",
+                "f1": 0.41411764705882353,
+                "tp": 176,
+                "n_ref": 509,
+                "n_est": 341
+              },
+              {
+                "id": "04_Rock3-117-Bb_solo",
+                "mode": "solo",
+                "f1": 0.4444444444444444,
+                "tp": 38,
+                "n_ref": 107,
+                "n_est": 64
+              },
+              {
+                "id": "04_Rock3-148-C_comp",
+                "mode": "comp",
+                "f1": 0.2845528455284553,
+                "tp": 70,
+                "n_ref": 374,
+                "n_est": 118
+              },
+              {
+                "id": "04_Rock3-148-C_solo",
+                "mode": "solo",
+                "f1": 0.4729064039408866,
+                "tp": 48,
+                "n_ref": 71,
+                "n_est": 132
+              },
+              {
+                "id": "04_SS1-100-C#_comp",
+                "mode": "comp",
+                "f1": 0.6104218362282878,
+                "tp": 123,
+                "n_ref": 162,
+                "n_est": 241
+              },
+              {
+                "id": "04_SS1-100-C#_solo",
+                "mode": "solo",
+                "f1": 0.5000000000000001,
+                "tp": 42,
+                "n_ref": 71,
+                "n_est": 97
+              },
+              {
+                "id": "04_SS1-68-E_comp",
+                "mode": "comp",
+                "f1": 0.35383447228549736,
+                "tp": 233,
+                "n_ref": 733,
+                "n_est": 584
+              },
+              {
+                "id": "04_SS1-68-E_solo",
+                "mode": "solo",
+                "f1": 0.4,
+                "tp": 51,
+                "n_ref": 112,
+                "n_est": 143
+              },
+              {
+                "id": "04_SS2-107-Ab_comp",
+                "mode": "comp",
+                "f1": 0.5141903171953255,
+                "tp": 154,
+                "n_ref": 232,
+                "n_est": 367
+              },
+              {
+                "id": "04_SS2-107-Ab_solo",
+                "mode": "solo",
+                "f1": 0.5615763546798029,
+                "tp": 57,
+                "n_ref": 67,
+                "n_est": 136
+              },
+              {
+                "id": "04_SS2-88-F_comp",
+                "mode": "comp",
+                "f1": 0.3525091799265606,
+                "tp": 144,
+                "n_ref": 185,
+                "n_est": 632
+              },
+              {
+                "id": "04_SS2-88-F_solo",
+                "mode": "solo",
+                "f1": 0.5116279069767442,
+                "tp": 44,
+                "n_ref": 83,
+                "n_est": 89
+              },
+              {
+                "id": "04_SS3-84-Bb_comp",
+                "mode": "comp",
+                "f1": 0.41496598639455784,
+                "tp": 183,
+                "n_ref": 362,
+                "n_est": 520
+              },
+              {
+                "id": "04_SS3-84-Bb_solo",
+                "mode": "solo",
+                "f1": 0.4647887323943662,
+                "tp": 66,
+                "n_ref": 135,
+                "n_est": 149
+              },
+              {
+                "id": "04_SS3-98-C_comp",
+                "mode": "comp",
+                "f1": 0.4726027397260274,
+                "tp": 138,
+                "n_ref": 268,
+                "n_est": 316
+              },
+              {
+                "id": "04_SS3-98-C_solo",
+                "mode": "solo",
+                "f1": 0.6015037593984962,
+                "tp": 80,
+                "n_ref": 123,
+                "n_est": 143
+              }
+            ]
+          }
+        },
+        "train_frames": 26725,
+        "bins": 1022,
+        "preprocessing_seconds_train": 0.9325125360010134
+      },
+      {
+        "n_win": 4096,
+        "hop": 256,
+        "params": {
+          "sr": 22050,
+          "n_win": 4096,
+          "hop": 256,
+          "f_max": 5500.0,
+          "pitches": [
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            77,
+            78,
+            79,
+            80,
+            81,
+            82,
+            83,
+            84,
+            85,
+            86,
+            87,
+            88
+          ]
+        },
+        "methods": {
+          "kl": {
+            "status": "ok",
+            "learning_seconds": 127.84690204399885,
+            "activation_seconds": 479.18862818699563,
+            "selected": {
+              "theta": 0.1,
+              "delta": 0.025,
+              "dmin": 0.1
+            },
+            "validation_mean_f1": 0.6910079560185509,
+            "validation_pooled": {
+              "precision": 0.7454952156083012,
+              "recall": 0.6035818492806118,
+              "f1": 0.6670743911931503,
+              "tp": 5999,
+              "n_ref": 9939,
+              "n_est": 8047,
+              "n_tracks": 58
+            },
+            "grid_rounds": 3,
+            "at_bound": [],
+            "unresolved_edges": [],
+            "recordings": [
+              {
+                "id": "04_BN1-129-Eb_comp",
+                "mode": "comp",
+                "f1": 0.6944444444444444,
+                "tp": 100,
+                "n_ref": 127,
+                "n_est": 161
+              },
+              {
+                "id": "04_BN1-129-Eb_solo",
+                "mode": "solo",
+                "f1": 0.7777777777777778,
+                "tp": 28,
+                "n_ref": 42,
+                "n_est": 30
+              },
+              {
+                "id": "04_BN1-147-Gb_comp",
+                "mode": "comp",
+                "f1": 0.689873417721519,
+                "tp": 109,
+                "n_ref": 169,
+                "n_est": 147
+              },
+              {
+                "id": "04_BN1-147-Gb_solo",
+                "mode": "solo",
+                "f1": 0.7289719626168225,
+                "tp": 39,
+                "n_ref": 62,
+                "n_est": 45
+              },
+              {
+                "id": "04_BN2-131-B_comp",
+                "mode": "comp",
+                "f1": 0.790450928381963,
+                "tp": 149,
+                "n_ref": 206,
+                "n_est": 171
+              },
+              {
+                "id": "04_BN2-131-B_solo",
+                "mode": "solo",
+                "f1": 0.768,
+                "tp": 48,
+                "n_ref": 67,
+                "n_est": 58
+              },
+              {
+                "id": "04_BN2-166-Ab_comp",
+                "mode": "comp",
+                "f1": 0.7494033412887828,
+                "tp": 157,
+                "n_ref": 219,
+                "n_est": 200
+              },
+              {
+                "id": "04_BN2-166-Ab_solo",
+                "mode": "solo",
+                "f1": 0.8387096774193549,
+                "tp": 39,
+                "n_ref": 48,
+                "n_est": 45
+              },
+              {
+                "id": "04_BN3-119-G_comp",
+                "mode": "comp",
+                "f1": 0.7925696594427245,
+                "tp": 128,
+                "n_ref": 172,
+                "n_est": 151
+              },
+              {
+                "id": "04_BN3-119-G_solo",
+                "mode": "solo",
+                "f1": 0.6617647058823529,
+                "tp": 45,
+                "n_ref": 69,
+                "n_est": 67
+              },
+              {
+                "id": "04_BN3-154-E_solo",
+                "mode": "solo",
+                "f1": 0.6417910447761195,
+                "tp": 43,
+                "n_ref": 84,
+                "n_est": 50
+              },
+              {
+                "id": "04_Funk1-114-Ab_comp",
+                "mode": "comp",
+                "f1": 0.7034482758620689,
+                "tp": 153,
+                "n_ref": 232,
+                "n_est": 203
+              },
+              {
+                "id": "04_Funk1-114-Ab_solo",
+                "mode": "solo",
+                "f1": 0.6,
+                "tp": 48,
+                "n_ref": 102,
+                "n_est": 58
+              },
+              {
+                "id": "04_Funk1-97-C_comp",
+                "mode": "comp",
+                "f1": 0.7526881720430108,
+                "tp": 70,
+                "n_ref": 99,
+                "n_est": 87
+              },
+              {
+                "id": "04_Funk1-97-C_solo",
+                "mode": "solo",
+                "f1": 0.7655502392344496,
+                "tp": 80,
+                "n_ref": 111,
+                "n_est": 98
+              },
+              {
+                "id": "04_Funk2-108-Eb_comp",
+                "mode": "comp",
+                "f1": 0.6864564007421151,
+                "tp": 185,
+                "n_ref": 329,
+                "n_est": 210
+              },
+              {
+                "id": "04_Funk2-108-Eb_solo",
+                "mode": "solo",
+                "f1": 0.7222222222222222,
+                "tp": 78,
+                "n_ref": 119,
+                "n_est": 97
+              },
+              {
+                "id": "04_Funk2-119-G_comp",
+                "mode": "comp",
+                "f1": 0.7009966777408637,
+                "tp": 211,
+                "n_ref": 352,
+                "n_est": 250
+              },
+              {
+                "id": "04_Funk2-119-G_solo",
+                "mode": "solo",
+                "f1": 0.6567164179104477,
+                "tp": 66,
+                "n_ref": 124,
+                "n_est": 77
+              },
+              {
+                "id": "04_Funk3-112-C#_comp",
+                "mode": "comp",
+                "f1": 0.6531713900134953,
+                "tp": 242,
+                "n_ref": 395,
+                "n_est": 346
+              },
+              {
+                "id": "04_Funk3-112-C#_solo",
+                "mode": "solo",
+                "f1": 0.776470588235294,
+                "tp": 66,
+                "n_ref": 90,
+                "n_est": 80
+              },
+              {
+                "id": "04_Funk3-98-A_comp",
+                "mode": "comp",
+                "f1": 0.6891701828410689,
+                "tp": 245,
+                "n_ref": 404,
+                "n_est": 307
+              },
+              {
+                "id": "04_Funk3-98-A_solo",
+                "mode": "solo",
+                "f1": 0.6767676767676767,
+                "tp": 67,
+                "n_ref": 115,
+                "n_est": 83
+              },
+              {
+                "id": "04_Jazz1-130-D_comp",
+                "mode": "comp",
+                "f1": 0.498360655737705,
+                "tp": 76,
+                "n_ref": 206,
+                "n_est": 99
+              },
+              {
+                "id": "04_Jazz1-130-D_solo",
+                "mode": "solo",
+                "f1": 0.5833333333333334,
+                "tp": 28,
+                "n_ref": 55,
+                "n_est": 41
+              },
+              {
+                "id": "04_Jazz1-200-B_solo",
+                "mode": "solo",
+                "f1": 0.7666666666666666,
+                "tp": 46,
+                "n_ref": 65,
+                "n_est": 55
+              },
+              {
+                "id": "04_Jazz2-110-Bb_comp",
+                "mode": "comp",
+                "f1": 0.7335907335907336,
+                "tp": 95,
+                "n_ref": 133,
+                "n_est": 126
+              },
+              {
+                "id": "04_Jazz2-110-Bb_solo",
+                "mode": "solo",
+                "f1": 0.6242038216560509,
+                "tp": 49,
+                "n_ref": 78,
+                "n_est": 79
+              },
+              {
+                "id": "04_Jazz2-187-F#_comp",
+                "mode": "comp",
+                "f1": 0.6539682539682539,
+                "tp": 103,
+                "n_ref": 171,
+                "n_est": 144
+              },
+              {
+                "id": "04_Jazz2-187-F#_solo",
+                "mode": "solo",
+                "f1": 0.7603305785123968,
+                "tp": 46,
+                "n_ref": 66,
+                "n_est": 55
+              },
+              {
+                "id": "04_Jazz3-137-Eb_comp",
+                "mode": "comp",
+                "f1": 0.7007299270072992,
+                "tp": 144,
+                "n_ref": 229,
+                "n_est": 182
+              },
+              {
+                "id": "04_Jazz3-137-Eb_solo",
+                "mode": "solo",
+                "f1": 0.7297297297297297,
+                "tp": 54,
+                "n_ref": 79,
+                "n_est": 69
+              },
+              {
+                "id": "04_Jazz3-150-C_comp",
+                "mode": "comp",
+                "f1": 0.6514285714285714,
+                "tp": 114,
+                "n_ref": 180,
+                "n_est": 170
+              },
+              {
+                "id": "04_Jazz3-150-C_solo",
+                "mode": "solo",
+                "f1": 0.6024096385542169,
+                "tp": 50,
+                "n_ref": 88,
+                "n_est": 78
+              },
+              {
+                "id": "04_Rock1-130-A_comp",
+                "mode": "comp",
+                "f1": 0.7138964577656676,
+                "tp": 131,
+                "n_ref": 190,
+                "n_est": 177
+              },
+              {
+                "id": "04_Rock1-130-A_solo",
+                "mode": "solo",
+                "f1": 0.6153846153846154,
+                "tp": 56,
+                "n_ref": 94,
+                "n_est": 88
+              },
+              {
+                "id": "04_Rock1-90-C#_comp",
+                "mode": "comp",
+                "f1": 0.7228915662650601,
+                "tp": 150,
+                "n_ref": 238,
+                "n_est": 177
+              },
+              {
+                "id": "04_Rock1-90-C#_solo",
+                "mode": "solo",
+                "f1": 0.7820512820512819,
+                "tp": 61,
+                "n_ref": 74,
+                "n_est": 82
+              },
+              {
+                "id": "04_Rock2-142-D_comp",
+                "mode": "comp",
+                "f1": 0.6338259441707718,
+                "tp": 193,
+                "n_ref": 353,
+                "n_est": 256
+              },
+              {
+                "id": "04_Rock2-142-D_solo",
+                "mode": "solo",
+                "f1": 0.5972222222222222,
+                "tp": 43,
+                "n_ref": 72,
+                "n_est": 72
+              },
+              {
+                "id": "04_Rock2-85-F_comp",
+                "mode": "comp",
+                "f1": 0.576271186440678,
+                "tp": 102,
+                "n_ref": 126,
+                "n_est": 228
+              },
+              {
+                "id": "04_Rock2-85-F_solo",
+                "mode": "solo",
+                "f1": 0.7661691542288557,
+                "tp": 77,
+                "n_ref": 111,
+                "n_est": 90
+              },
+              {
+                "id": "04_Rock3-117-Bb_comp",
+                "mode": "comp",
+                "f1": 0.5677749360613811,
+                "tp": 222,
+                "n_ref": 509,
+                "n_est": 273
+              },
+              {
+                "id": "04_Rock3-117-Bb_solo",
+                "mode": "solo",
+                "f1": 0.7475728155339805,
+                "tp": 77,
+                "n_ref": 107,
+                "n_est": 99
+              },
+              {
+                "id": "04_Rock3-148-C_comp",
+                "mode": "comp",
+                "f1": 0.567219152854512,
+                "tp": 154,
+                "n_ref": 374,
+                "n_est": 169
+              },
+              {
+                "id": "04_Rock3-148-C_solo",
+                "mode": "solo",
+                "f1": 0.7114093959731543,
+                "tp": 53,
+                "n_ref": 71,
+                "n_est": 78
+              },
+              {
+                "id": "04_SS1-100-C#_comp",
+                "mode": "comp",
+                "f1": 0.7987220447284346,
+                "tp": 125,
+                "n_ref": 162,
+                "n_est": 151
+              },
+              {
+                "id": "04_SS1-100-C#_solo",
+                "mode": "solo",
+                "f1": 0.6567164179104478,
+                "tp": 44,
+                "n_ref": 71,
+                "n_est": 63
+              },
+              {
+                "id": "04_SS1-68-E_comp",
+                "mode": "comp",
+                "f1": 0.5020781379883624,
+                "tp": 302,
+                "n_ref": 733,
+                "n_est": 470
+              },
+              {
+                "id": "04_SS1-68-E_solo",
+                "mode": "solo",
+                "f1": 0.6926829268292682,
+                "tp": 71,
+                "n_ref": 112,
+                "n_est": 93
+              },
+              {
+                "id": "04_SS2-107-Ab_comp",
+                "mode": "comp",
+                "f1": 0.6987447698744769,
+                "tp": 167,
+                "n_ref": 232,
+                "n_est": 246
+              },
+              {
+                "id": "04_SS2-107-Ab_solo",
+                "mode": "solo",
+                "f1": 0.9481481481481482,
+                "tp": 64,
+                "n_ref": 67,
+                "n_est": 68
+              },
+              {
+                "id": "04_SS2-88-F_comp",
+                "mode": "comp",
+                "f1": 0.5689655172413793,
+                "tp": 132,
+                "n_ref": 185,
+                "n_est": 279
+              },
+              {
+                "id": "04_SS2-88-F_solo",
+                "mode": "solo",
+                "f1": 0.761904761904762,
+                "tp": 56,
+                "n_ref": 83,
+                "n_est": 64
+              },
+              {
+                "id": "04_SS3-84-Bb_comp",
+                "mode": "comp",
+                "f1": 0.6045016077170419,
+                "tp": 188,
+                "n_ref": 362,
+                "n_est": 260
+              },
+              {
+                "id": "04_SS3-84-Bb_solo",
+                "mode": "solo",
+                "f1": 0.66147859922179,
+                "tp": 85,
+                "n_ref": 135,
+                "n_est": 122
+              },
+              {
+                "id": "04_SS3-98-C_comp",
+                "mode": "comp",
+                "f1": 0.6969072164948453,
+                "tp": 169,
+                "n_ref": 268,
+                "n_est": 217
+              },
+              {
+                "id": "04_SS3-98-C_solo",
+                "mode": "solo",
+                "f1": 0.6637554585152837,
+                "tp": 76,
+                "n_ref": 123,
+                "n_est": 106
+              }
+            ]
+          },
+          "peaks": {
+            "status": "ok",
+            "learning_seconds": 2.7369969757273793e-06,
+            "activation_seconds": 0.3002346799985389,
+            "selected": {
+              "theta": 0.1,
+              "delta": 0.0125,
+              "dmin": 0.13
+            },
+            "validation_mean_f1": 0.46847150837283696,
+            "validation_pooled": {
+              "precision": 0.38444108761329304,
+              "recall": 0.5121239561324077,
+              "f1": 0.43919064670607016,
+              "tp": 5090,
+              "n_ref": 9939,
+              "n_est": 13240,
+              "n_tracks": 58
+            },
+            "grid_rounds": 3,
+            "at_bound": [],
+            "unresolved_edges": [
+              "delta:lower",
+              "dmin:upper"
+            ],
+            "recordings": [
+              {
+                "id": "04_BN1-129-Eb_comp",
+                "mode": "comp",
+                "f1": 0.5046296296296297,
+                "tp": 109,
+                "n_ref": 127,
+                "n_est": 305
+              },
+              {
+                "id": "04_BN1-129-Eb_solo",
+                "mode": "solo",
+                "f1": 0.5555555555555556,
+                "tp": 25,
+                "n_ref": 42,
+                "n_est": 48
+              },
+              {
+                "id": "04_BN1-147-Gb_comp",
+                "mode": "comp",
+                "f1": 0.41015625,
+                "tp": 105,
+                "n_ref": 169,
+                "n_est": 343
+              },
+              {
+                "id": "04_BN1-147-Gb_solo",
+                "mode": "solo",
+                "f1": 0.5111111111111112,
+                "tp": 46,
+                "n_ref": 62,
+                "n_est": 118
+              },
+              {
+                "id": "04_BN2-131-B_comp",
+                "mode": "comp",
+                "f1": 0.555984555984556,
+                "tp": 144,
+                "n_ref": 206,
+                "n_est": 312
+              },
+              {
+                "id": "04_BN2-131-B_solo",
+                "mode": "solo",
+                "f1": 0.5863874345549738,
+                "tp": 56,
+                "n_ref": 67,
+                "n_est": 124
+              },
+              {
+                "id": "04_BN2-166-Ab_comp",
+                "mode": "comp",
+                "f1": 0.4655493482309125,
+                "tp": 125,
+                "n_ref": 219,
+                "n_est": 318
+              },
+              {
+                "id": "04_BN2-166-Ab_solo",
+                "mode": "solo",
+                "f1": 0.6434782608695653,
+                "tp": 37,
+                "n_ref": 48,
+                "n_est": 67
+              },
+              {
+                "id": "04_BN3-119-G_comp",
+                "mode": "comp",
+                "f1": 0.5987525987525988,
+                "tp": 144,
+                "n_ref": 172,
+                "n_est": 309
+              },
+              {
+                "id": "04_BN3-119-G_solo",
+                "mode": "solo",
+                "f1": 0.4324324324324324,
+                "tp": 32,
+                "n_ref": 69,
+                "n_est": 79
+              },
+              {
+                "id": "04_BN3-154-E_solo",
+                "mode": "solo",
+                "f1": 0.4880382775119617,
+                "tp": 51,
+                "n_ref": 84,
+                "n_est": 125
+              },
+              {
+                "id": "04_Funk1-114-Ab_comp",
+                "mode": "comp",
+                "f1": 0.37837837837837834,
+                "tp": 105,
+                "n_ref": 232,
+                "n_est": 323
+              },
+              {
+                "id": "04_Funk1-114-Ab_solo",
+                "mode": "solo",
+                "f1": 0.42402826855123676,
+                "tp": 60,
+                "n_ref": 102,
+                "n_est": 181
+              },
+              {
+                "id": "04_Funk1-97-C_comp",
+                "mode": "comp",
+                "f1": 0.45599999999999996,
+                "tp": 57,
+                "n_ref": 99,
+                "n_est": 151
+              },
+              {
+                "id": "04_Funk1-97-C_solo",
+                "mode": "solo",
+                "f1": 0.5506072874493927,
+                "tp": 68,
+                "n_ref": 111,
+                "n_est": 136
+              },
+              {
+                "id": "04_Funk2-108-Eb_comp",
+                "mode": "comp",
+                "f1": 0.36306729264475746,
+                "tp": 116,
+                "n_ref": 329,
+                "n_est": 310
+              },
+              {
+                "id": "04_Funk2-108-Eb_solo",
+                "mode": "solo",
+                "f1": 0.4754716981132075,
+                "tp": 63,
+                "n_ref": 119,
+                "n_est": 146
+              },
+              {
+                "id": "04_Funk2-119-G_comp",
+                "mode": "comp",
+                "f1": 0.40836408364083643,
+                "tp": 166,
+                "n_ref": 352,
+                "n_est": 461
+              },
+              {
+                "id": "04_Funk2-119-G_solo",
+                "mode": "solo",
+                "f1": 0.5188284518828452,
+                "tp": 62,
+                "n_ref": 124,
+                "n_est": 115
+              },
+              {
+                "id": "04_Funk3-112-C#_comp",
+                "mode": "comp",
+                "f1": 0.3482352941176471,
+                "tp": 148,
+                "n_ref": 395,
+                "n_est": 455
+              },
+              {
+                "id": "04_Funk3-112-C#_solo",
+                "mode": "solo",
+                "f1": 0.3701657458563536,
+                "tp": 67,
+                "n_ref": 90,
+                "n_est": 272
+              },
+              {
+                "id": "04_Funk3-98-A_comp",
+                "mode": "comp",
+                "f1": 0.326241134751773,
+                "tp": 115,
+                "n_ref": 404,
+                "n_est": 301
+              },
+              {
+                "id": "04_Funk3-98-A_solo",
+                "mode": "solo",
+                "f1": 0.5275590551181102,
+                "tp": 67,
+                "n_ref": 115,
+                "n_est": 139
+              },
+              {
+                "id": "04_Jazz1-130-D_comp",
+                "mode": "comp",
+                "f1": 0.4146341463414634,
+                "tp": 68,
+                "n_ref": 206,
+                "n_est": 122
+              },
+              {
+                "id": "04_Jazz1-130-D_solo",
+                "mode": "solo",
+                "f1": 0.4909090909090909,
+                "tp": 27,
+                "n_ref": 55,
+                "n_est": 55
+              },
+              {
+                "id": "04_Jazz1-200-B_solo",
+                "mode": "solo",
+                "f1": 0.5454545454545454,
+                "tp": 33,
+                "n_ref": 65,
+                "n_est": 56
+              },
+              {
+                "id": "04_Jazz2-110-Bb_comp",
+                "mode": "comp",
+                "f1": 0.5119047619047619,
+                "tp": 86,
+                "n_ref": 133,
+                "n_est": 203
+              },
+              {
+                "id": "04_Jazz2-110-Bb_solo",
+                "mode": "solo",
+                "f1": 0.5333333333333333,
+                "tp": 60,
+                "n_ref": 78,
+                "n_est": 147
+              },
+              {
+                "id": "04_Jazz2-187-F#_comp",
+                "mode": "comp",
+                "f1": 0.5123966942148761,
+                "tp": 93,
+                "n_ref": 171,
+                "n_est": 192
+              },
+              {
+                "id": "04_Jazz2-187-F#_solo",
+                "mode": "solo",
+                "f1": 0.5034013605442176,
+                "tp": 37,
+                "n_ref": 66,
+                "n_est": 81
+              },
+              {
+                "id": "04_Jazz3-137-Eb_comp",
+                "mode": "comp",
+                "f1": 0.4957983193277311,
+                "tp": 118,
+                "n_ref": 229,
+                "n_est": 247
+              },
+              {
+                "id": "04_Jazz3-137-Eb_solo",
+                "mode": "solo",
+                "f1": 0.5435897435897437,
+                "tp": 53,
+                "n_ref": 79,
+                "n_est": 116
+              },
+              {
+                "id": "04_Jazz3-150-C_comp",
+                "mode": "comp",
+                "f1": 0.5297297297297296,
+                "tp": 98,
+                "n_ref": 180,
+                "n_est": 190
+              },
+              {
+                "id": "04_Jazz3-150-C_solo",
+                "mode": "solo",
+                "f1": 0.4755244755244755,
+                "tp": 34,
+                "n_ref": 88,
+                "n_est": 55
+              },
+              {
+                "id": "04_Rock1-130-A_comp",
+                "mode": "comp",
+                "f1": 0.36363636363636365,
+                "tp": 124,
+                "n_ref": 190,
+                "n_est": 492
+              },
+              {
+                "id": "04_Rock1-130-A_solo",
+                "mode": "solo",
+                "f1": 0.4269662921348315,
+                "tp": 38,
+                "n_ref": 94,
+                "n_est": 84
+              },
+              {
+                "id": "04_Rock1-90-C#_comp",
+                "mode": "comp",
+                "f1": 0.4117647058823529,
+                "tp": 126,
+                "n_ref": 238,
+                "n_est": 374
+              },
+              {
+                "id": "04_Rock1-90-C#_solo",
+                "mode": "solo",
+                "f1": 0.5533980582524273,
+                "tp": 57,
+                "n_ref": 74,
+                "n_est": 132
+              },
+              {
+                "id": "04_Rock2-142-D_comp",
+                "mode": "comp",
+                "f1": 0.46129541864139023,
+                "tp": 146,
+                "n_ref": 353,
+                "n_est": 280
+              },
+              {
+                "id": "04_Rock2-142-D_solo",
+                "mode": "solo",
+                "f1": 0.4340425531914894,
+                "tp": 51,
+                "n_ref": 72,
+                "n_est": 163
+              },
+              {
+                "id": "04_Rock2-85-F_comp",
+                "mode": "comp",
+                "f1": 0.3402061855670103,
+                "tp": 99,
+                "n_ref": 126,
+                "n_est": 456
+              },
+              {
+                "id": "04_Rock2-85-F_solo",
+                "mode": "solo",
+                "f1": 0.52,
+                "tp": 52,
+                "n_ref": 111,
+                "n_est": 89
+              },
+              {
+                "id": "04_Rock3-117-Bb_comp",
+                "mode": "comp",
+                "f1": 0.41555555555555557,
+                "tp": 187,
+                "n_ref": 509,
+                "n_est": 391
+              },
+              {
+                "id": "04_Rock3-117-Bb_solo",
+                "mode": "solo",
+                "f1": 0.49162011173184356,
+                "tp": 44,
+                "n_ref": 107,
+                "n_est": 72
+              },
+              {
+                "id": "04_Rock3-148-C_comp",
+                "mode": "comp",
+                "f1": 0.30158730158730157,
+                "tp": 76,
+                "n_ref": 374,
+                "n_est": 130
+              },
+              {
+                "id": "04_Rock3-148-C_solo",
+                "mode": "solo",
+                "f1": 0.4260869565217391,
+                "tp": 49,
+                "n_ref": 71,
+                "n_est": 159
+              },
+              {
+                "id": "04_SS1-100-C#_comp",
+                "mode": "comp",
+                "f1": 0.5694117647058823,
+                "tp": 121,
+                "n_ref": 162,
+                "n_est": 263
+              },
+              {
+                "id": "04_SS1-100-C#_solo",
+                "mode": "solo",
+                "f1": 0.4870466321243523,
+                "tp": 47,
+                "n_ref": 71,
+                "n_est": 122
+              },
+              {
+                "id": "04_SS1-68-E_comp",
+                "mode": "comp",
+                "f1": 0.3590116279069767,
+                "tp": 247,
+                "n_ref": 733,
+                "n_est": 643
+              },
+              {
+                "id": "04_SS1-68-E_solo",
+                "mode": "solo",
+                "f1": 0.4320557491289198,
+                "tp": 62,
+                "n_ref": 112,
+                "n_est": 175
+              },
+              {
+                "id": "04_SS2-107-Ab_comp",
+                "mode": "comp",
+                "f1": 0.49441786283891553,
+                "tp": 155,
+                "n_ref": 232,
+                "n_est": 395
+              },
+              {
+                "id": "04_SS2-107-Ab_solo",
+                "mode": "solo",
+                "f1": 0.5315315315315315,
+                "tp": 59,
+                "n_ref": 67,
+                "n_est": 155
+              },
+              {
+                "id": "04_SS2-88-F_comp",
+                "mode": "comp",
+                "f1": 0.33874709976798145,
+                "tp": 146,
+                "n_ref": 185,
+                "n_est": 677
+              },
+              {
+                "id": "04_SS2-88-F_solo",
+                "mode": "solo",
+                "f1": 0.47777777777777775,
+                "tp": 43,
+                "n_ref": 83,
+                "n_est": 97
+              },
+              {
+                "id": "04_SS3-84-Bb_comp",
+                "mode": "comp",
+                "f1": 0.4054336468129571,
+                "tp": 194,
+                "n_ref": 362,
+                "n_est": 595
+              },
+              {
+                "id": "04_SS3-84-Bb_solo",
+                "mode": "solo",
+                "f1": 0.4479495268138801,
+                "tp": 71,
+                "n_ref": 135,
+                "n_est": 182
+              },
+              {
+                "id": "04_SS3-98-C_comp",
+                "mode": "comp",
+                "f1": 0.44590163934426225,
+                "tp": 136,
+                "n_ref": 268,
+                "n_est": 342
+              },
+              {
+                "id": "04_SS3-98-C_solo",
+                "mode": "solo",
+                "f1": 0.5802047781569967,
+                "tp": 85,
+                "n_ref": 123,
+                "n_est": 170
+              }
+            ]
+          }
+        },
+        "train_frames": 53436,
+        "bins": 1022,
+        "preprocessing_seconds_train": 1.2385040230001323
+      }
+    ]
+  },
+  "errors": []
+}

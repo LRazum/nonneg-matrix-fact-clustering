@@ -112,7 +112,8 @@ class PublishTests(unittest.TestCase):
         run = folder / "run"
         run.mkdir()
         record = {"id": "x", "status": "ok", "git": {"dirty": dirty}, "dir": "/home/someone/run",
-                  "command": ["/home/someone/.venv/bin/python", "-m", "experiments.stft_sensitivity"]}
+                  "command": ["/home/someone/.venv/bin/python", "-m", "experiments.stft_sensitivity",
+                              "--root", "/home/someone/data/raw"]}
         (run / "run.json").write_text(json.dumps(record), encoding="utf-8")
         return run
 
@@ -122,7 +123,8 @@ class PublishTests(unittest.TestCase):
             sens.publish(run, Path(tmp) / "out")
             text = (Path(tmp) / "out" / "summary.json").read_text(encoding="utf-8")
         self.assertNotIn("/home/someone", text)
-        self.assertEqual(json.loads(text)["command"][0], "python")
+        self.assertEqual(json.loads(text)["command"],
+                         ["python", "-m", "experiments.stft_sensitivity", "--root", "<local path>"])
 
     def test_refuses_a_dirty_run(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

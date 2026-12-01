@@ -466,7 +466,41 @@ računalu): uz svih 200 iteracija učenje traje 6,5, 13, 13 i 26 min, a aktivaci
 58 min, ukupno najviše oko 3,2 h. Podaci za učenje zauzimaju 0,10–0,41 GiB. Zaustavljanje s
 $\delta=10^{-4}$ u B5 nastupilo je nakon 27–46 iteracija, pa je stvarno trajanje kraće.
 
-*Rezultati:* pokretanje je u tijeku; izbor parametara upisuje se ovdje nakon što završi.
+*Rezultati* (pokretanje `20261201T194758Z-stft_sensitivity-9f1087`, commit `51d01b3`, čisto radno stablo, jedna dretva
+linearne algebre; zapis u [results/stft_sensitivity/](../../results/stft_sensitivity/README.md)).
+Sve postavke i obje metode završile su bez neuspjeha. $F_1$ je srednja vrijednost po 58
+validacijskih snimki uz $(\theta,\delta,d_{\min})$ odabran na njima; u zagradi je $F_1$
+zbrojen preko snimki. Razlika je prema $N=2048$, $L=512$, po istoj snimci (srednja
+vrijednost ± standardna pogreška; broj snimki s većim $F_1$).
+
+| $N$ | $L$ | KL: $F_1$ | KL: razlika | vrhovi: $F_1$ | vrhovi: razlika | KL: učenje + aktivacije |
+|---|---|---|---|---|---|---|
+| 2048 | 512 | 0,740 (0,692) | — | 0,416 (0,383) | — | 0,6 + 2,2 min |
+| 2048 | 256 | 0,748 (0,699) | +0,008 ± 0,002; 42/58 | 0,416 (0,383) | −0,000 ± 0,002; 26/58 | 1,1 + 3,8 min |
+| 4096 | 512 | 0,707 (0,680) | −0,033 ± 0,009; 21/58 | 0,474 (0,444) | +0,058 ± 0,008; 51/58 | 1,0 + 4,1 min |
+| 4096 | 256 | 0,691 (0,667) | −0,049 ± 0,011; 20/58 | 0,468 (0,439) | +0,053 ± 0,007; 52/58 | 2,1 + 8,0 min |
+
+Za KL je odabran $\theta = 0{,}05$ uz $N=2048$ i $\theta = 0{,}1$ uz $N=4096$, $\delta$ između
+$0{,}025$ i $0{,}05$ te $d_{\min} = 0{,}1$ s. Kod vrhova uz $N=4096$, $L=256$ izbor je ostao
+na rubu mreže ($\delta$ dolje, $d_{\min}$ gore) i nakon tri proširenja. Vremena su izmjerena
+dok je na računalu radio i drugi račun, pa služe samo za grubi omjer troška. Prvo pokretanje
+(`20261201T190457Z-stft_sensitivity-ffa22d`, isti kod prije commita) dalo je jednake $ i
+odabire za svaku snimku.
+
+Tumačenje i ograničenja: dulji prozor pomaže vrhovima, u skladu s ograničenjem dubokih
+tonova opisanim gore, a KL-u odmaže, vjerojatno zbog slabije vremenske rezolucije. Kraći korak
+KL-u donosi malen, ali dosljedan dobitak uz dvostruko više okvira, dakle dvostruko vrijeme i
+memoriju. Standardne pogreške mjere samo razlike među snimkama istog gitarista; ne obuhvaćaju
+promjenu uzorka za učenje, sjemena ni validacijskog gitarista. Frobeniusov cilj nije uključen.
+
+*Prijedlog za Z2* (nije odluka tima):
+
+1. za KL i Frobenius zadržati početne parametre $N=2048$, $L=512$. Dobitak od 0,008 uz
+   $L=256$ ne opravdava dvostruki trošak za 21 učenje predložaka po metodi. Početni parametri se
+   ne mijenjaju, pa ADR nije potreban;
+2. za metodu vrhova razmotriti $N=4096$, $L=512$, kako referentna metoda ne bi bila
+   oslabljena izborom koji odgovara NMF-u. To traži da pokretač podrži zasebne parametre STFT-a
+   po metodi i ADR. Druga mogućnost je isti spektrogram za sve metode uz navedeno ograničenje.
 
 ## 5. Provjera implementacije
 

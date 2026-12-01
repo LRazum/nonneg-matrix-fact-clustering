@@ -180,7 +180,9 @@ def publish(run_dir: Path, out_dir: Path = PUBLISHED) -> None:
         raise ValueError(f"run {record['id']} must have finished ok on a clean work tree")
     out_dir.mkdir(parents=True, exist_ok=True)
     del record["dir"]
-    record["command"] = ["python", *record["command"][1:]]
+    # The interpreter and absolute arguments (e.g. --root) are local paths, not part of the method.
+    record["command"] = ["python", *("<local path>" if Path(arg).is_absolute() else arg
+                                     for arg in record["command"][1:])]
     text = json.dumps(record, indent=2, ensure_ascii=False) + "\n"
     (out_dir / "summary.json").write_text(text, encoding="utf-8")
 
