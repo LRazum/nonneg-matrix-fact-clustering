@@ -32,3 +32,5 @@ Pravila: [AGENTS.md](../AGENTS.md). Uvod u projekt: [README.md](../README.md).
 - [ADR-0004](plan/adr/0004-divide-work-into-end-to-end-threads.md): tri niti od matematike do rezultata i pregled u krug.
 - [ADR-0005](plan/adr/0005-write-seminar-and-slides-on-overleaf.md): seminar i prezentacija na Overleafu, odvojeno od GitHuba.
 - [ADR-0006](plan/adr/0006-start-with-python-312-and-simple-interfaces.md): Python 3.12, postupno dodavanje ovisnosti i sučelja među nitima.
+
+- [ADR-0007](plan/adr/0007-propose-final-experiment-protocol.md): konkretan prijedlog završnog eksperimenta Z2; čeka odluku tima.

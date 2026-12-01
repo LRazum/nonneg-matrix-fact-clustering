@@ -449,6 +449,12 @@ interpretabilnost i ograničenja raspraviti odvojeno od kvalitete rekonstrukcije
 izdvojeni skup za evaluaciju, parametre predobrade odrediti na dijelu za učenje i razvoj,
 a konačni evaluacijski skup ne koristiti za podešavanje.
 
+Za Z2 je 2026-12-01 pripremljen [konkretan prijedlog protokola](adr/0007-propose-final-experiment-protocol.md).
+On navodi prikaz, normalizaciju, sjemena, tolerancije, mrežu, statistiku i preduvjete C5.
+Status je **predloženo**; ne mijenja trenutačni kod niti potvrđuje timsku odluku.
+Normalizacija snimke njezinom sredinom ne izjednačuje težinu snimki različitog trajanja:
+zbroj normaliziranih amplituda jednak je broju elemenata matrice, $mn_b$.
+
 ### 6.1 Mjere uspjeha na razini nota (A5)
 
 `gitara.evaluate.note_scores` uspoređuje procijenjene note $\mathcal E$ sa stvarnima

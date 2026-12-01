@@ -67,6 +67,9 @@ ADR-0003, a zaduženja u ADR-0004. GitHub korisnička imena su `saragrguric` (Sa
 - Alat za upravljanje ovisnostima i eventualna referentna bibliotečna implementacija.
 - Povjerenje i aktivacija hookova na pojedinom računalu.
 
+Konkretan prijedlog za preostale izbore nalazi se u [ADR-0007](adr/0007-propose-final-experiment-protocol.md)
+(status: predloženo; ne potvrđuje prihvaćanje).
+
 Za važne izbore pripremiti argumente i prijedlog, zatim dogovor zabilježiti u ADR-u i ažurirati
 povezane dokumente. Postavljanje tijeka rada ne donosi te odluke.
 
