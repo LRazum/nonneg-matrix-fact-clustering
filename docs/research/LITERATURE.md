@@ -77,7 +77,7 @@ Radni nacrt matematike za tu temu je [skripta za temu 2](skripta-gitara/skripta-
 - NMF težine nisu automatski normirane vjerojatnosti ni čvrste dodjele klasterima.
 - U L6 rang 2 odnosi se na jednu podjelu; hijerarhija može imati više od dva konačna klastera.
 - Nova primjena može dijeliti domenu s ovim radovima, ali mora imati nov konkretan problem
-  i skup podataka. Primjena još nije odabrana.
+  i skup podataka. Odabrana primjena jest prepisivanje gitare na GuitarSetu (ADR-0003).
 
 ## Radna provjera B9 (2026-12-01)
 
