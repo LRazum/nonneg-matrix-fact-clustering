@@ -7,9 +7,10 @@ Run from the repository root, after ``uv run python -m gitara.data download``::
     uv run python -m experiments.templates_compare
 
 For each inner fold ``(g, j)``, templates are learned on the four players other than ``g`` and
-``j`` and used to transcribe the recordings of player ``j``. Player ``g`` (the outer test
-player of that split) is never loaded into the comparison, so nothing here touches a test
-player. Two ways to learn templates are compared for each objective:
+``j`` and used to transcribe the recordings of player ``j``. Player ``g`` takes no part in
+fitting or scoring that fold. The dataset is loaded once for all folds, so recordings of
+``g`` can be training recordings of another fold. This is an exploratory comparison, not
+an estimate of outer-test performance. Two ways to learn templates are compared:
 
 * ``masked``: ``gitara.templates.learn_templates`` (supervised by the piano roll), once per seed;
 * ``average``: ``gitara.templates.average_templates`` (deterministic).
@@ -26,13 +27,13 @@ nothing about the other players or about the outer test folds; the choice betwee
 methods is made in Z2, not here.
 
 The harmonic structure is checked on the masked KL templates of the first fold and seed. For
-a template of pitch ``f0`` the *enrichment* is the share of its energy that lies in half-semitone
+a template of pitch ``f0`` the *enrichment* is the share of its amplitude mass that lies in half-semitone
 windows around ``h * f0`` divided by the share of bins in those windows (1 for a spectrum
 without harmonic structure). The same measure is computed for a comb shifted by six semitones
 as a null. Outputs go to ``results/runs/<id>/``: ``run.json``, ``comparison.json``,
 ``templates.npz`` and ``templates_harmonics_<id>.pdf``. ``--publish results/runs/<id>`` copies
-the figure and the record of a finished run of committed code, without local absolute paths,
-to ``--out`` (default ``results/templates_compare/``).
+the figure, comparison.json and the record of a finished run of committed code, without
+local absolute paths, to ``--out`` (default ``results/templates_compare/``).
 """
 from __future__ import annotations
 
@@ -46,10 +47,10 @@ import numpy as np
 
 from experiments import cv
 from experiments.convergence import publish
-from gitara import provenance, spectrogram, templates
+from gitara import provenance, spectrogram
+from gitara.data import DEFAULT_ROOT
 
 PUBLISHED = Path("results", "templates_compare")
-DEFAULT_ROOT = Path("data", "guitarset")
 DEFAULT_PAIRS = ((0, 1), (2, 3))
 NULL_SHIFT_SEMITONES = 6.0
 FIGURE_PITCHES = (40, 52, 64, 76)  # E2, E3, E4, E5: octaves of one pitch class
@@ -67,7 +68,7 @@ def harmonic_enrichment(
     w: np.ndarray, freqs: np.ndarray, f0: float, *, shift_semitones: float = 0.0,
     half_width_semitones: float = 0.5, max_harmonics: int = 20,
 ) -> float:
-    """Share of the energy of ``w`` inside harmonic windows over the share of bins inside them.
+    """Share of template mass inside harmonic windows over the share of bins inside them.
 
     Windows are ``h * f0 * 2**(shift/12)`` plus or minus ``half_width_semitones`` for
     ``h = 1, 2, ...`` up to ``max_harmonics`` or the largest frequency, and at least half a
@@ -212,6 +213,25 @@ def plot_harmonics(W: np.ndarray, freqs: np.ndarray, pitch_values: np.ndarray, p
     return shown
 
 
+def publish_comparison(run_dir: Path, out_dir: Path) -> None:
+    """Publish the per-recording evidence together with the figure and run record."""
+    record = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    if record["status"] != "ok" or record["git"]["dirty"]:
+        raise ValueError(f"run {record['id']} must have finished ok on a clean work tree")
+    files = ["comparison.json", record["results"]["figure"]]
+    for name in files:
+        if Path(name).name != name or not (run_dir / name).is_file():
+            raise ValueError(f"missing or invalid comparison artifact: {name!r}")
+    publish(run_dir, out_dir, figures=files)
+    summary_path = out_dir / "summary.json"
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    command = summary["command"]
+    for i, value in enumerate(command[:-1]):
+        if value in ("--root", "--cache"):
+            command[i + 1] = "<GuitarSet>" if value == "--root" else "<cache>"
+    summary_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 # --------------------------------------------------------------------------- command line
 
 
@@ -248,7 +268,7 @@ def _parse_pairs(items: Sequence[str]) -> list[tuple[int, int]]:
 def main(argv: Sequence[str] | None = None) -> None:
     args = _parser().parse_args(argv)
     if args.publish is not None:
-        publish(args.publish, args.out, figures=[p.name for p in args.publish.glob("templates_harmonics_*.pdf")])
+        publish_comparison(args.publish, args.out)
         print(f"published {args.publish} to {args.out}")
         return
     pairs = _parse_pairs(args.pairs)

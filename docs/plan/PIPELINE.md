@@ -114,6 +114,13 @@ Za pokretanja s više procesa postavite `OPENBLAS_NUM_THREADS`, `OMP_NUM_THREADS
 `MKL_NUM_THREADS` na 1 prije pokretanja. `gitara.provenance` njihove vrijednosti sprema u
 zapis pokretanja.
 
+## Razvojna usporedba predložaka C3
+
+`uv run python -m experiments.templates_compare` koristi iste podatke u data/raw/ kao
+naredba za preuzimanje. [Opis usporedbe i reprodukcije](../../results/templates_compare/README.md)
+navodi izvorno i novo pokretanje, ograničenja i naredbu objave. Objava uključuje detaljni
+comparison.json uz sliku i sažetak; bez tog artefakta ne može se provjeriti F1 po snimci.
+
 ## Završni hookovi
 
 `tools/check_before_stop.py` lokalni je CLI. Način `--hook` daje JSON za Stop hook, a Claude
