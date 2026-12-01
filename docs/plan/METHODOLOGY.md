@@ -421,7 +421,7 @@ B(k)=\Bigl\{i : f_i>0,\ \bigl|12\log_2\bigl(f_i/f_0(k)\bigr)\bigr|\le\tfrac12\Bi
 $$
 gdje je $f_i$ frekvencija bina, a $f_0(k)=440\cdot2^{(p_k-69)/12}$ Hz osnovna frekvencija
 tona $p_k$. Ako je $B(k)$ prazan, uzima se jedan bin najbliži $f_0(k)$ u Hz. Ton čija
-osnovna frekvencija leži izvan $(f_0, f_{m-1}]$ izaziva `ValueError`, umjesto da prešutno
+osnovna frekvencija leži izvan $(\min_i f_i,\ \max_i f_i]$ (ovdje je najniži bin 0 Hz) izaziva `ValueError`, umjesto da prešutno
 posudi rubni bin. Matrica $S\in\mathbb{R}_{\ge0}^{K\times n}$ prolazi isti postupak za note
 (`gitara.transcribe.extract_notes`) i isti ugniježđeni izbor $(\theta,\delta,d_{\min})$ u
 `experiments.cv` kao aktivacije NMF-a. Pokretač u ključ predmemorije upisuje oznaku inačice
@@ -447,7 +447,7 @@ KL s maskiranim predlošcima i za spektralne vrhove. Protokol:
 - predlošci se uče na uzorku od 3 snimke po (gitarist, način) gitarista 0–3 (24 snimke,
   `default_rng(0)` kao u B5), a prepisuju se sve snimke gitarista 4 osim dviju s pomaknutim
   anotacijama (58 snimki);
-- učenje i aktivacije koriste zadane postavke `CVConfig` (200 iteracija, $\delta = 10^{-4}$,
+- učenje i aktivacije koriste zadane postavke `CVConfig` (200 iteracija, `tol` $= 10^{-4}$,
   sjeme 0, pozadinska komponenta), bez normalizacije razine, kao trenutačni pokretač;
 - za svaku postavku $(\theta,\delta,d_{\min})$ se bira na gitaristu 4 istom mrežom i pravilom
   kao u `experiments.cv`. Prijavljeni $F_1$ je zato najbolji $F_1$ na validacijskom gitaristu:
@@ -457,14 +457,17 @@ KL s maskiranim predlošcima i za spektralne vrhove. Protokol:
   nastavlja.
 
 Ograničenje: parametri odabrani na gitaristima 0–4 neovisni su samo o testu folda 5. U
-ostalim vanjskim foldovima testni gitarist sudjeluje u ovom izboru. Plan A6 to prihvaća jer
-se bira samo između četiriju postavki.
+ostalim vanjskim foldovima testni gitarist sudjeluje u ovom izboru. Posebno, gitarist 4 je
+ovdje validacijski, a u vanjskom foldu $g=4$ testni gitarist. Za KL to ne mijenja ništa jer
+se zadržavaju početni parametri. Kad bi vrhovi dobili $N=4096$, taj bi izbor bio napravljen i
+na gitaristu 4. Pristranost bi tada išla u korist referentne metode, pa bi usporedba bila
+konzervativna za NMF. Plan A6 to prihvaća jer se bira samo između četiriju postavki.
 
 *Procjena troška prije pokretanja* (`--dry-run`, 2026-12-01; tri KL iteracije uz
 $N=2048$, $L=512$, skalirano s $mn$, jedna dretva, uz istodobno drugo računanje na istom
 računalu): uz svih 200 iteracija učenje traje 6,5, 13, 13 i 26 min, a aktivacije 15, 29, 29 i
-58 min, ukupno najviše oko 3,2 h. Podaci za učenje zauzimaju 0,10–0,41 GiB. Zaustavljanje s
-$\delta=10^{-4}$ u B5 nastupilo je nakon 27–46 iteracija, pa je stvarno trajanje kraće.
+58 min, ukupno najviše oko 3,2 h. Podaci za učenje zauzimaju 0,10–0,41 GiB. Zaustavljanje uz
+`tol` $=10^{-4}$ u B5 nastupilo je nakon 27–46 iteracija, pa je stvarno trajanje kraće.
 
 *Rezultati* (pokretanje `20261201T194758Z-stft_sensitivity-9f1087`, commit `51d01b3`, čisto radno stablo, jedna dretva
 linearne algebre; zapis u [results/stft_sensitivity/](../../results/stft_sensitivity/README.md)).
@@ -484,7 +487,7 @@ Za KL je odabran $\theta = 0{,}05$ uz $N=2048$ i $\theta = 0{,}1$ uz $N=4096$, $
 $0{,}025$ i $0{,}05$ te $d_{\min} = 0{,}1$ s. Kod vrhova uz $N=4096$, $L=256$ izbor je ostao
 na rubu mreže ($\delta$ dolje, $d_{\min}$ gore) i nakon tri proširenja. Vremena su izmjerena
 dok je na računalu radio i drugi račun, pa služe samo za grubi omjer troška. Prvo pokretanje
-(`20261201T190457Z-stft_sensitivity-ffa22d`, isti kod prije commita) dalo je jednake $ i
+(`20261201T190457Z-stft_sensitivity-ffa22d`, isti kod prije commita) dalo je jednake $F_1$ i
 odabire za svaku snimku.
 
 Tumačenje i ograničenja: dulji prozor pomaže vrhovima, u skladu s ograničenjem dubokih
