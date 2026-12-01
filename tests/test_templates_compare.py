@@ -1,8 +1,58 @@
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 import numpy as np
 
 from experiments import templates_compare as tc
+from gitara.data import DEFAULT_ROOT
+
+
+class PublicationTest(unittest.TestCase):
+    def test_published_result_keeps_per_recording_evidence_and_portable_command(self):
+        with TemporaryDirectory() as temp:
+            source, out = Path(temp) / "run", Path(temp) / "out"
+            source.mkdir()
+            comparison = {"folds": [{"g": 0, "j": 1, "f1": [0.2, 0.6]}]}
+            (source / "comparison.json").write_text(json.dumps(comparison))
+            (source / "harmonics.pdf").write_bytes(b"figure fixture")
+            record = {"id": "fixture", "status": "ok", "git": {"dirty": False},
+                      "dir": str(source), "command": ["python", "-m", "experiments.templates_compare",
+                          "--root", "/local/data", "--cache", "/local/cache"],
+                      "results": {"results_file": "comparison.json", "figure": "harmonics.pdf"}}
+            (source / "run.json").write_text(json.dumps(record))
+            tc.publish_comparison(source, out)
+            saved = json.loads((out / "summary.json").read_text())
+            self.assertEqual(json.loads((out / saved["results"]["results_file"]).read_text()), comparison)
+            self.assertEqual((out / "harmonics.pdf").read_bytes(), b"figure fixture")
+            self.assertNotIn("/local/", json.dumps(saved))
+            self.assertEqual(json.loads((source / "run.json").read_text()), record)
+
+    def test_missing_evidence_is_rejected_before_publication(self):
+        with TemporaryDirectory() as temp:
+            source, out = Path(temp) / "run", Path(temp) / "out"
+            source.mkdir()
+            (source / "run.json").write_text(json.dumps({"id": "fixture", "status": "ok", "git": {"dirty": False},
+                "results": {"figure": "harmonics.pdf"}}))
+            with self.assertRaisesRegex(ValueError, "comparison.json"):
+                tc.publish_comparison(source, out)
+            self.assertFalse(out.exists())
+
+    def test_unfinished_or_dirty_run_cannot_be_published(self):
+        with TemporaryDirectory() as temp:
+            source, out = Path(temp) / "run", Path(temp) / "out"
+            source.mkdir()
+            for status, dirty in (("running", False), ("failed", False), ("ok", True)):
+                with self.subTest(status=status, dirty=dirty):
+                    record = {"id": "fixture", "status": status, "git": {"dirty": dirty}}
+                    (source / "run.json").write_text(json.dumps(record))
+                    with self.assertRaisesRegex(ValueError, "must have finished ok"):
+                        tc.publish_comparison(source, out)
+                    self.assertFalse(out.exists())
+
+    def test_default_data_root_matches_download(self):
+        self.assertEqual(tc._parser().parse_args([]).root, DEFAULT_ROOT)
 
 
 class HarmonicEnrichmentTest(unittest.TestCase):
