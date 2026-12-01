@@ -308,6 +308,109 @@ Na svih 360 snimki (2026-11-24): svaka ima 511 binova i 621–1969 okvira (14,4�
 se računa po snimci. Najveća vrijednost u $A$ je 368,5. Nijedna nota nije bez okvira i nijedna
 nije izvan raspona 40–88.
 
+### 4.3 Provjera pretprocesiranja (A4)
+
+`python -m experiments.data_checks` mjeri na svih 360 snimki, bez izmjene podataka, ono o čemu
+ovise odluke prije modela. Rezultati su u [results/data_checks/](../../results/data_checks/README.md).
+
+1. **Razina.** Vršna razina i RMS pohranjenog 16-bitnog signala mikrofona u dBFS, broj
+   odrezanih uzoraka (vrijednosti $-32\,768$ i $32\,767$) i srednja vrijednost spektrograma $A$
+   s projektnim parametrima, po snimci i po gitaristu. Zbog homogenosti KL-a
+   ($D(cA\,\|\,cV)=c\,D(A\,\|\,V)$) glasnije snimke imaju veću težinu pri učenju predložaka.
+   Uz $\ell_1$-normirane stupce od $W$ glasnoća snimke prelazi u $H$; prag u
+   `gitara.transcribe.extract_notes` ipak se primjenjuje na $H$ podijeljen njegovim maksimumom
+   u snimci, pa prag sam po sebi ne ovisi o glasnoći. Normalizacija smije koristiti samo
+   vrijednosti iste snimke.
+2. **Poravnanje anotacija s mikrofonom.** Anotacije potječu iz heksafonskog pickupa. Funkcija
+   početaka je spektralni tok: zbroj po binovima porasta $\log(1+\gamma|X|)$ između susjednih
+   okvira, uz $N=1024$ (46,4 ms), korak 128 (5,8 ms) i $\gamma=100$. Za svaku snimku traži se
+   pomak do $\pm0{,}5$ s koji maksimizira kroskorelaciju toka s nizom anotiranih početaka (početci
+   bliži od 30 ms spajaju se), a za svaku notu vrh toka unutar $\pm50$ ms. Pomak je vrijeme
+   vrha toka minus anotirani početak. Ako je najveća vrijednost toka na prvom ili zadnjem
+   okviru prozora, unutar prozora nema vrha (npr. tiha nota), pa se takva nota broji
+   zasebno; izvještavaju se njezin udio i pomak samo nota s vrhom unutar prozora. Sam detektor ima pristranost: na sintetičkom signalu s
+   poznatim početcima vrh toka dolazi oko 15 ms prije početka (centrirani prozor od 46 ms
+   „vidi” notu prije njezina središta). Zato se pristranost mjeri u istom pokretanju i
+   oduzima.
+3. **Comp i solo:** broj nota u sekundi, polifonija (srednji broj istodobnih nota u okvirima
+   u kojima nešto svira, udio tišine) i raspon tonova.
+4. **Raspon tonova i savijanje žica:** najniža i najviša visina, broj nota po zaokruženom tonu
+   iz `PITCHES` i udio nota koje od najbližeg polutona odstupaju više od 25 i 40 centi.
+5. **Repertoar:** sviraju li svi gitaristi iste isječke. Uspoređuju se nazivi isječaka
+   (stil, progresija, tempo, tonalitet), a ne note: pratnja i solo svakog gitarista svoja su
+   izvedba, a solo je improviziran.
+
+**Pravila odluke.** Prvo pokretanje (`20261129T123344Z-data_checks-f8f368`) napravljeno je prije
+nego što su pravila zapisana; zapisana su nakon njega, na Mislavljev prijedlog u pregledu
+PR-a #58. Zato se uz svako pravilo navodi koliko je odluka osjetljiva na izbor praga.
+
+- *Poravnanje:* stalni pomak cijelog skupa ispravlja se ako je medijan pomaka po snimci, nakon
+  oduzimanja pristranosti detektora, po iznosu veći od 10 ms (petine tolerancije od 50 ms).
+  Pojedina snimka s pomakom većim od 50 ms izostavlja se kao i dvije poznate.
+- *Normalizacija:* razina se normalizira ako se srednje vrijednosti spektrograma snimki
+  razlikuju više od 2 puta, jer bi tada uz KL neka snimka imala dvostruko veću težinu od druge.
+- *`PITCHES`:* tonovi bez ijedne anotirane note na krajevima raspona izbacuju se.
+
+Popis snimki s pomaknutim anotacijama sada je `gitara.data.SHIFTED_TRACKS`, na jednom mjestu
+za sve pokretače. Prijedlog postupanja s poznatim greškama iz [opisa podataka](../../data/README.md)
+već koriste B5 i B6; tim ga potvrđuje u PR-u za A4.
+
+**Rezultati** pokretanja `20261129T193424Z-data_checks-9835d4` (commit `7dd918f`, čisto
+radno stablo, Python 3.12, Windows; sve snimke). Sve brojke osim novog udjela vrhova na rubu
+prozora jednake su onima iz prvog pokretanja `20261129T123344Z-data_checks-f8f368`
+(commit `43f275f`):
+
+- **Razina.** RMS snimki je od $-44{,}5$ do $-14{,}9$ dBFS (medijan $-26{,}5$), a srednja
+  vrijednost $A$ razlikuje se 31 puta između najtiše i najglasnije snimke; RMS i srednja
+  vrijednost $A$ koreliraju s $0{,}91$. Medijan RMS-a po gitaristu: $-32{,}4$, $-31{,}5$,
+  $-21{,}7$, $-23{,}8$, $-25{,}7$ i $-26{,}7$ dBFS za gitariste 0–5, pa su gitaristi 0 i 1 oko
+  10 dB (oko 3 puta po amplitudi) tiši od gitarista 2. U 36 snimki (26 su pratnje gitarista 2)
+  signal dodiruje punu skalu, ali u samo jednom ili dva uzorka po snimci (ukupno 38 uzoraka od
+  oko $4{,}8\cdot10^8$); to nije trajno odsijecanje i ne mijenja spektrogram primjetno.
+- **Poravnanje.** Pristranost detektora na sintetičkom signalu je $-14{,}7$ ms (IQR 2,2 ms).
+  Pomak po snimci (bez dviju poznatih) ima medijan $-17{,}4$ ms i raspon od $-29{,}0$ do
+  $-11{,}6$ ms, odnosno $-2{,}7$ ms nakon oduzimanja pristranosti; nijedna snimka nema pomak veći
+  od 50 ms. Po noti ($37\,155$ spojenih početaka) medijan je $-18{,}4$ ms uz IQR 6,9 ms, odnosno
+  $-3{,}7$ ms nakon oduzimanja pristranosti. Kod 2,8 % nota najveća vrijednost toka je na rubu
+  prozora od $\pm50$ ms (bez pravog vrha); bez njih ($36\,125$ nota) medijan je $-18{,}3$ ms uz
+  IQR 6,6 ms, pa rubne točke ne mijenjaju zaključak. Dvije poznate snimke imaju izmjereni pomak
+  $-406$ ms (`04_BN3-154-E_comp`) i $-319$ ms (`04_Jazz1-200-B_comp`), u skladu s prijavljenih
+  $+409$ i $+309$ ms kasnijih anotacija.
+- **Comp i solo** (medijani po snimkama): pratnja ima 7,8 nota u sekundi, u prosjeku 3,0
+  istodobne note i 14 % tišine; solo ima 3,0 note u sekundi, 1,06 istodobnu notu i 26 % tišine.
+- **Raspon i savijanje.** Visine su od 39,79 do 80,98, pa su zaokruženi tonovi 40–81; nijedna
+  nota nije izvan `PITCHES`, a tonovi 82–88 nemaju nijednu notu. Tonovi 78–81 imaju redom 29,
+  11, 12 i 1 notu. Medijan odstupanja od polutona je 8,6 centi; 5,4 % nota odstupa više od 25
+  centi, a 1,3 % više od 40 centi.
+- **Repertoar.** Svih šest gitarista svira istih 30 isječaka u obje izvedbe (60 parova).
+  Unakrsna provjera s izostavljenim gitaristom zato mjeri prijenos na novog svirača i snimku,
+  a ne na novu glazbu.
+
+**Prijedlozi** (čekaju odluku tima prije Z2, #24):
+
+1. *Normalizacija:* razlika od 31 puta daleko je iznad praga od 2 puta iz pravila odluke
+   (i bilo kojeg praga do 30 puta). Spektrogram svake snimke podijeliti njegovom srednjom vrijednošću,
+   $A \leftarrow A/\bar a$. Koristi samo tu snimku, ne koristi anotacije i jednako se
+   primjenjuje na snimke za učenje i za test. Uklanja razliku od 31 puta u težini snimki u
+   funkciji cilja pri učenju predložaka. (Prag aktivacije već je neovisan o glasnoći, jer
+   `extract_notes` dijeli $H$ maksimumom u snimci.) Ograničenje: snimka s
+   mnogo tišine ima manju srednju vrijednost, pa se više pojača. Ako se to pokaže važnim,
+   alternativa je srednja vrijednost glasnijih okvira; usporedba ide u A6 samo na gitaristima
+   za učenje.
+2. *Poravnanje:* ne ispravljati. Preostali pomak od oko 3 ms ispod je praga od 10 ms iz
+   pravila odluke, a i bilo kojeg praga od 5 do 50 ms; dvije poznate snimke ostaju izostavljene.
+3. *`PITCHES`:* smanjiti na 40–81 ($K=42$), jer tonovi 82–88 nemaju nijednu notu ni u jednom
+   foldu i u učenju s maskom ionako ostaju nul-stupci. Njihovo uklanjanje ne mijenja skup
+   mogućih rekonstrukcija maskiranog modela, ali postojeća inicijalizacija ovisi o broju
+   komponenti, pa isto sjeme nakon promjene ne daje iste početne aktivne faktore. Za NMF bez
+   nadzora smanjenje ranga mijenja i sam model. Pogođene eksperimente treba ponovno provjeriti,
+   a prethodne rezultate zadržati uz izvorne postavke. Promjena dira B5, B6, C2 i C3, pa se
+   uvodi zasebnim PR-om nakon odluke.
+4. *Savijanje žica:* ne mijenjati zaokruživanje. Za 1,3 % nota bliskih granici od 50 centi
+   klavirska rola i vrednovanje mogu se ne slagati sa sviranim tonom; to se navodi kao
+   ograničenje.
+5. *Repertoar:* navesti kao ograničenje u C6 i u seminaru.
+
 ## 5. Provjera implementacije
 
 Na početku implementacije postaviti Python 3.12. Ovisnosti zaključati uz kod koji ih prvi koristi.

@@ -41,6 +41,10 @@ NOTE_NAMESPACE = "note_midi"
 SOURCE_SAMPLE_RATE = 44_100
 SAMPLE_RATE = 22_050
 INT16_SCALE = 32_768
+# Recordings whose annotations are shifted by a constant offset (marl/GuitarSet#5): about
+# +0.409 s and +0.309 s, far beyond the 50 ms onset tolerance. They are left out of template
+# learning and evaluation; see data/README.md. load_notes still returns them unchanged.
+SHIFTED_TRACKS = ("04_BN3-154-E_comp", "04_Jazz1-200-B_comp")
 
 DEFAULT_ROOT = Path("data", "raw")
 DEFAULT_MANIFEST = Path("data", "manifest.csv")

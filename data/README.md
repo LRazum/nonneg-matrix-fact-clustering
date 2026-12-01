@@ -80,7 +80,8 @@ Prijedlog postupanja čeka potvrdu tima u
 1. **Konstantan pomak anotacija** ([marl/GuitarSet#5](https://github.com/marl/GuitarSet/issues/5)):
    `04_BN3-154-E_comp` (+0,409 s) i `04_Jazz1-200-B_comp` (+0,309 s). Pomak je višestruko veći
    od tolerancije početka note od 50 ms. *Prijedlog:* obje snimke izostaviti iz učenja i
-   vrednovanja; gitaristu 4 ostaje 58 snimki.
+   vrednovanja; gitaristu 4 ostaje 58 snimki. Popis je u `gitara.data.SHIFTED_TRACKS`, a A4 (`experiments.data_checks`)
+   pomak mjeri neovisno, iz zvuka.
 2. **Ista nota na dvije žice s početkom unutar 50 ms**: 160 parova, gotovo uvijek na susjednim
    žicama. Dio su stvarni unisoni u akordima, a dio vjerojatno preslušavanje pickupa, uključujući
    prijavljeni duplikat u `02_Funk2-119-G_comp` (žice 1 i 2,
