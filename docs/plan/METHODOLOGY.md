@@ -400,8 +400,12 @@ prozora jednake su onima iz prvog pokretanja `20261129T123344Z-data_checks-f8f36
 2. *Poravnanje:* ne ispravljati. Preostali pomak od oko 3 ms ispod je praga od 10 ms iz
    pravila odluke, a i bilo kojeg praga od 5 do 50 ms; dvije poznate snimke ostaju izostavljene.
 3. *`PITCHES`:* smanjiti na 40–81 ($K=42$), jer tonovi 82–88 nemaju nijednu notu ni u jednom
-   foldu i u učenju s maskom ionako ostaju nul-stupci. Rezultat se time ne mijenja, ali rang i
-   slike postaju jasniji. Promjena dira B5, B6, C2 i C3, pa se uvodi zasebnim PR-om nakon odluke.
+   foldu i u učenju s maskom ionako ostaju nul-stupci. Njihovo uklanjanje ne mijenja skup
+   mogućih rekonstrukcija maskiranog modela, ali postojeća inicijalizacija ovisi o broju
+   komponenti, pa isto sjeme nakon promjene ne daje iste početne aktivne faktore. Za NMF bez
+   nadzora smanjenje ranga mijenja i sam model. Pogođene eksperimente treba ponovno provjeriti,
+   a prethodne rezultate zadržati uz izvorne postavke. Promjena dira B5, B6, C2 i C3, pa se
+   uvodi zasebnim PR-om nakon odluke.
 4. *Savijanje žica:* ne mijenjati zaokruživanje. Za 1,3 % nota bliskih granici od 50 centi
    klavirska rola i vrednovanje mogu se ne slagati sa sviranim tonom; to se navodi kao
    ograničenje.
