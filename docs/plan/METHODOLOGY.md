@@ -124,6 +124,16 @@ razlikama, a multiplikativna pravila kao skalirane gradijentne korake s koracima
 $\eta = H\oslash(W^T\mathbf 1)$ i $W\oslash(\mathbf 1H^T)$ za KL te
 $H\oslash(W^TWH)$ i $W\oslash(WHH^T)$ za Frobenius.
 
+**Fiksna tonska maska i KKT (radna provjera B9, 2026-12-01).** Ostatak koji vraća
+`stationarity` definiran je za nemaskirani nenegativni ortant. Za model s dodatnim
+ograničenjem $H_{kj}=0$ kad je $M_{kj}=0$, te koordinate nisu slobodne. KKT uvjeti za H
+zato se provjeravaju samo gdje je $M_{kj}=1$; za W ostaju uvjeti na svim slobodnim
+koordinatama. Negativan gradijent na zabranjenoj koordinati H sam ne dokazuje
+nestacionarnost maskiranog problema. Postojeća funkcija `stationarity` nema argument M
+i ne vraća automatski ostatak tog ograničenog problema. To nije promjena implementacije.
+Izvod je u radnoj bilješci [dodatak/b9_provjera.tex](https://www.overleaf.com/project/6ae2f9a8f7dbb8dab055a34b) na Overleafu; izvor argumenta o
+pomoćnoj funkciji je L3, odjeljak 6, lema 1 i teorem 2, primijenjen na dopuštenu plohu.
+
 ### 2.3 Ponašanje na stvarnim spektrogramima (B5)
 
 Brojevi u ovom odjeljku potječu iz pokretanja `20261126T081632Z-convergence-f0a504`
