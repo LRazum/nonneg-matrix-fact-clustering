@@ -29,8 +29,8 @@ Sara (A), Lovro (B) i Mislav (C).
 
 | Stavka | Obvezni sadržaj | Trenutačno stanje |
 |---|---|---|
-| Pisani seminar | Motivacija, detaljna matematika, algoritam, podaci i metodologija, eksperimenti, interpretacija, ograničenja i literatura | Tim ga vodi izvan repozitorija |
-| Prezentacija | Povezano objašnjenje istog modela, metode, rezultata i zaključaka | Tim je vodi izvan repozitorija |
+| Pisani seminar | Motivacija, detaljna matematika, algoritam, podaci i metodologija, eksperimenti, interpretacija, ograničenja i literatura | Piše se na Overleafu; završni PDF ide u [materijali/](../../materijali/README.md) |
+| Prezentacija | Povezano objašnjenje istog modela, metode, rezultata i zaključaka | Piše se na Overleafu; završni PDF ide u [materijali/](../../materijali/README.md) |
 | Python kod | Dogovorena NMF metoda, smislene provjere i dokumentirano pokretanje koje omogućuje reprodukciju rezultata | Planiran u Pythonu 3.12. Ovisnosti se dodaju uz kod prema ADR-0006 |
 | Rezultati | Numerički rezultati i nalazi u domeni s jasnim podrijetlom, slike i tablice te iskreno navedena ograničenja | Planirano; eksperimenti nisu provedeni |
 
