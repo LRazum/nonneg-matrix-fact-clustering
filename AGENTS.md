@@ -103,8 +103,8 @@ u prihvaćenu odluku. Jezgra NMF-a opisana je u metodologiji i pokrivena sinteti
   neke prekršaje otkriva naknadno.
   Lovro je 2026-10-15 izričito odobrio spajanje bez pregleda drugog člana za početni PR #1
   s grane `codex/seminar-workflow` i za prijevod u PR-u #2 s grane `codex/croatian-project-docs`,
-  zatim 2026-10-29 za PR #4 s grane `lovro/ai-authorship`, a 2026-11-05 za podjelu rada u PR-u #39 s
-  grane `lovro/podjela-rada`. To su iznimke samo za navedene parove broja i grane, a ne tuđa
+  zatim 2026-10-29 za PR #4 s grane `lovro/ai-authorship`, 2026-11-05 za podjelu rada u PR-u #39 s
+  grane `lovro/podjela-rada`, a 2026-12-01 za README u PR-u #69 s grane `lovro/readme-materijali`. To su iznimke samo za navedene parove broja i grane, a ne tuđa
   odobrenja. Ostali PR-ovi slijede redovno pravilo. Pogledaj datirane dodatke zapisa ADR-0002.
 - AI alati rade commit/push, otvaraju PR-ove/issuee, objavljuju preglede/komentare ili šalju
   poruke samo uz korisnikovo ovlaštenje za tu radnju. Ovlaštenje ostaje valjano unutar

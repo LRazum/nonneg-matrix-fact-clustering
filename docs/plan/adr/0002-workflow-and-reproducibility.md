@@ -163,3 +163,10 @@ a CI i ostale provjere moraju proći.
 
 Sara i Mislav svoje planove potvrđuju ili mijenjaju na sastanku Z0 (issue #5) ili novim PR-om.
 Dnevna provjera prepoznaje i ovaj par kao iznimku od pregleda.
+
+## Dodatak 2026-12-01: odobreno spajanje README-a bez pregleda tima
+
+Lovro je izričito zatražio da se PR #69 s grane `lovro/readme-materijali` odmah spoji bez
+pregleda, jer je riječ o uređenju README-a i dodavanju mape `materijali/`. Iznimka vrijedi samo
+za taj par broja i grane. Na GitHubu ne postoji Sarino ni Mislavovo odobrenje. Pravilo
+pregleda za buduće PR-ove se ne mijenja, a CI i ostale provjere moraju proći.
