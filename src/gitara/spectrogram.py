@@ -69,6 +69,23 @@ def stft_magnitude(
     return spectrum[keep], freqs[keep], times
 
 
+def normalize_mean(A: np.ndarray) -> tuple[np.ndarray, float]:
+    """Return ``(A / mean(A), mean(A))`` for one recording (level normalization, proposal Z2).
+
+    Only values of the same recording are used. The mean must be finite and positive; a
+    recording without energy raises ``ValueError`` instead of being replaced or skipped.
+    """
+    A = np.asarray(A, dtype=np.float64)
+    if A.ndim != 2 or A.size == 0:
+        raise ValueError(f"A must be a non-empty 2-D array, got shape {A.shape}")
+    if not np.isfinite(A).all() or (A < 0).any():
+        raise ValueError("A must be finite and nonnegative")
+    mean = float(A.mean())
+    if not (np.isfinite(mean) and mean > 0):
+        raise ValueError(f"cannot normalize a recording with mean {mean!r} (no energy)")
+    return A / mean, mean
+
+
 def midi_to_hz(pitch):
     """Frequency in Hz of a MIDI pitch: ``440 * 2 ** ((pitch - 69) / 12)``."""
     return 440.0 * 2.0 ** ((np.asarray(pitch, dtype=np.float64) - 69) / 12)

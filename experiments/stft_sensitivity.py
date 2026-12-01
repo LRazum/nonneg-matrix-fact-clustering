@@ -94,7 +94,8 @@ def estimate_cost(
     params = cv.preprocessing_params(base_n_win, base_hop)
     train_recs = [cv.load_track(t, params, root_cache)[0] for t in train]
     method = cv.NMFMethod("kl", cv.CVConfig(**{**config.to_dict(), "max_iter": TIMING_ITERATIONS,
-                                                "tol": 0.0, "methods": ("kl",)}))
+                                                "tol": 0.0, "transcribe_max_iter": TIMING_ITERATIONS,
+                                                "transcribe_tol": 0.0, "methods": ("kl",)}))
     start = time.perf_counter()
     W = method.fit(train_recs)
     learn_per_iter = (time.perf_counter() - start) / TIMING_ITERATIONS
@@ -111,7 +112,7 @@ def estimate_cost(
         train_cells = m * sum(n_frames(t, hop) for t in train)
         val_cells = m * sum(n_frames(t, hop) for t in validation)
         learn = learn_per_iter * train_cells / base_train_cells * config.max_iter
-        act = act_per_iter_per_cell * val_cells * config.max_iter
+        act = act_per_iter_per_cell * val_cells * config.transcribe_max_iter
         rows.append({
             "n_win": n_win, "hop": hop, "bins": m,
             "train_gib": 8 * train_cells / 2**30, "largest_validation_gib":

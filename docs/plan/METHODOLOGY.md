@@ -212,7 +212,11 @@ Opažanja su empirijska i vrijede za ove podatke i početke:
 - učenje predložaka: `tol` $=10^{-4}$, uz `max_iter` $=200$ kao gornju granicu. S maskom je
   vrijednost cilja pri tom zaustavljanju 0,12–0,34 % iznad vrijednosti nakon 200 iteracija;
 - transkripcija: `tol` $=10^{-5}$, uz `max_iter` $=500$, jer je jedna snimka jeftina. Pri tom
-  zaustavljanju vrijednost cilja je 0,03–0,12 % iznad vrijednosti nakon 1000 iteracija;
+  zaustavljanju vrijednost cilja je 0,03–0,12 % iznad vrijednosti nakon 1000 iteracija.
+  `experiments.cv` ima za to zasebna polja `transcribe_max_iter` i `transcribe_tol` u
+  `CVConfig`. Zadane vrijednosti su još 200 i $10^{-4}$, kao za učenje, dok ADR-0007 nije
+  prihvaćen. Aktivacije se spremaju pod ključem koji uključuje te postavke, pa njihova
+  promjena ponovno rješava $H$, a naučeni $W$ uzima iz predmemorije;
 - ε ostaje $10^{-12}$: ovdje nije utjecao, a štiti od dijeljenja nulom;
 - razmotriti rjeđi izračun funkcije cilja u `fit`, jer on nosi 58–80 % vremena KL iteracije.
   To mijenja pravilo zaustavljanja, pa traži odluku tima, izmjenu B2 i testove;
@@ -321,6 +325,14 @@ ovise odluke prije modela. Rezultati su u [results/data_checks/](../../results/d
    `gitara.transcribe.extract_notes` ipak se primjenjuje na $H$ podijeljen njegovim maksimumom
    u snimci, pa prag sam po sebi ne ovisi o glasnoći. Normalizacija smije koristiti samo
    vrijednosti iste snimke.
+   Predloženu normalizaciju srednjom vrijednošću (ADR-0007) provodi
+   `gitara.spectrogram.normalize_mean`: $\widetilde A_b=A_b/\bar a_b$. Snimka bez energije
+   javlja `ValueError` i ne zamjenjuje se. U `experiments.cv` uključuje se zastavicom
+   `--normalize mean`. Tada ulazi u ključ spektrograma, u `data_key` i u zapis pokretanja.
+   Bez zastavice ključevi su isti kao prije. Uz fiksni $W$ multiplikativna pravila za $c A$ daju
+   $c$ puta veće aktivacije, a `extract_notes` dijeli maksimumom snimke. Normalizacija zato
+   ne mijenja transkripciju nego samo težinu snimki pri učenju predložaka, uz iznimku zaštite
+   $\varepsilon$ ako ona promijeni nazivnik (provjereno testom u `tests/test_cv.py`).
 2. **Poravnanje anotacija s mikrofonom.** Anotacije potječu iz heksafonskog pickupa. Funkcija
    početaka je spektralni tok: zbroj po binovima porasta $\log(1+\gamma|X|)$ između susjednih
    okvira, uz $N=1024$ (46,4 ms), korak 128 (5,8 ms) i $\gamma=100$. Za svaku snimku traži se
