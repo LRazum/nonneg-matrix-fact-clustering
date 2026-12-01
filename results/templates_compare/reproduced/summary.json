@@ -1,0 +1,168 @@
+{
+  "id": "20261201T180744Z-templates_compare-a4634b",
+  "name": "templates_compare",
+  "status": "ok",
+  "started": "2026-12-01T18:07:44+00:00",
+  "command": [
+    "python",
+    "-m",
+    "experiments.templates_compare",
+    "--root",
+    "<GuitarSet>"
+  ],
+  "config": {
+    "pairs": [
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "objectives": [
+      "kl",
+      "frobenius"
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "max_iter": 200,
+    "tol": 0.0001,
+    "theta": 0.1,
+    "delta": 0.2,
+    "dmin": 0.03,
+    "null_shift_semitones": 6.0,
+    "figure_pitches": [
+      40,
+      52,
+      64,
+      76
+    ],
+    "data_key": "a3b5fcb5585f"
+  },
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "data_manifest": {
+    "path": "data/manifest.csv",
+    "md5": "201aab8145f7e5937da4ad1b4c1e77a3"
+  },
+  "git": {
+    "commit": "932491635ccaa53b2bd02e6ed8e5730f0f7edce7",
+    "dirty": false,
+    "diff": null
+  },
+  "environment": {
+    "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 12,
+    "threads": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    },
+    "packages": {
+      "contourpy": "1.4.0",
+      "cycler": "0.12.1",
+      "decorator": "5.3.1",
+      "fonttools": "4.68.0",
+      "gitara": "0.1.0",
+      "kiwisolver": "1.5.1",
+      "matplotlib": "3.11.2",
+      "mir_eval": "0.8.2",
+      "numpy": "2.5.4",
+      "packaging": "26.4",
+      "pillow": "13.0.0",
+      "pyparsing": "3.3.3",
+      "python-dateutil": "4.0.0",
+      "scipy": "1.18.1",
+      "tzdata": "2026.6"
+    }
+  },
+  "finished": "2026-12-01T19:33:10+00:00",
+  "results": {
+    "results_file": "comparison.json",
+    "figure": "templates_harmonics_20261201T180744Z-templates_compare-a4634b.pdf",
+    "summary": {
+      "harmonic_structure": {
+        "n_active": 41,
+        "n_valid": 41,
+        "median_enrichment": 1.9633272126650034,
+        "median_null": 0.2785473657424184,
+        "share_above_null": 1.0,
+        "null_shift_semitones": 6.0,
+        "templates": "kl-masked-seed0",
+        "fold": [
+          0,
+          1
+        ]
+      },
+      "masked_minus_average": {
+        "(0,1) kl": {
+          "masked-seed0": {
+            "selected": 0.009725610504166407,
+            "fixed": 0.02582557147759813
+          },
+          "masked-seed1": {
+            "selected": 0.009315650840039229,
+            "fixed": 0.025442681161205342
+          },
+          "masked-seed2": {
+            "selected": 0.00929277157477463,
+            "fixed": 0.025470291210885218
+          }
+        },
+        "(0,1) frobenius": {
+          "masked-seed0": {
+            "selected": 0.019954841086574634,
+            "fixed": -0.02169205196303522
+          },
+          "masked-seed1": {
+            "selected": 0.021308855712675472,
+            "fixed": -0.021949601853179655
+          },
+          "masked-seed2": {
+            "selected": 0.020932668846705176,
+            "fixed": -0.022240127502043922
+          }
+        },
+        "(2,3) kl": {
+          "masked-seed0": {
+            "selected": 0.010321106307461109,
+            "fixed": 0.021999599541593525
+          },
+          "masked-seed1": {
+            "selected": 0.010091662029238268,
+            "fixed": 0.02231816589815204
+          },
+          "masked-seed2": {
+            "selected": 0.010387022734430757,
+            "fixed": 0.022158241130734
+          }
+        },
+        "(2,3) frobenius": {
+          "masked-seed0": {
+            "selected": 0.029444006257235103,
+            "fixed": -0.009646775913539678
+          },
+          "masked-seed1": {
+            "selected": 0.02847763297218009,
+            "fixed": -0.012743028874786325
+          },
+          "masked-seed2": {
+            "selected": 0.028583512105478538,
+            "fixed": -0.011455314953743776
+          }
+        }
+      }
+    }
+  },
+  "errors": []
+}
