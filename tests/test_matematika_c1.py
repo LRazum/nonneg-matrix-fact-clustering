@@ -19,8 +19,9 @@ def kl(a, v):
     return float(np.sum(a[pos] * np.log(a[pos] / v[pos])) - a.sum() + v.sum())
 
 
-def hessian(f, x, h=1e-5):
-    """Središnje konačne razlike; pogreška je reda h^2 (oko 1e-10 uz h=1e-5)."""
+def hessian(f, x, h=1e-4):
+    """Središnje konačne razlike. Pogreška odsijecanja je reda h^2 (oko 1e-8 uz h=1e-4), a
+    pogreška zaokruživanja reda eps/h^2 (također oko 1e-8); h=1e-5 dao bi oko 1e-6 zbog zaokruživanja."""
     x = np.asarray(x, float)
     n = len(x)
     out = np.zeros((n, n))
@@ -41,7 +42,7 @@ class NonConvexityTests(unittest.TestCase):
         f = lambda x: 0.5 * (1 - x[0] * x[1]) ** 2
         for w, h in [(0.1, 0.1), (0.3, 0.2), (0.5, 0.5)]:
             predicted = (1 - w * h) * (3 * w * h - 1)
-            self.assertAlmostEqual(np.linalg.det(hessian(f, [w, h])), predicted, delta=1e-5)
+            self.assertAlmostEqual(np.linalg.det(hessian(f, [w, h])), predicted, delta=1e-6)
         self.assertLess(np.linalg.eigvalsh(hessian(f, [0.1, 0.1])).min(), 0)
 
     def test_kl_scalar_determinant_and_hyperbola_of_minimizers(self) -> None:
