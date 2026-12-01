@@ -1,0 +1,397 @@
+{
+  "original_id": "20261201T122148Z-templates_compare-6f2f28",
+  "reproduced_id": "20261201T180744Z-templates_compare-a4634b",
+  "numerical_source_files_identical": [
+    "experiments/templates_compare.py",
+    "experiments/cv.py",
+    "experiments/convergence.py",
+    "src/gitara/data.py",
+    "src/gitara/provenance.py",
+    "src/gitara/nmf.py",
+    "src/gitara/templates.py",
+    "src/gitara/transcribe.py",
+    "src/gitara/spectrogram.py",
+    "src/gitara/evaluate.py"
+  ],
+  "configuration_identical": true,
+  "manifest_md5": "201aab8145f7e5937da4ad1b4c1e77a3",
+  "data_key": "a3b5fcb5585f",
+  "fits": 16,
+  "activation_solves": 960,
+  "absolute_tolerance": 1e-12,
+  "maximum_F1_difference": 0.0,
+  "harmonic_absolute_differences": {
+    "median_enrichment": 0.0,
+    "median_null": 0.0,
+    "share_above_null": 0.0
+  },
+  "within_tolerance": true,
+  "recording_ids_by_fold": {
+    "0:1": [
+      "01_BN1-129-Eb_comp",
+      "01_BN1-129-Eb_solo",
+      "01_BN1-147-Gb_comp",
+      "01_BN1-147-Gb_solo",
+      "01_BN2-131-B_comp",
+      "01_BN2-131-B_solo",
+      "01_BN2-166-Ab_comp",
+      "01_BN2-166-Ab_solo",
+      "01_BN3-119-G_comp",
+      "01_BN3-119-G_solo",
+      "01_BN3-154-E_comp",
+      "01_BN3-154-E_solo",
+      "01_Funk1-114-Ab_comp",
+      "01_Funk1-114-Ab_solo",
+      "01_Funk1-97-C_comp",
+      "01_Funk1-97-C_solo",
+      "01_Funk2-108-Eb_comp",
+      "01_Funk2-108-Eb_solo",
+      "01_Funk2-119-G_comp",
+      "01_Funk2-119-G_solo",
+      "01_Funk3-112-C#_comp",
+      "01_Funk3-112-C#_solo",
+      "01_Funk3-98-A_comp",
+      "01_Funk3-98-A_solo",
+      "01_Jazz1-130-D_comp",
+      "01_Jazz1-130-D_solo",
+      "01_Jazz1-200-B_comp",
+      "01_Jazz1-200-B_solo",
+      "01_Jazz2-110-Bb_comp",
+      "01_Jazz2-110-Bb_solo",
+      "01_Jazz2-187-F#_comp",
+      "01_Jazz2-187-F#_solo",
+      "01_Jazz3-137-Eb_comp",
+      "01_Jazz3-137-Eb_solo",
+      "01_Jazz3-150-C_comp",
+      "01_Jazz3-150-C_solo",
+      "01_Rock1-130-A_comp",
+      "01_Rock1-130-A_solo",
+      "01_Rock1-90-C#_comp",
+      "01_Rock1-90-C#_solo",
+      "01_Rock2-142-D_comp",
+      "01_Rock2-142-D_solo",
+      "01_Rock2-85-F_comp",
+      "01_Rock2-85-F_solo",
+      "01_Rock3-117-Bb_comp",
+      "01_Rock3-117-Bb_solo",
+      "01_Rock3-148-C_comp",
+      "01_Rock3-148-C_solo",
+      "01_SS1-100-C#_comp",
+      "01_SS1-100-C#_solo",
+      "01_SS1-68-E_comp",
+      "01_SS1-68-E_solo",
+      "01_SS2-107-Ab_comp",
+      "01_SS2-107-Ab_solo",
+      "01_SS2-88-F_comp",
+      "01_SS2-88-F_solo",
+      "01_SS3-84-Bb_comp",
+      "01_SS3-84-Bb_solo",
+      "01_SS3-98-C_comp",
+      "01_SS3-98-C_solo"
+    ],
+    "2:3": [
+      "03_BN1-129-Eb_comp",
+      "03_BN1-129-Eb_solo",
+      "03_BN1-147-Gb_comp",
+      "03_BN1-147-Gb_solo",
+      "03_BN2-131-B_comp",
+      "03_BN2-131-B_solo",
+      "03_BN2-166-Ab_comp",
+      "03_BN2-166-Ab_solo",
+      "03_BN3-119-G_comp",
+      "03_BN3-119-G_solo",
+      "03_BN3-154-E_comp",
+      "03_BN3-154-E_solo",
+      "03_Funk1-114-Ab_comp",
+      "03_Funk1-114-Ab_solo",
+      "03_Funk1-97-C_comp",
+      "03_Funk1-97-C_solo",
+      "03_Funk2-108-Eb_comp",
+      "03_Funk2-108-Eb_solo",
+      "03_Funk2-119-G_comp",
+      "03_Funk2-119-G_solo",
+      "03_Funk3-112-C#_comp",
+      "03_Funk3-112-C#_solo",
+      "03_Funk3-98-A_comp",
+      "03_Funk3-98-A_solo",
+      "03_Jazz1-130-D_comp",
+      "03_Jazz1-130-D_solo",
+      "03_Jazz1-200-B_comp",
+      "03_Jazz1-200-B_solo",
+      "03_Jazz2-110-Bb_comp",
+      "03_Jazz2-110-Bb_solo",
+      "03_Jazz2-187-F#_comp",
+      "03_Jazz2-187-F#_solo",
+      "03_Jazz3-137-Eb_comp",
+      "03_Jazz3-137-Eb_solo",
+      "03_Jazz3-150-C_comp",
+      "03_Jazz3-150-C_solo",
+      "03_Rock1-130-A_comp",
+      "03_Rock1-130-A_solo",
+      "03_Rock1-90-C#_comp",
+      "03_Rock1-90-C#_solo",
+      "03_Rock2-142-D_comp",
+      "03_Rock2-142-D_solo",
+      "03_Rock2-85-F_comp",
+      "03_Rock2-85-F_solo",
+      "03_Rock3-117-Bb_comp",
+      "03_Rock3-117-Bb_solo",
+      "03_Rock3-148-C_comp",
+      "03_Rock3-148-C_solo",
+      "03_SS1-100-C#_comp",
+      "03_SS1-100-C#_solo",
+      "03_SS1-68-E_comp",
+      "03_SS1-68-E_solo",
+      "03_SS2-107-Ab_comp",
+      "03_SS2-107-Ab_solo",
+      "03_SS2-88-F_comp",
+      "03_SS2-88-F_solo",
+      "03_SS3-84-Bb_comp",
+      "03_SS3-84-Bb_solo",
+      "03_SS3-98-C_comp",
+      "03_SS3-98-C_solo"
+    ]
+  },
+  "recording_order_source": "Reconstructed from manifest and list_tracks sorted order; original comparison arrays are unchanged.",
+  "wall_seconds_after_loading": 5126.0,
+  "per_score": [
+    {
+      "setting": "(0,1) kl",
+      "seed": "masked-seed0",
+      "score": "selected",
+      "original": 0.009725610504166407,
+      "reproduced": 0.009725610504166407,
+      "absolute_difference": 0.0
+    },
+    {
+      "setting": "(0,1) kl",
+      "seed": "masked-seed0",
+      "score": "fixed",
+      "original": 0.02582557147759813,
+      "reproduced": 0.02582557147759813,
+      "absolute_difference": 0.0
+    },
+    {
+      "setting": "(0,1) kl",
+      "seed": "masked-seed1",
+      "score": "selected",
+      "original": 0.009315650840039229,
+      "reproduced": 0.009315650840039229,
+      "absolute_difference": 0.0
+    },
+    {
+      "setting": "(0,1) kl",
+      "seed": "masked-seed1",
+      "score": "fixed",
+      "original": 0.025442681161205342,
+      "reproduced": 0.025442681161205342,
+      "absolute_difference": 0.0
+    },
+    {
+      "setting": "(0,1) kl",
+      "seed": "masked-seed2",
+      "score": "selected",
+      "original": 0.00929277157477463,
+      "reproduced": 0.00929277157477463,
+      "absolute_difference": 0.0
+    },
+    {
+      "setting": "(0,1) kl",
+      "seed": "masked-seed2",
+      "score": "fixed",
+      "original": 0.025470291210885218,
+      "reproduced": 0.025470291210885218,
+      "absolute_difference": 0.0
+    },
+    {
+      "setting": "(0,1) frobenius",
+      "seed": "masked-seed0",
+      "score": "selected",
+      "original": 0.019954841086574634,
+      "reproduced": 0.019954841086574634,
+      "absolute_difference": 0.0
+    },
+    {
+      "setting": "(0,1) frobenius",
+      "seed": "masked-seed0",
+      "score": "fixed",
+      "original": -0.02169205196303522,
+      "reproduced": -0.02169205196303522,
+      "absolute_difference": 0.0
+    },
+    {
+      "setting": "(0,1) frobenius",
+      "seed": "masked-seed1",
+      "score": "selected",
+      "original": 0.021308855712675472,
+      "reproduced": 0.021308855712675472,
+      "absolute_difference": 0.0
+    },
+    {
+      "setting": "(0,1) frobenius",
+      "seed": "masked-seed1",
+      "score": "fixed",
+      "original": -0.021949601853179655,
+      "reproduced": -0.021949601853179655,
+      "absolute_difference": 0.0
+    },
+    {
+      "setting": "(0,1) frobenius",
+      "seed": "masked-seed2",
+      "score": "selected",
+      "original": 0.020932668846705176,
+      "reproduced": 0.020932668846705176,
+      "absolute_difference": 0.0
+    },
+    {
+      "setting": "(0,1) frobenius",
+      "seed": "masked-seed2",
+      "score": "fixed",
+      "original": -0.022240127502043922,
+      "reproduced": -0.022240127502043922,
+      "absolute_difference": 0.0
+    },
+    {
+      "setting": "(2,3) kl",
+      "seed": "masked-seed0",
+      "score": "selected",
+      "original": 0.010321106307461109,
+      "reproduced": 0.010321106307461109,
+      "absolute_difference": 0.0
+    },
+    {
+      "setting": "(2,3) kl",
+      "seed": "masked-seed0",
+      "score": "fixed",
+      "original": 0.021999599541593525,
+      "reproduced": 0.021999599541593525,
+      "absolute_difference": 0.0
+    },
+    {
+      "setting": "(2,3) kl",
+      "seed": "masked-seed1",
+      "score": "selected",
+      "original": 0.010091662029238268,
+      "reproduced": 0.010091662029238268,
+      "absolute_difference": 0.0
+    },
+    {
+      "setting": "(2,3) kl",
+      "seed": "masked-seed1",
+      "score": "fixed",
+      "original": 0.02231816589815204,
+      "reproduced": 0.02231816589815204,
+      "absolute_difference": 0.0
+    },
+    {
+      "setting": "(2,3) kl",
+      "seed": "masked-seed2",
+      "score": "selected",
+      "original": 0.010387022734430757,
+      "reproduced": 0.010387022734430757,
+      "absolute_difference": 0.0
+    },
+    {
+      "setting": "(2,3) kl",
+      "seed": "masked-seed2",
+      "score": "fixed",
+      "original": 0.022158241130734,
+      "reproduced": 0.022158241130734,
+      "absolute_difference": 0.0
+    },
+    {
+      "setting": "(2,3) frobenius",
+      "seed": "masked-seed0",
+      "score": "selected",
+      "original": 0.029444006257235103,
+      "reproduced": 0.029444006257235103,
+      "absolute_difference": 0.0
+    },
+    {
+      "setting": "(2,3) frobenius",
+      "seed": "masked-seed0",
+      "score": "fixed",
+      "original": -0.009646775913539678,
+      "reproduced": -0.009646775913539678,
+      "absolute_difference": 0.0
+    },
+    {
+      "setting": "(2,3) frobenius",
+      "seed": "masked-seed1",
+      "score": "selected",
+      "original": 0.02847763297218009,
+      "reproduced": 0.02847763297218009,
+      "absolute_difference": 0.0
+    },
+    {
+      "setting": "(2,3) frobenius",
+      "seed": "masked-seed1",
+      "score": "fixed",
+      "original": -0.012743028874786325,
+      "reproduced": -0.012743028874786325,
+      "absolute_difference": 0.0
+    },
+    {
+      "setting": "(2,3) frobenius",
+      "seed": "masked-seed2",
+      "score": "selected",
+      "original": 0.028583512105478538,
+      "reproduced": 0.028583512105478538,
+      "absolute_difference": 0.0
+    },
+    {
+      "setting": "(2,3) frobenius",
+      "seed": "masked-seed2",
+      "score": "fixed",
+      "original": -0.011455314953743776,
+      "reproduced": -0.011455314953743776,
+      "absolute_difference": 0.0
+    }
+  ],
+  "seed0_table": [
+    {
+      "fold": [
+        0,
+        1
+      ],
+      "objective": "kl",
+      "selected": 0.009725610504166407,
+      "fixed": 0.02582557147759813,
+      "selected_share_positive": 0.5,
+      "fixed_share_positive": 0.8833333333333333
+    },
+    {
+      "fold": [
+        0,
+        1
+      ],
+      "objective": "frobenius",
+      "selected": 0.019954841086574634,
+      "fixed": -0.02169205196303522,
+      "selected_share_positive": 0.6833333333333333,
+      "fixed_share_positive": 0.35
+    },
+    {
+      "fold": [
+        2,
+        3
+      ],
+      "objective": "kl",
+      "selected": 0.010321106307461109,
+      "fixed": 0.021999599541593525,
+      "selected_share_positive": 0.6,
+      "fixed_share_positive": 0.85
+    },
+    {
+      "fold": [
+        2,
+        3
+      ],
+      "objective": "frobenius",
+      "selected": 0.029444006257235103,
+      "fixed": -0.009646775913539678,
+      "selected_share_positive": 0.65,
+      "fixed_share_positive": 0.4
+    }
+  ]
+}

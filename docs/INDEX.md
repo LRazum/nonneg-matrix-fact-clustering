@@ -1,6 +1,7 @@
 # Kazalo dokumentacije
 
-Pravila: [AGENTS.md](../AGENTS.md). Uvod u projekt: [README.md](../README.md).
+Pravila: [AGENTS.md](../AGENTS.md). Uvod u projekt: [README.md](../README.md). Seminar i
+prezentacija: [materijali/](../materijali/README.md).
 
 ## Tijek rada
 
@@ -22,6 +23,8 @@ Pravila: [AGENTS.md](../AGENTS.md). Uvod u projekt: [README.md](../README.md).
   - [Plan C: Mislav](plan/podjela/c-mislav.md): od faktora do nota.
 - [Prijedlog tema](plan/prijedlog-tema/prijedlog-tema-nmf.pdf) ([izvor](plan/prijedlog-tema/prijedlog-tema-nmf.tex)): četiri moguće teme i način rada po nitima; tim je odabrao temu 2 (ADR-0003).
 - [Skripta za temu 2](research/skripta-gitara/skripta-gitara.pdf) ([izvor](research/skripta-gitara/skripta-gitara.tex)): radni nacrt matematike za prepisivanje gitare pomoću NMF-a, intuitivno pa formalno; nije pregledana.
+
+- [Razvojna usporedba predložaka C3](../results/templates_compare/README.md): izvorno pokretanje, reprodukcija u Pythonu 3.12 i detaljni dokazi.
 
 ## Odluke
 

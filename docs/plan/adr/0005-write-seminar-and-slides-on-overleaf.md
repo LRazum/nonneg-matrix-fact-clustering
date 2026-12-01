@@ -63,3 +63,11 @@ Prema Lovrinoj primopredaji sa Z0, tim je organizirao pisanje. Strukturu projeka
 preglede materijala vodi izvan repozitorija. Z5 i Z6 zajedničke su aktivnosti tima izvan
 GitHuba. U repozitoriju ostaju konfiguracije pokretanja i identifikatori rezultata koji
 omogućuju provjeru brojki. Termine i rokove tim vodi zasebno.
+
+## Dodatak 2026-12-01: mapa materijali/ za završne PDF-ove
+
+Lovro je zatražio da repozitorij dobije mapu `materijali/` u kojoj će biti seminar i
+prezentacija u PDF formatu, kako bi ih profesor našao uz kod i rezultate. Točka 1 odluke
+mijenja se samo u tome: izvor teksta i dalje nastaje na Overleafu i nije u repozitoriju, a
+izvezeni završni PDF-ovi (točka 5) spremaju se u `materijali/`. Mape seminar/ i
+presentation/ i dalje ne postoje. README je istom promjenom preuređen za vanjskog čitatelja.

@@ -56,10 +56,11 @@ tests/                               projektni testovi
 experiments/                         reproducibilne ulazne točke eksperimenata (`python -m experiments.<naziv>`)
 data/                                README i manifest GuitarSeta; sirove datoteke su izvan Gita
 results/                             odabrane slike i sažeci pokretanja; results/runs/ je izvan Gita
+materijali/                          završni PDF-ovi seminara i prezentacije (izvor na Overleafu)
 ```
 
-Planirane mape uvode se kada za njih postoji stvaran sadržaj. Tim vodi materijale za predaju
-izvan repozitorija.
+Planirane mape uvode se kada za njih postoji stvaran sadržaj. Tekst seminara i
+prezentacije nastaje na Overleafu; završni PDF-ovi spremaju se u `materijali/`.
 Provjerite integraciju s aplikacijom prije tvrdnje da je Codex završni hook aktivan.
 
 ## Provjere dostupne pri postavljanju
@@ -113,6 +114,13 @@ Isti pokretač koriste lokalna završna provjera i CI.
 Za pokretanja s više procesa postavite `OPENBLAS_NUM_THREADS`, `OMP_NUM_THREADS` i
 `MKL_NUM_THREADS` na 1 prije pokretanja. `gitara.provenance` njihove vrijednosti sprema u
 zapis pokretanja.
+
+## Razvojna usporedba predložaka C3
+
+`uv run python -m experiments.templates_compare` koristi iste podatke u data/raw/ kao
+naredba za preuzimanje. [Opis usporedbe i reprodukcije](../../results/templates_compare/README.md)
+navodi izvorno i novo pokretanje, ograničenja i naredbu objave. Objava uključuje detaljni
+comparison.json uz sliku i sažetak; bez tog artefakta ne može se provjeriti F1 po snimci.
 
 ## Završni hookovi
 
