@@ -4,6 +4,7 @@ Run from the repository root::
 
     python -m experiments.stft_sensitivity --dry-run   # cost estimate, nothing is recorded
     python -m experiments.stft_sensitivity             # all settings, with a provenance record
+    python -m experiments.stft_sensitivity --publish results/runs/<id>   # copy a clean record
 
 Protocol (docs/plan/podjela/a-sara.md, A6):
 
@@ -46,6 +47,7 @@ from gitara.spectrogram import F_MAX, PITCHES, SAMPLE_RATE
 SETTINGS = ((2048, 512), (2048, 256), (4096, 512), (4096, 256))
 METHODS = ("kl", "peaks")
 TIMING_ITERATIONS = 3
+PUBLISHED = Path("results", "stft_sensitivity")
 
 
 def split_tracks(
@@ -171,6 +173,18 @@ def run_setting(
     return result
 
 
+def publish(run_dir: Path, out_dir: Path = PUBLISHED) -> None:
+    """Copy the record of a finished clean run, without local paths, to ``out_dir``."""
+    record = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
+    if record["status"] != "ok" or record["git"]["dirty"]:
+        raise ValueError(f"run {record['id']} must have finished ok on a clean work tree")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    del record["dir"]
+    record["command"] = ["python", *record["command"][1:]]
+    text = json.dumps(record, indent=2, ensure_ascii=False) + "\n"
+    (out_dir / "summary.json").write_text(text, encoding="utf-8")
+
+
 def _drop_A(rec: cv.Recording) -> cv.Recording:
     """The recording without its spectrogram (scoring needs only times and notes)."""
     return cv.Recording(rec.rec_id, rec.player, rec.mode, np.empty((0, rec.A.shape[1])),
@@ -189,11 +203,16 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--selection-seed", type=int, default=0)
     parser.add_argument("--methods", nargs="+", default=list(METHODS), choices=METHODS)
     parser.add_argument("--dry-run", action="store_true", help="estimate the cost and stop")
+    parser.add_argument("--publish", type=Path, metavar="RUN_DIR",
+                        help="copy the record of a finished clean run to results/stft_sensitivity/")
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> None:
     args = _parser().parse_args(argv)
+    if args.publish:
+        publish(args.publish)
+        return
     config = cv.CVConfig()
     train, validation = split_tracks(
         list_tracks(args.root), args.test_player, args.validation_player, args.tracks_per_group,

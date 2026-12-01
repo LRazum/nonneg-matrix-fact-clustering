@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -104,6 +105,30 @@ class RunSettingTests(unittest.TestCase):
         self.assertEqual(result["methods"]["peaks"]["status"], "failed")
         self.assertIn("boom", result["methods"]["peaks"]["error"])
         self.assertEqual(result["methods"]["kl"]["status"], "ok")
+
+
+class PublishTests(unittest.TestCase):
+    def write_record(self, folder: Path, dirty: bool) -> Path:
+        run = folder / "run"
+        run.mkdir()
+        record = {"id": "x", "status": "ok", "git": {"dirty": dirty}, "dir": "/home/someone/run",
+                  "command": ["/home/someone/.venv/bin/python", "-m", "experiments.stft_sensitivity"]}
+        (run / "run.json").write_text(json.dumps(record), encoding="utf-8")
+        return run
+
+    def test_publishes_a_clean_record_without_local_paths(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            run = self.write_record(Path(tmp), dirty=False)
+            sens.publish(run, Path(tmp) / "out")
+            text = (Path(tmp) / "out" / "summary.json").read_text(encoding="utf-8")
+        self.assertNotIn("/home/someone", text)
+        self.assertEqual(json.loads(text)["command"][0], "python")
+
+    def test_refuses_a_dirty_run(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            run = self.write_record(Path(tmp), dirty=True)
+            with self.assertRaisesRegex(ValueError, "clean work tree"):
+                sens.publish(run, Path(tmp) / "out")
 
 
 if __name__ == "__main__":
