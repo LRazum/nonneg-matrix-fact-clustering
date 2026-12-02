@@ -12,7 +12,7 @@ Svi su zadaci zajednički: nositelj vodi zadatak, a recenzent iz pregleda u krug
 | T0 | Utvrditi kontekst projekta i prilagoditi tijek rada u repozitoriju | Korisnikove odluke o opsegu | Provedeno; objava odobrena za početni PR, povjerenje hookovima preostaje provjeriti na svakom računalu |
 | T1 | Razviti zajedničko matematičko razumijevanje na temelju Gillisa i dopunske literature | Kontekst T0 | Spremno za početak |
 | T2 | Odabrati konkretan problem i skup podataka s opravdanim NMF prikazom | Kontekst T0 | Odlučeno 2026-11-05: ADR-0003 (GuitarSet, prepisivanje gitare) |
-| T3 | Dogovoriti funkciju cilja, algoritam i plan eksperimenata | T1, T2 | Odlučeno: funkcija cilja i algoritam u ADR-0003; protokol Z2 u ADR-0007, prihvaćen 2026-12-02; preduvjeti C5 čekaju spajanje #72 |
+| T3 | Dogovoriti funkciju cilja, algoritam i plan eksperimenata | T1, T2 | Odlučeno: funkcija cilja i algoritam u ADR-0003; protokol Z2 u ADR-0007, prihvaćen 2026-12-02; C5 izveden za sjemena 0, 1 i 2 (`results/c5`) |
 | T4 | Implementirati i provjeriti dogovorenu NMF metodu u Pythonu | T3 | B1 i jezgra B2 pregledani su u PR-ovima #41 i #42. Zapis podrijetla B3 provjeren je lokalno i čeka pregled. Slijedi povezivanje s ostalim nitima |
 | T5 | Provesti eksperimente koji omogućuju reprodukciju rezultata i protumačiti ih | T4, priprema podataka | B5 proveden 2026-11-26 (pokretanje `20261126T081632Z-convergence-f0a504`); A6 proveden 2026-12-01 (pokretanje `20261201T194758Z-stft_sensitivity-9f1087`); ostali eksperimenti otvoreni |
 | T6 | Sastaviti pisani seminar i prezentaciju | Od T1 nadalje; konačni rezultati iz T5 | Otvoreno |

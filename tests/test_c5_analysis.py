@@ -66,5 +66,27 @@ class AnalysisTests(unittest.TestCase):
             c5_analysis.analyse(results)
 
 
+class ReportTests(unittest.TestCase):
+    def test_exact_p_values_are_printed_unrounded(self):
+        run = {"seed": 0, "run_id": "r", "analysis": c5_analysis.analyse(fake_results(
+            {"kl": [0.7] * 6, "frobenius": [0.6] * 6, "peaks": [0.4] * 6}))}
+        table = c5_analysis.markdown([run])
+        self.assertIn("0,03125", table)
+        self.assertIn("0,0625", table)
+        self.assertIn("bootstrap 95 % (gitaristi)", table)
+
+    def test_runs_must_share_data_key_and_settings(self):
+        base = {"max_iter": 200, "tol": 1e-4, "seed": 0, "methods": ["kl"]}
+        def run(seed, key="k", **changes):
+            return {"seed": seed, "data_key": key, "config": {**base, "seed": seed, **changes}}
+        c5_analysis.check_runs([run(0), run(1, methods=["kl", "frobenius"])])
+        with self.assertRaises(ValueError):
+            c5_analysis.check_runs([run(0), run(1, key="other")])
+        with self.assertRaises(ValueError):
+            c5_analysis.check_runs([run(0), run(1, tol=1e-3)])
+        with self.assertRaises(ValueError):
+            c5_analysis.check_runs([run(0), run(0)])
+
+
 if __name__ == "__main__":
     unittest.main()
