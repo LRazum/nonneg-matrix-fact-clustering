@@ -246,6 +246,15 @@ tumačenje za seminar (C6, C7) i pregled #75, #77 i #79 još nisu obavljeni.
    - provjeri sa Sarom (A4) sviraju li svi gitaristi isti repertoar;
    - generalizacija na drugu gitaru ili prostoriju nije provjerena.
 
+Stanje C6 (2026-12-02): `experiments/c6_errors.py` razvrstava lažno pozitivne note u šest
+razreda (ponovljeni ton, isti ton s vremenskim pomakom, oktava, susjedni poluton, drugi ton uz
+preklapanje, izolirana nota), a lažno negativne po broju istodobnih nota, žici i visini, zasebno
+za comp i solo. Rezultati za sjemena 0, 1 i 2 su u `results/c6/` (tablice, JSON i zapis
+pokretanja). Razredi opisuju odnos procjene prema referenci, a ne uzrok pogreške. Skripta
+`experiments/c6_templates.py` mjeri harmonike matrica $W$ sjemena 0 i crta sliku
+`results/c6/c6_templates.png`. Predloženi sadržaj za C7 treba tek napisati; provjera repertoara
+sa Sarom (A4) i ograničenja iz točke 5 nisu zatvoreni.
+
 ## C7: seminar, poglavlja niti C
 
 1. **Model i struktura:** model, SVD, nejedinstvenost, normalizacija, NP-težina,
