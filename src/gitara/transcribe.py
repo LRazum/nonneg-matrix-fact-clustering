@@ -27,6 +27,15 @@ def activations(
     ``W`` has shape (m, r); zero columns mark inactive components. The returned H has
     shape (r, n) with exactly zero rows for the inactive components.
     """
+    result = activation_result(A, W, objective, max_iter, tol)
+    return np.array(result.Hs[0], dtype=np.float64)
+
+
+def activation_result(
+    A: np.ndarray, W: np.ndarray, objective: str = "kl",
+    max_iter: int = 200, tol: float = 1e-4,
+) -> nmf.NMFResult:
+    """The same fixed-W solve as ``activations``, retaining its stopping diagnostics."""
     A = np.asarray(A, dtype=np.float64)
     W = np.asarray(W, dtype=np.float64)
     if A.ndim != 2 or W.ndim != 2 or A.shape[0] != W.shape[0]:
@@ -45,9 +54,7 @@ def activations(
         [A], W, [H0], objective=objective, update_W=False, update_H=True,
         max_iter=max_iter, tol=tol,
     )
-    H = np.array(result.Hs[0], dtype=np.float64)
-    H[~available] = 0.0
-    return H
+    return result
 
 
 def extract_notes(

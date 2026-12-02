@@ -110,6 +110,12 @@ preuzete slike od slika nastalih u ovom projektu.
 
 ## T7: završna reprodukcija rezultata i zajednički prolazak
 
+**Dopuna 2026-12-02:** pripremljen je razvojni pokretač `experiments.full_validation` za
+mjerenje cijelog folda, puni tehnički Z3 i stabilnost B6 na cijelim foldovima. Dijagnostika
+C4 sada može sačuvati stvarne iteracije i razloge zaustavljanja uz faktore. To nije dokaz
+dovršenog izvođenja, prihvaćanje Z2 ni potvrda ljudskog prolaza. Stanje predaje niti B i
+vanjske ovisnosti navedeni su u [planu B](podjela/b-lovro.md), primopredaja 2026-12-02.
+
 U novom okruženju reproducirati prikazane rezultate. Predaju provjeriti prema naknadno
 utvrđenim zahtjevima kolegija. Svaki član vježba objašnjavanje cijelog puta od problema
 i matematike do koda, rezultata i ograničenja. Zabilježiti stvarnu provjeru, preostale

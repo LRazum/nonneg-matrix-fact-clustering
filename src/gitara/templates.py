@@ -28,6 +28,8 @@ class Templates:
     W: np.ndarray  # (m, K) or (m, K + 1) with a background column last
     inactive: tuple[int, ...]  # pitch indices (< K) with a zero column
     objective: np.ndarray | None = None  # objective per iteration; None for averaging
+    n_iter: int | None = None
+    stop_reason: str | None = None
 
 
 def mask_from_roll(R: np.ndarray, background: bool = True) -> np.ndarray:
@@ -68,6 +70,7 @@ def _check_blocks(blocks) -> tuple[list[tuple[np.ndarray, np.ndarray]], int, int
         elif (A.shape[0], R.shape[0]) != (m, K):
             raise ValueError(f"block {i}: (bins, pitches) = {(A.shape[0], R.shape[0])}, expected {(m, K)}")
         checked.append((A, R))
+        nmf._release_mapped_pages(A)
     return checked, m, K
 
 
@@ -129,10 +132,7 @@ def learn_templates(
                 "(use background=True or select training frames explicitly)"
             )
 
-    rng = np.random.default_rng(seed)
-    W0 = rng.uniform(0.5, 1.5, size=(m, K + int(background)))
-    W0[:, :K][:, ~labelled] = 0.0
-    H0s = [mask_from_roll(R, background).astype(np.float64) for _, R in checked]
+    W0, H0s = _masked_initialization(checked, seed=seed, background=background)
 
     result = nmf.fit(
         [A for A, _ in checked], W0, H0s, objective=objective,
@@ -140,4 +140,17 @@ def learn_templates(
     )
     W = np.array(result.W, dtype=np.float64)
     inactive = tuple(k for k in range(K) if not W[:, k].any())
-    return Templates(W, inactive, np.asarray(result.objective, dtype=np.float64))
+    return Templates(W, inactive, np.asarray(result.objective, dtype=np.float64),
+                     result.n_iter, result.stop_reason)
+
+
+def _masked_initialization(checked, *, seed: int, background: bool):
+    """The C3 start, shared with the development runner's resumable execution."""
+    m, K = checked[0][0].shape[0], checked[0][1].shape[0]
+    labelled = np.any([R.any(axis=1) for _, R in checked], axis=0)
+    if not labelled.any():
+        raise ValueError("no pitch has a labelled frame")
+    rng = np.random.default_rng(seed)
+    W0 = rng.uniform(0.5, 1.5, size=(m, K + int(background)))
+    W0[:, :K][:, ~labelled] = 0.0
+    return W0, [mask_from_roll(R, background).astype(np.float64) for _, R in checked]

@@ -368,6 +368,55 @@ Ti si recenzent Mislavove niti. Kad nacrt C1 bude spreman, na papiru neovisno iz
 Razlike i nejasnoće prođi s Mislavom. Na prolazima Z1 i Z3 objašnjavaš nit C, a u Z4
 reproduciraš Mislavov glavni eksperiment.
 
+## Primopredaja 2026-12-02: završavanje dostupnog rada
+
+- B1/B2/B3 i povezana sučelja prolaze projektne provjere. Dopuna u grani
+  `lovro/b6-z3-zavrsni-prolaz` čuva dijagnostiku učenja i transkripcije u predmemoriji;
+  ne mijenja pravila NMF-a. Pokretač `experiments.full_validation` koristi mapirane matrice
+  za razvojno mjerenje, puni tehnički Z3 i B6 na cijelim foldovima. Ishodi se navode tek
+  nakon završetka pripadnih zapisa pokretanja.
+- Prema preuzetoj snimci Overleafa 2026-12-02, B4/B7 su u poglavljima 008–010.
+  Sarin pregled A9 ostaje ljudski uvjet; uspješan prijevod i testovi ne zamjenjuju ga.
+- C1 u istoj snimci ima samo naslov poglavlja. B9 ima referentne izvode u dodatku
+  b9_provjera.tex na Overleafu, ali usporedba s dovršenim C1 i razgovor s Mislavom još nisu mogući.
+- B8 ima lokalni PDF i paket izvora sa slikama. Lovro je u ovoj sesiji izričito odabrao
+  zadržati slajdove lokalno; prijenos u projekt prezentacije nije proveden.
+- C3 je reproduciran u zaključanom Pythonu 3.12 (#66). Z4 za konačne rezultate C5 i
+  zajednički Z5/Z6 ostaju zasebne obveze. Ne bilježi se održan prolaz ni tuđe razumijevanje.
+
+
+**Prekid na Lovrinu uputu, 2026-12-02.** Računanje je zaustavljeno za nastavak na laptopu.
+Puni budžet `20261202T010451Z-full-budget-1ab478` završio je uspješno: fold 0, KL 20 iteracija,
+Frobenius 36, najveći RSS 1474 MiB. Z3 `20261202T012238Z-full-z3-7fc0dc` označen je kao
+neuspješan zbog korisničkog prekida, bez konačnog F1. Kontrolna točka unutarnjeg KL učenja
+na 238 snimki čuva 20 iteracija. Cijeli Z3 i B6 preko C5 nisu završeni. Nema novih commitova,
+pusha ni objava. Zadnja cjelovita završna provjera obuhvatila je 254 projektna testa i 48
+testova alata; nakon zadnjih dviju regresija B6 prošlo je svih 12 testova full_validation,
+a cjelovitu provjeru aktualne verzije treba ponoviti na laptopu.
+
+**Nastavak na laptopu, 2026-12-02.** Ista zakrpa primijenjena je na `3cb8033` u lokalnoj
+grani `lovro/b6-z3-laptop`. Zaključano okruženje (Python 3.12.3) prošlo je završnu provjeru:
+256 projektnih testova, 48 testova alata i 0 dokumentacijskih upozorenja. GuitarSet se
+podudara s `data/manifest.csv`. Razvojni tehnički Z3 `20261202T014710Z-full-z3-83fda2`
+završio je sa statusom `ok` (358 snimki, ključ `0d0239fc4022`, jedna BLAS dretva, 4936 s,
+najveći RSS 2,09 GiB uključujući mapirane stranice). Vanjski fold je gitarist 5, sjeme 0:
+
+| Metoda | Odabrano (θ, δ, dmin) | Unutarnji srednji $F_1$ | Skupni $F_1$ (P / R) na gitaristu 5 |
+|---|---|---|---|
+| KL | 0,05; 0,05; 0,1 | 0,756 | 0,768 (0,766 / 0,770) |
+| Frobenius | 0,1; 0,1; 0,1 | 0,679 | 0,679 (0,740 / 0,626) |
+| Spektralni vrhovi | 0,1; 0,05; 0,1 | 0,430 | 0,411 (0,328 / 0,550) |
+
+Nijedan odabir nije na rubu mreže. Sva učenja stala su na toleranciji: KL nakon 20–22 iteracija,
+a Frobenius nakon 36–39 iteracija. Izvođenje nije neovisna reprodukcija. Desktopovi predlošci KL
+`W-excl-5` i `W-excl-0-5`, Frobeniusov `W-excl-5` i dio aktivacija unutarnje podjele 0 pročitani
+su iz prenesene predmemorije. Ostala učenja i transkripcije izračunate su na laptopu. Desktopova
+kontrolna točka već je bila završena na toleranciji, pa nastavak učenja nije bio potreban.
+Ovo je jedan razvojni vanjski fold s normalizacijom iz prijedloga Z2. Rezultat ne prihvaća Z2,
+nije završni C5 i nije konačni testni rezultat. Zapisi pokretanja s desktopa sačuvani su lokalno
+uz ovaj zapis. B6 preko predložaka C5 nije pokrenut jer C5 još ne postoji. Nisu napravljeni
+commit, push ni objava.
+
 ## Što trebaš znati iz tuđih niti
 
 - **Iz niti A:** zašto je spektar akorda približno zbroj spektara i zašto je KL divergencija
