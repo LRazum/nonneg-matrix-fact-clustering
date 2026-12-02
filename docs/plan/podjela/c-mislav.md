@@ -226,8 +226,9 @@ iz zapisa po snimci svih triju sjemena (datoteka cv_results.json uz svako pokret
 poklapaju se s tablicama;
 36 matrica $W$ ima ispravne SHA-256 otiske i oblik. `experiments/c5_analysis.py` sada ispisuje
 egzaktne p-vrijednosti (0,03125 i Holm 0,0625) i odbija zapise s različitim ključem podataka ili
-postavkama. To je provjera brojki, a ne pregled recenzenta niti: Lovrin pregled analize (#30),
-tumačenje za seminar (C6, C7) i pregled #75, #77 i #79 još nisu obavljeni.
+postavkama. To je provjera brojki, a ne pregled recenzenta: Lovro je analizu pregledao i
+odobrio (#30 zatvoren, nalazi su u komentaru u #30). Tumačenje za seminar (C6, C7) još nije
+obavljeno, a #75, #77 i #79 spojeni su bez pregleda uz dogovorenu iznimku.
 
 ## C6: analiza pogrešaka (#31)
 
