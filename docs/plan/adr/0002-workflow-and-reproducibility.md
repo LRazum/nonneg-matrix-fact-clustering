@@ -192,3 +192,10 @@ Lovro je PR #79 s grane `lovro/b6-cijeli-foldovi` (B6: stabilnost predložaka na
 foldovima iz C5) spojio sam naredbom `gh pr merge 79 --merge --admin`. Iznimka vrijedi samo
 za taj par broja i grane. Sarino odobrenje kao recenzentice niti B ne postoji. Pravilo
 pregleda za buduće PR-ove se ne mijenja.
+
+## Dodatak 2026-12-02: spajanje PR-ova #82 i #85 administratorskim pravima
+
+Lovro je naredbom `gh pr merge <broj> --merge --admin` spojio PR #82 s grane
+`lovro/c5-notes-preciznost` (procijenjene note C5 bez zaokruživanja) i PR #85 s grane
+`lovro/z4-usporedba` (Z4: neovisna reprodukcija C5). Iznimka vrijedi samo za ta dva para broja
+i grane. Odobrenje drugog člana ne postoji. Pravilo pregleda za buduće PR-ove se ne mijenja.
