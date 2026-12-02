@@ -185,3 +185,10 @@ Lovro je PR #77 s grane `lovro/c5-sjemena-1-2` (C5 sjemena 1 i 2, matrice $W$ i 
 snimci) spojio sam naredbom `gh pr merge 77 --merge --admin`, iz istog razloga kao #75.
 Iznimka vrijedi samo za taj par broja i grane. Odobrenje drugog člana ne postoji, a pregled
 analize C5 (#30) time nije obavljen. Pravilo pregleda za buduće PR-ove se ne mijenja.
+
+## Dodatak 2026-12-02: spajanje PR-a #79 administratorskim pravima
+
+Lovro je PR #79 s grane `lovro/b6-cijeli-foldovi` (B6: stabilnost predložaka na cijelim
+foldovima iz C5) spojio sam naredbom `gh pr merge 79 --merge --admin`. Iznimka vrijedi samo
+za taj par broja i grane. Sarino odobrenje kao recenzentice niti B ne postoji. Pravilo
+pregleda za buduće PR-ove se ne mijenja.
