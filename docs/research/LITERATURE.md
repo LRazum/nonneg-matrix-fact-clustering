@@ -77,4 +77,31 @@ Radni nacrt matematike za tu temu je [skripta za temu 2](skripta-gitara/skripta-
 - NMF težine nisu automatski normirane vjerojatnosti ni čvrste dodjele klasterima.
 - U L6 rang 2 odnosi se na jednu podjelu; hijerarhija može imati više od dva konačna klastera.
 - Nova primjena može dijeliti domenu s ovim radovima, ali mora imati nov konkretan problem
-  i skup podataka. Primjena još nije odabrana.
+  i skup podataka. Odabrana primjena jest prepisivanje gitare na GuitarSetu (ADR-0003).
+
+## Radna provjera B9 (2026-12-01)
+
+Na [Overleafu](https://www.overleaf.com/project/6ae2f9a8f7dbb8dab055a34b) pripremljena je
+bilješka [dodatak/b9_provjera.tex](https://www.overleaf.com/project/6ae2f9a8f7dbb8dab055a34b): izravni izvodi nejedinstvenosti, normalizacije,
+nekonveksnosti i Hessijana po H, primjer nepomične KL točke s negativnim gradijentom te
+ograničenja maskiranog modela. To su referentni izvodi za usporedbu s budućim C1, ne
+zapis ljudskog odobrenja ili dovršenoga B9. U pregledanom projektu datoteka
+005_model_struktura_WH/model.tex imala je samo naslov; mape
+`011_dokazano_nedokazano` i `013_primjena` bile su prazne.
+
+- L1, odjeljci 3.1, 3.1.1 i 3.1.2: konveksni potproblem, KKT uvjeti i zapinjanje na
+  početnim nulama. Provjerena je verzija [arXiv:1401.5226v2](https://arxiv.org/abs/1401.5226v2).
+- L3, odjeljak 6, lema 1 i teorem 2: pomoćna funkcija i nerast KL cilja;
+  [izvorni rad](https://proceedings.neurips.cc/paper/2000/file/f9d1152547c0bde01830b7e8bd60024c-Paper.pdf).
+  Primjena istog argumenta samo na dopuštene koordinate maske vlastita je razrada.
+  Nije preuzet zaključak da nerast sam dokazuje stacionarnost ili lokalni minimum.
+- L4, odjeljak 3.1: praznina u tvrdnji o konvergenciji i uvjeti na rubu.
+  Provjerena [mrežna verzija na stranici autorice](https://langvillea.people.charleston.edu/CSDA.pdf)
+  datirana je 8. lipnja 2006.; ne tvrdi se da je svaka stranica jednaka priloženoj verziji.
+- Za masku, KKT se odnosi na slobodne koordinate, uz konačnu domenu KL-a.
+  `gitara.nmf.stationarity` provjerava nemaskirani ortant; to je razjašnjeno u
+  [metodologiji](../plan/METHODOLOGY.md), odjeljak 2.2, i u Overleaf poglavlju B7.
+
+Numeričke provjere iz PR-a #63 (`b9802d5`) dale su 13 uspješnih testova u Pythonu 3.12.
+One potvrđuju formule i primjere na zadanim ulazima; nisu zamjena za dokaze niti za
+usporedbu s nedostajućim tekstom C1. Sažetak otvorenih pitanja ostaje u zadatku #20.

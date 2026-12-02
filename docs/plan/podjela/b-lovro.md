@@ -356,6 +356,13 @@ Oko 4–6 slajdova:
 
 ## B9: neovisna provjera dokaza niti C
 
+**Stanje 2026-12-01:** na Overleafu su pripremljeni referentni izvodi u
+[dodatak/b9_provjera.tex](https://www.overleaf.com/project/6ae2f9a8f7dbb8dab055a34b) i komentar uz poglavlje 005. U pregledanom projektu poglavlje
+005 ima samo naslov, a 011 i 013 su prazni; usporedba s nacrtom C1 i ljudski razgovor
+još nisu provedeni. B9 ostaje otvoren. Numeričke provjere iz #63 prolaze (13 testova),
+a razlika KKT uvjeta maskiranog i nemaskiranog problema objašnjena je u metodologiji
+i dopuni B7. To nije potvrda ljudskog pregleda ili razumijevanja.
+
 Ti si recenzent Mislavove niti. Kad nacrt C1 bude spreman, na papiru neovisno izvedi:
 
 1. nejedinstvenost: $(WD)(D^{-1}H)=WH$ i permutacije; normalizacija čuva $WH$;
