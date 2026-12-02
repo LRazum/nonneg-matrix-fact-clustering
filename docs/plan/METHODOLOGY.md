@@ -441,8 +441,13 @@ prozora jednake su onima iz prvog pokretanja `20261129T123344Z-data_checks-f8f36
    za učenje.
 2. *Poravnanje:* ne ispravljati. Preostali pomak od oko 3 ms ispod je praga od 10 ms iz
    pravila odluke, a i bilo kojeg praga od 5 do 50 ms; dvije poznate snimke ostaju izostavljene.
-3. *`PITCHES`:* smanjiti na 40–81 ($K=42$), jer tonovi 82–88 nemaju nijednu notu ni u jednom
-   foldu i u učenju s maskom ionako ostaju nul-stupci. Njihovo uklanjanje ne mijenja skup
+3. *`PITCHES`:* zadržati 40–88 ($K=49$), kako predlaže prijedlog Z2 u PR-u #65 (ADR-0007).
+   Ranije predloženo smanjenje na 40–81 ($K=42$) povučeno je 2026-12-01. Razlozi: promjena
+   $K$ mijenja inicijalizaciju (Lovrin P2 u #58), C3 rezultati u #62 već su uz $K=49$, a
+   uklanjanje tonova na temelju anotacija svih gitarista koristilo bi i testne podatke.
+   Neaktivni tonovi 82–88 ostaju na svojim indeksima. Povučeni prijedlog i njegovo
+   obrazloženje slijede radi zapisa. Smanjiti na 40–81 ($K=42$), jer tonovi 82–88 nemaju
+   nijednu notu ni u jednom foldu i u učenju s maskom ionako ostaju nul-stupci. Njihovo uklanjanje ne mijenja skup
    mogućih rekonstrukcija maskiranog modela, ali postojeća inicijalizacija ovisi o broju
    komponenti, pa isto sjeme nakon promjene ne daje iste početne aktivne faktore. Za NMF bez
    nadzora smanjenje ranga mijenja i sam model. Pogođene eksperimente treba ponovno provjeriti,
