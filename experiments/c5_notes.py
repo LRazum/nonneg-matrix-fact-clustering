@@ -51,8 +51,8 @@ def export(run: Path, root: Path, cache: Path) -> dict:
                     raise ValueError(f"{name} {rec.rec_id}: recomputed scores differ from cv_results.json")
                 rows[rec.rec_id] = {"player": rec.player, "mode": rec.mode, "fold": int(g),
                                     "selected": combo, "f1": stored[rec.rec_id]["f1"],
-                                    "onset": np.round(intervals[:, 0], 4).tolist(),
-                                    "offset": np.round(intervals[:, 1], 4).tolist(),
+                                    "onset": intervals[:, 0].tolist(),
+                                    "offset": intervals[:, 1].tolist(),
                                     "pitch": np.asarray(est).tolist()}
         out["methods"][name] = rows
     return out
