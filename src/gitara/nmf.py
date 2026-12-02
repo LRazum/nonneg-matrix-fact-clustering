@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
+import mmap
 from numbers import Integral, Real
 from typing import Literal
 
@@ -26,6 +27,20 @@ class NMFResult:
     inactive: tuple[int, ...]
 
 
+def _release_mapped_pages(block: NDArray) -> None:
+    """Release resident pages of read-only file-backed inputs, without changing their data.
+
+    The next access reloads the same bytes. Writable/copy-on-write maps are excluded:
+    discarding their pages could discard caller changes. Ordinary arrays are unaffected.
+    """
+    base = block
+    while isinstance(base, np.ndarray) and not isinstance(base, np.memmap):
+        base = base.base
+    if (isinstance(base, np.memmap) and base.mode == "r"
+            and hasattr(base._mmap, "madvise") and hasattr(mmap, "MADV_DONTNEED")):
+        base._mmap.madvise(mmap.MADV_DONTNEED)
+
+
 def _matrix(value: ArrayLike, name: str) -> NDArray:
     try:
         matrix = np.asarray(value)
@@ -35,6 +50,7 @@ def _matrix(value: ArrayLike, name: str) -> NDArray:
         raise ValueError(f"{name} must be a nonempty real matrix")
     if not np.isfinite(matrix).all() or np.any(matrix < 0):
         raise ValueError(f"{name} must contain finite nonnegative values")
+    _release_mapped_pages(matrix)
     return matrix
 
 
@@ -108,11 +124,13 @@ def _update_h(
         for block, H in zip(blocks, Hs, strict=True):
             A = np.asarray(block, dtype=np.float64)
             _multiply_update(H, W.T @ _kl_ratio(A, W @ H, eps), denominator, eps)
+            _release_mapped_pages(block)
     else:
         gram = W.T @ W
         for block, H in zip(blocks, Hs, strict=True):
             A = np.asarray(block, dtype=np.float64)
             _multiply_update(H, W.T @ A, gram @ H, eps)
+            _release_mapped_pages(block)
 
 
 def _update_w(
@@ -127,6 +145,7 @@ def _update_w(
             A = np.asarray(block, dtype=np.float64)
             numerator += _kl_ratio(A, W @ H, eps) @ H.T
             denominator += H.sum(axis=1)
+            _release_mapped_pages(block)
         _multiply_update(W, numerator, denominator[None, :], eps)
     else:
         gram = np.zeros((rank, rank))
@@ -134,6 +153,7 @@ def _update_w(
             A = np.asarray(block, dtype=np.float64)
             numerator += A @ H.T
             gram += H @ H.T
+            _release_mapped_pages(block)
         _multiply_update(W, numerator, W @ gram, eps)
 
 
@@ -152,6 +172,7 @@ def _total_objective(
     total = 0.0
     for index, (block, H) in enumerate(zip(blocks, Hs, strict=True)):
         value = loss(np.asarray(block, dtype=np.float64), W @ H)
+        _release_mapped_pages(block)
         if value == np.inf:
             raise FloatingPointError(f"Block {index}: KL reconstruction is zero where the data are positive")
         total += value
@@ -214,6 +235,8 @@ def fit(
 
     The shapes of W0 and H0s determine the positive component count. Input
     factors are copied. Data blocks are read as float64 one at a time.
+    Read-only memory maps release resident pages after use on platforms supporting
+    madvise; data and update arithmetic remain unchanged.
 
     Each iteration updates all free H blocks, then W if free. Normalization
     rescales only when both factors are free. Update denominators and the

@@ -36,6 +36,7 @@ import json
 import math
 import os
 import sys
+import time
 import warnings
 from collections import defaultdict
 from collections.abc import Callable, Sequence
@@ -199,14 +200,19 @@ class Cache:
         self.root = Path(root)
         self.computed: list[str] = []
 
-    def array(self, name: str, compute: Callable[[], np.ndarray]) -> np.ndarray:
+    def array(self, name: str, compute: Callable[[], np.ndarray],
+              details: Callable[[], dict] | None = None) -> np.ndarray:
         path = self.root / f"{name}.npz"
         if path.is_file():
             with np.load(path) as stored:
                 return stored["x"]
+        started = time.perf_counter()
         value = np.asarray(compute())
         self.computed.append(name)
-        _save_arrays(path, x=value)
+        diagnostics = details() if details is not None else None
+        if diagnostics is not None:
+            diagnostics = {**diagnostics, "seconds": time.perf_counter() - started}
+        _save_arrays(path, x=value, diagnostics=np.asarray(json.dumps(diagnostics)))
         return value
 
     def json(self, name: str) -> dict | None:
@@ -227,6 +233,7 @@ class NMFMethod:
 
     def __init__(self, objective: str, config: CVConfig) -> None:
         self.name, self.config = objective, config
+        self.last_diagnostics: dict = {}
 
     def learning_settings(self) -> dict:
         c = self.config
@@ -241,15 +248,23 @@ class NMFMethod:
         blocks = [(r.A, r.R) for r in recordings]
         c = self.config
         if c.template_method == "average":
+            self.last_diagnostics = {"algorithm": "average", "n_iter": None, "stop_reason": None}
             return templates.average_templates(blocks).W
-        return templates.learn_templates(
+        learned = templates.learn_templates(
             blocks, objective=self.name, max_iter=c.max_iter, tol=c.tol, seed=c.seed,
             background=c.background,
-        ).W
+        )
+        self.last_diagnostics = {"n_iter": learned.n_iter, "stop_reason": learned.stop_reason,
+            "objective_history": learned.objective.tolist(), "inactive": list(learned.inactive)}
+        return learned.W
 
     def activations(self, model: np.ndarray, recording: Recording) -> np.ndarray:
         c = self.config
-        return transcribe.activations(recording.A, model, self.name, c.transcribe_max_iter, c.transcribe_tol)
+        result = transcribe.activation_result(recording.A, model, self.name,
+                                              c.transcribe_max_iter, c.transcribe_tol)
+        self.last_diagnostics = {"n_iter": result.n_iter, "stop_reason": result.stop_reason,
+            "objective_history": list(result.objective), "inactive": list(result.inactive)}
+        return np.array(result.Hs[0], dtype=np.float64)
 
 
 class PeaksMethod:
@@ -451,6 +466,43 @@ def _pooled(rows: Sequence[dict]) -> dict:
             "n_ref": n_ref, "n_est": n_est, "n_tracks": len(rows)}
 
 
+def method_stores(
+    name: str, config: CVConfig, by_player: dict[int, list[Recording]], pitches: np.ndarray, *,
+    cache_root: str | Path, data_key: str, peaks_salience: Callable | None = None,
+    method_factory: Callable | None = None,
+):
+    """Method ``name`` with its cached W, H and fold-result stores, as used by ``run_cv``.
+
+    Returns ``(method, model_for, activations_for, folds_dir)``. ``experiments.parallel_cv``
+    uses the same function, so a parallel fill writes exactly the entries ``run_cv`` reads.
+    """
+    method = (method_factory or make_method)(name, config, peaks_salience)
+    if isinstance(method, PeaksMethod):
+        method.pitches = pitches
+    root = Path(cache_root)
+    learn_fp = _fingerprint(data_key, method.learning_settings())
+    activation_fp = _fingerprint(learn_fp, method.activation_settings())
+    full_fp = _fingerprint(activation_fp, config.axes, config.max_grid_rounds)
+    models = Cache(root / learn_fp)  # W depends only on the data and the learning settings
+    solved = Cache(root / activation_fp)  # H also on the transcription settings
+    folds_dir = Cache(root / full_fp)
+    details = (lambda: method.last_diagnostics) if method.uses_templates else None
+
+    def model_for(excluded: tuple[int, ...]) -> np.ndarray:
+        if not method.uses_templates:
+            return np.zeros((0, 0))
+        train = [r for p in sorted(by_player) if p not in excluded for r in by_player[p]]
+        return models.array(f"W-excl-{'-'.join(map(str, excluded))}",
+                            lambda: method.fit(train), details)
+
+    def activations_for(model: np.ndarray, excluded: tuple[int, ...], rec: Recording):
+        tag = "-".join(map(str, excluded)) if method.uses_templates else "none"
+        return solved.array(f"H-excl-{tag}-{rec.rec_id}",
+                            lambda: method.activations(model, rec), details)
+
+    return method, model_for, activations_for, folds_dir
+
+
 def run_cv(
     recordings: Sequence[Recording],
     pitches: np.ndarray,
@@ -461,8 +513,13 @@ def run_cv(
     folds: Sequence[int] | None = None,
     peaks_salience: Callable | None = None,
     log: Callable[[str], None] = lambda message: None,
+    method_factory: Callable | None = None,
 ) -> dict:
-    """Run the nested protocol for every method in ``config.methods``; return the results."""
+    """Run the nested protocol for every method in ``config.methods``; return the results.
+
+    ``method_factory`` optionally supplies the development runner's resumable execution;
+    the default remains ``make_method`` and the numerical settings define the cache keys.
+    """
     config.validate()
     pitches = np.asarray(pitches, dtype=np.float64)
     _check_recordings(recordings, pitches)
@@ -472,31 +529,12 @@ def run_cv(
     if not set(folds) <= set(players):
         raise ValueError(f"folds {folds} are not all players {players}")
 
-    root = Path(cache_root)
     results = {"config": config.to_dict(), "data_key": data_key, "players": players,
                "folds_run": list(folds), "methods": {}}
     for name in config.methods:
-        method = make_method(name, config, peaks_salience)
-        if isinstance(method, PeaksMethod):
-            method.pitches = pitches
-        learn_fp = _fingerprint(data_key, method.learning_settings())
-        activation_fp = _fingerprint(learn_fp, method.activation_settings())
-        full_fp = _fingerprint(activation_fp, config.axes, config.max_grid_rounds)
-        models = Cache(root / learn_fp)  # W depends only on the data and the learning settings
-        solved = Cache(root / activation_fp)  # H also on the transcription settings
-        folds_dir = Cache(root / full_fp)
-
-        def model_for(excluded: tuple[int, ...]) -> np.ndarray:
-            if not method.uses_templates:
-                return np.zeros((0, 0))
-            train = [r for p in players if p not in excluded for r in by_player[p]]
-            return models.array(f"W-excl-{'-'.join(map(str, excluded))}",
-                                lambda: method.fit(train))
-
-        def activations_for(model: np.ndarray, excluded: tuple[int, ...], rec: Recording):
-            tag = "-".join(map(str, excluded)) if method.uses_templates else "none"
-            return solved.array(f"H-excl-{tag}-{rec.rec_id}", lambda: method.activations(model, rec))
-
+        _, model_for, activations_for, folds_dir = method_stores(
+            name, config, by_player, pitches, cache_root=cache_root, data_key=data_key,
+            peaks_salience=peaks_salience, method_factory=method_factory)
         method_result = {"folds": {}}
         for g in folds:
             stored = folds_dir.json(f"result-{name}-fold{g}")
@@ -507,6 +545,7 @@ def run_cv(
             log(f"{name} fold {g}: inner selection")
             inner = []
             for j in (p for p in players if p != g):
+                log(f"{name} fold {g}: inner player {j}")
                 excluded = tuple(sorted((g, j)))
                 model = model_for(excluded)
                 inner += [(rec, activations_for(model, excluded, rec)) for rec in by_player[j]]

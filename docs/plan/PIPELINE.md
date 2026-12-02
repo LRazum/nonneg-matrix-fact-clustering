@@ -54,6 +54,9 @@ uv.lock                              zaključane ovisnosti
 src/gitara/                          paket za višekratno upotrebljiv kod
 tests/                               projektni testovi
 experiments/                         reproducibilne ulazne točke eksperimenata (`python -m experiments.<naziv>`)
+  full_validation.py                 razvojno mjerenje cijelog folda, Z3 i stabilnost B6; matrice mapirane iz datoteka
+  parallel_cv.py                     paralelno punjenje predmemorije unakrsne provjere (`z3 --jobs N`)
+  c5_analysis.py                     tablice C5, uparene razlike, test predznaka i bootstrap (ADR-0007)
 data/                                README i manifest GuitarSeta; sirove datoteke su izvan Gita
 results/                             odabrane slike i sažeci pokretanja; results/runs/ je izvan Gita
 materijali/                          završni PDF-ovi seminara i prezentacije (izvor na Overleafu)
@@ -62,6 +65,24 @@ materijali/                          završni PDF-ovi seminara i prezentacije (i
 Planirane mape uvode se kada za njih postoji stvaran sadržaj. Tekst seminara i
 prezentacije nastaje na Overleafu; završni PDF-ovi spremaju se u `materijali/`.
 Provjerite integraciju s aplikacijom prije tvrdnje da je Codex završni hook aktivan.
+
+Razvojne provjere cijelih foldova pokreću se s jednom BLAS/OMP/MKL dretvom naredbama
+`python -m experiments.full_validation budget`, `python -m experiments.full_validation z3`
+i `python -m experiments.full_validation stability`. Zadani ulaz je data/raw/; `--root`
+može pokazati na postojeće lokalno preuzimanje. Mapirane matrice i numerička predmemorija
+idu u `results/runs/_full_validation_cache/`, a svaki pokušaj ima vlastiti zapis pokretanja.
+`stability` zadano samo čita već naučene predloške cijelih foldova i javlja pogrešku za
+nedostajući predložak; novo učenje uključuje se izričito zastavicom `--learn-missing`.
+`z3 --jobs N` (npr. `--folds 0 1 2 3 4 5 --jobs 8`) najprije s N procesa izračuna sve
+predloške $W$, aktivacije $H$ i rezultate foldova koje unakrsna provjera treba. Svaki se
+unos računa jednom, istim kodom i pod istim ključem predmemorije, a zatim ga uobičajeni
+sekvencijalni prolaz samo čita. Paralelizam mijenja redoslijed računanja, ali ne i brojeve.
+Svaki radni proces koristi jednu BLAS dretvu, a vremena poslova spremaju se u
+datoteku parallel_jobs.json u mapi zapisa pokretanja. Za to je potreban `fork` (Linux ili macOS). Za C5 se `z3` pokreće sa
+`--folds 0 1 2 3 4 5`, najprije sa sjemenom 0 za sve metode, a zatim `--seed 1` i `--seed 2`
+uz `--methods kl frobenius` (ADR-0007). `python -m experiments.c5_analysis` iz zapisa tih
+pokretanja izrađuje tablice i usporedbe u `results/c5/`; svako se sjeme prikazuje zasebno.
+Izvođenja su razvojna; prihvaćanje Z2, završni C5 i ljudski prolazi imaju zasebne uvjete.
 
 ## Provjere dostupne pri postavljanju
 

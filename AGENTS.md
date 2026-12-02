@@ -160,6 +160,11 @@ uv run python -m experiments.template_stability  # B6: stabilnost predložaka s 
 uv run python -m experiments.templates_compare  # C3: masked NMF naspram prosječnih spektara, harmonici predložaka
 uv run python -m experiments.stft_sensitivity --dry-run  # A6: procjena troška; bez zastavice pokreće usporedbu
 gh issue list --label finding --state open
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run python -m experiments.full_validation budget  # cijeli fold: vrijeme i RSS
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run python -m experiments.full_validation z3  # razvojni prolaz jedne cijele podjele
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run python -m experiments.full_validation stability  # B6: cijeli foldovi, sjemena 0/1/2
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run python -m experiments.full_validation z3 --folds 0 1 2 3 4 5 --jobs 8  # C5, sjeme 0; zatim --seed 1/2 --methods kl frobenius
+uv run python -m experiments.c5_analysis results/runs/<pokretanje> ...  # C5: tablice i usporedbe
 ```
 
 Lokalne provjere rade bez GitHub pristupnih podataka. `tools/check_project.py` provjerava
