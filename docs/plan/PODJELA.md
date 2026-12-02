@@ -146,8 +146,8 @@ tko je stvarno sudjelovao zapisujemo u issue.
 ### Z2: plan eksperimenata prije završnih pokretanja (#24)
 
 Nositelj je Mislav, a sudjeluju svi. To je zadatak T3 iz [popisa zadataka](TASKS.md).
-Konkretan [prijedlog protokola](adr/0007-propose-final-experiment-protocol.md) pripremljen je
-2026-12-01; odluka tima i preduvjeti za C5 još nisu potvrđeni.
+[Protokol završnog eksperimenta](adr/0007-propose-final-experiment-protocol.md) pripremljen je
+2026-12-01, a tim ga je prihvatio 2026-12-02. Preduvjeti za C5 čekaju spajanje #72.
 
 - Hipoteze se zapisuju prije završnih rezultata, npr.:
   - KL ima veći $F_1$ od Frobeniusa kod većine gitarista;
