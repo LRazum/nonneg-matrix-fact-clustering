@@ -23,7 +23,7 @@ except ImportError:  # Windows has no standard-library RSS counter.
 
 import numpy as np
 
-from experiments import cv, template_stability
+from experiments import cv, parallel_cv, template_stability
 from gitara import data, nmf, provenance, templates
 
 
@@ -170,6 +170,11 @@ def main(argv=None):
     parser.add_argument("--normalize", choices=("mean", "none"), default="mean")
     parser.add_argument("--learn-missing", action="store_true",
                         help="explicitly learn missing full-fold B6 templates; otherwise read C5 cache only")
+    parser.add_argument("--seed", type=int, default=0, help="z3: seed of the template learning (ADR-0007: 0, then 1 and 2)")
+    parser.add_argument("--methods", nargs="+", choices=("kl", "frobenius", "peaks"),
+                        default=["kl", "frobenius", "peaks"], help="z3: methods to run")
+    parser.add_argument("--jobs", type=int, default=1,
+                        help="z3: fill the cache with this many processes first (experiments/parallel_cv.py)")
     args = parser.parse_args(argv)
     folds = args.folds if args.folds is not None else ([5] if args.phase != "stability" else list(range(6)))
     if not folds or len(set(folds)) != len(folds) or not set(folds) <= set(range(6)):
@@ -178,15 +183,15 @@ def main(argv=None):
                                       or len(set(args.seeds)) != len(args.seeds)):
         raise ValueError("stability requires at least two folds and distinct seeds")
     normalize = None if args.normalize == "none" else args.normalize
-    config = cv.CVConfig(methods=("kl", "frobenius", "peaks"), max_iter=200, tol=1e-4,
-                         transcribe_max_iter=500, transcribe_tol=1e-5, seed=0)
+    config = cv.CVConfig(methods=tuple(args.methods), max_iter=200, tol=1e-4,
+                         transcribe_max_iter=500, transcribe_tol=1e-5, seed=args.seed)
     record = provenance.start_run("full-" + args.phase,
         {"scope": "development validation; not final C5 or a human walkthrough",
          "data": "GuitarSet 1.1.0, Zenodo 3371780, CC BY 4.0, data/README.md",
-         "cv": config.to_dict(), "folds": folds, "seeds": args.seeds if args.phase == "stability" else [0],
+         "cv": config.to_dict(), "folds": folds, "seeds": args.seeds if args.phase == "stability" else [args.seed],
          "preprocessing": cv.preprocessing_params(normalize=normalize),
          "memory": "read-only float64 .npy maps, same preprocessing as C4",
-         "cache": str(args.cache)}, seeds=args.seeds if args.phase == "stability" else [0],
+         "cache": str(args.cache), "jobs": args.jobs}, seeds=args.seeds if args.phase == "stability" else [args.seed],
         manifest=data.DEFAULT_MANIFEST)
     directory = Path(record["dir"])
     print(f"RUN {directory}", flush=True)
@@ -209,12 +214,17 @@ def main(argv=None):
             def factory(name, settings, peaks_salience):
                 return (cv.PeaksMethod(peaks_salience) if name == "peaks" else
                         ResumableNMF(name, settings, args.cache, key))
+            if args.jobs > 1:
+                timings = parallel_cv.prefill(recordings, pitches, config, cache_root=args.cache,
+                    data_key=key, jobs=args.jobs, folds=folds, method_factory=factory,
+                    log=lambda m: print(m, flush=True))
+                cv._save_json(directory / "parallel_jobs.json", timings)
             output = cv.run_cv(recordings, pitches, config, cache_root=args.cache, data_key=key,
                                folds=folds, log=lambda m: print(m, flush=True), method_factory=factory)
             cv._save_json(directory / "cv_results.json", output)
         else:
             models = {objective: {} for objective in ("kl", "frobenius")}
-            seeds = args.seeds if args.phase == "stability" else [0]
+            seeds = args.seeds if args.phase == "stability" else [args.seed]
             for seed in seeds:
                 for objective in models:
                     for fold in folds:

@@ -466,6 +466,43 @@ def _pooled(rows: Sequence[dict]) -> dict:
             "n_ref": n_ref, "n_est": n_est, "n_tracks": len(rows)}
 
 
+def method_stores(
+    name: str, config: CVConfig, by_player: dict[int, list[Recording]], pitches: np.ndarray, *,
+    cache_root: str | Path, data_key: str, peaks_salience: Callable | None = None,
+    method_factory: Callable | None = None,
+):
+    """Method ``name`` with its cached W, H and fold-result stores, as used by ``run_cv``.
+
+    Returns ``(method, model_for, activations_for, folds_dir)``. ``experiments.parallel_cv``
+    uses the same function, so a parallel fill writes exactly the entries ``run_cv`` reads.
+    """
+    method = (method_factory or make_method)(name, config, peaks_salience)
+    if isinstance(method, PeaksMethod):
+        method.pitches = pitches
+    root = Path(cache_root)
+    learn_fp = _fingerprint(data_key, method.learning_settings())
+    activation_fp = _fingerprint(learn_fp, method.activation_settings())
+    full_fp = _fingerprint(activation_fp, config.axes, config.max_grid_rounds)
+    models = Cache(root / learn_fp)  # W depends only on the data and the learning settings
+    solved = Cache(root / activation_fp)  # H also on the transcription settings
+    folds_dir = Cache(root / full_fp)
+    details = (lambda: method.last_diagnostics) if method.uses_templates else None
+
+    def model_for(excluded: tuple[int, ...]) -> np.ndarray:
+        if not method.uses_templates:
+            return np.zeros((0, 0))
+        train = [r for p in sorted(by_player) if p not in excluded for r in by_player[p]]
+        return models.array(f"W-excl-{'-'.join(map(str, excluded))}",
+                            lambda: method.fit(train), details)
+
+    def activations_for(model: np.ndarray, excluded: tuple[int, ...], rec: Recording):
+        tag = "-".join(map(str, excluded)) if method.uses_templates else "none"
+        return solved.array(f"H-excl-{tag}-{rec.rec_id}",
+                            lambda: method.activations(model, rec), details)
+
+    return method, model_for, activations_for, folds_dir
+
+
 def run_cv(
     recordings: Sequence[Recording],
     pitches: np.ndarray,
@@ -492,33 +529,12 @@ def run_cv(
     if not set(folds) <= set(players):
         raise ValueError(f"folds {folds} are not all players {players}")
 
-    root = Path(cache_root)
     results = {"config": config.to_dict(), "data_key": data_key, "players": players,
                "folds_run": list(folds), "methods": {}}
     for name in config.methods:
-        method = (method_factory or make_method)(name, config, peaks_salience)
-        if isinstance(method, PeaksMethod):
-            method.pitches = pitches
-        learn_fp = _fingerprint(data_key, method.learning_settings())
-        activation_fp = _fingerprint(learn_fp, method.activation_settings())
-        full_fp = _fingerprint(activation_fp, config.axes, config.max_grid_rounds)
-        models = Cache(root / learn_fp)  # W depends only on the data and the learning settings
-        solved = Cache(root / activation_fp)  # H also on the transcription settings
-        folds_dir = Cache(root / full_fp)
-        details = (lambda: method.last_diagnostics) if method.uses_templates else None
-
-        def model_for(excluded: tuple[int, ...]) -> np.ndarray:
-            if not method.uses_templates:
-                return np.zeros((0, 0))
-            train = [r for p in players if p not in excluded for r in by_player[p]]
-            return models.array(f"W-excl-{'-'.join(map(str, excluded))}",
-                                lambda: method.fit(train), details)
-
-        def activations_for(model: np.ndarray, excluded: tuple[int, ...], rec: Recording):
-            tag = "-".join(map(str, excluded)) if method.uses_templates else "none"
-            return solved.array(f"H-excl-{tag}-{rec.rec_id}",
-                                lambda: method.activations(model, rec), details)
-
+        _, model_for, activations_for, folds_dir = method_stores(
+            name, config, by_player, pitches, cache_root=cache_root, data_key=data_key,
+            peaks_salience=peaks_salience, method_factory=method_factory)
         method_result = {"folds": {}}
         for g in folds:
             stored = folds_dir.json(f"result-{name}-fold{g}")
