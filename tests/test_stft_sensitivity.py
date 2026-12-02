@@ -74,7 +74,7 @@ class RunSettingTests(unittest.TestCase):
         t = np.arange(22_050) / 22_050
         self.audio = 0.1 * np.sin(2 * np.pi * 440 * t) * (t > 0.2)
         self.notes = (np.array([[0.2, 0.9]]), np.array([69.0]), np.array([2]))
-        self.config = cv.CVConfig(max_iter=3, max_grid_rounds=0)
+        self.config = cv.CVConfig(max_iter=3, transcribe_max_iter=3, max_grid_rounds=0)
 
     def run_setting(self, **patches):
         with mock.patch.object(data, "load_audio", return_value=self.audio), \

@@ -22,7 +22,10 @@ Protocol (docs/plan/podjela/c-mislav.md, C4):
 
 Everything expensive (templates, activations, per-fold results, preprocessed recordings) is
 cached with atomic writes, so a restarted run skips finished work. The data and every cache
-entry are tied to ``data_key`` and the fingerprint of the settings that produced them.
+entry are tied to ``data_key`` and the fingerprint of the settings that produced them:
+templates to the learning settings, activations additionally to the transcription settings
+(``transcribe_max_iter``, ``transcribe_tol``), and the data key to the preprocessing,
+including the optional per-recording level normalization (``--normalize mean``).
 """
 from __future__ import annotations
 
@@ -74,8 +77,10 @@ class CVConfig:
     methods: tuple[str, ...] = ("kl", "frobenius")
     template_method: str = "masked"  # "masked" (learn_templates) or "average"
     background: bool = True
-    max_iter: int = 200
-    tol: float = 1e-4
+    max_iter: int = 200  # template learning
+    tol: float = 1e-4  # template learning
+    transcribe_max_iter: int = 200  # activations with W fixed; proposal Z2: 500
+    transcribe_tol: float = 1e-4  # activations with W fixed; proposal Z2: 1e-5
     seed: int = 0
     max_grid_rounds: int = 3
     axes: dict = field(default_factory=default_axes)
@@ -117,8 +122,12 @@ class CVConfig:
             raise ValueError("dmin values must be nonnegative")
         if any(v <= 0 for v in self.axes["delta"]["values"]):
             raise ValueError("delta values must be positive")
-        if self.max_iter < 1 or self.max_grid_rounds < 0:
-            raise ValueError("max_iter must be >= 1 and max_grid_rounds >= 0")
+        if self.max_iter < 1 or self.transcribe_max_iter < 1 or self.max_grid_rounds < 0:
+            raise ValueError("max_iter and transcribe_max_iter must be >= 1 and max_grid_rounds >= 0")
+        for name in ("tol", "transcribe_tol"):
+            value = getattr(self, name)
+            if not (math.isfinite(value) and value >= 0):
+                raise ValueError(f"{name} must be finite and nonnegative, got {value!r}")
 
 
 # --------------------------------------------------------------------------- data model
@@ -224,6 +233,10 @@ class NMFMethod:
         return {"method": self.name, "template_method": c.template_method,
                 "background": c.background, "max_iter": c.max_iter, "tol": c.tol, "seed": c.seed}
 
+    def activation_settings(self) -> dict:
+        c = self.config
+        return {"max_iter": c.transcribe_max_iter, "tol": c.transcribe_tol}
+
     def fit(self, recordings: Sequence[Recording]) -> np.ndarray:
         blocks = [(r.A, r.R) for r in recordings]
         c = self.config
@@ -236,7 +249,7 @@ class NMFMethod:
 
     def activations(self, model: np.ndarray, recording: Recording) -> np.ndarray:
         c = self.config
-        return transcribe.activations(recording.A, model, self.name, c.max_iter, c.tol)
+        return transcribe.activations(recording.A, model, self.name, c.transcribe_max_iter, c.transcribe_tol)
 
 
 class PeaksMethod:
@@ -265,6 +278,9 @@ class PeaksMethod:
 
     def learning_settings(self) -> dict:
         return {"method": self.name, "salience": self.salience_name}
+
+    def activation_settings(self) -> dict:
+        return {}
 
     def fit(self, recordings: Sequence[Recording]) -> np.ndarray:
         return np.zeros((0, 0))
@@ -464,8 +480,10 @@ def run_cv(
         if isinstance(method, PeaksMethod):
             method.pitches = pitches
         learn_fp = _fingerprint(data_key, method.learning_settings())
-        full_fp = _fingerprint(learn_fp, config.axes, config.max_grid_rounds)
-        models = Cache(root / learn_fp)
+        activation_fp = _fingerprint(learn_fp, method.activation_settings())
+        full_fp = _fingerprint(activation_fp, config.axes, config.max_grid_rounds)
+        models = Cache(root / learn_fp)  # W depends only on the data and the learning settings
+        solved = Cache(root / activation_fp)  # H also on the transcription settings
         folds_dir = Cache(root / full_fp)
 
         def model_for(excluded: tuple[int, ...]) -> np.ndarray:
@@ -477,7 +495,7 @@ def run_cv(
 
         def activations_for(model: np.ndarray, excluded: tuple[int, ...], rec: Recording):
             tag = "-".join(map(str, excluded)) if method.uses_templates else "none"
-            return models.array(f"H-excl-{tag}-{rec.rec_id}", lambda: method.activations(model, rec))
+            return solved.array(f"H-excl-{tag}-{rec.rec_id}", lambda: method.activations(model, rec))
 
         method_result = {"folds": {}}
         for g in folds:
@@ -522,10 +540,16 @@ def run_with_provenance(
     cache_root: str | Path, data_key: str, root: str | Path = ".",
     manifest: str | Path | None = None, folds: Sequence[int] | None = None,
     peaks_salience: Callable | None = None, log: Callable[[str], None] = lambda m: None,
+    preprocessing: dict | None = None,
 ) -> dict:
-    """Run ``run_cv`` inside a provenance record (``results/runs/<id>/``)."""
+    """Run ``run_cv`` inside a provenance record (``results/runs/<id>/``).
+
+    ``preprocessing`` (from ``preprocessing_params``) is written to the record, so the
+    normalization and STFT settings behind ``data_key`` are readable without the cache.
+    """
     record = provenance.start_run(
-        "cv", {"cv": config.to_dict(), "data_key": data_key, "folds": None if folds is None else list(folds)},
+        "cv", {"cv": config.to_dict(), "data_key": data_key, "preprocessing": preprocessing,
+               "folds": None if folds is None else list(folds)},
         seeds=[config.seed], manifest=manifest, root=root,
     )
     try:
@@ -547,16 +571,19 @@ def run_with_provenance(
 def load_recordings(
     root: str | Path, cache_dir: str | Path, *, players: Sequence[int] | None = None,
     limit_per_group: int | None = None, n_win: int | None = None, hop: int | None = None,
+    normalize: str | None = None,
 ) -> tuple[list[Recording], np.ndarray, str]:
     """Preprocess GuitarSet recordings (cached per track) and return them with a data key.
 
     The two recordings with shifted annotations (``SHIFTED_TRACKS``, data/README.md) are
     left out of learning and evaluation, as in B5 and B6. ``n_win`` and ``hop`` default to
     the constants of ``gitara.spectrogram``; other values (task A6) get their own cache.
+    ``normalize="mean"`` divides each spectrogram by its own mean (proposal Z2); it is part
+    of the spectrogram cache key and of the returned data key.
     """
     from gitara import data
 
-    params = preprocessing_params(n_win, hop)
+    params = preprocessing_params(n_win, hop, normalize)
     tracks = [t for t in data.list_tracks(root) if t.track_id not in SHIFTED_TRACKS]
     if players is not None:
         tracks = [t for t in tracks if t.player in players]
@@ -580,13 +607,26 @@ def load_recordings(
     return recordings, np.asarray(spectrogram.PITCHES, dtype=np.float64), data_key
 
 
-def preprocessing_params(n_win: int | None = None, hop: int | None = None) -> dict:
-    """STFT settings of the cached spectrograms; ``None`` takes the ``gitara.spectrogram`` default."""
+NORMALIZATIONS = (None, "mean")
+
+
+def preprocessing_params(n_win: int | None = None, hop: int | None = None,
+                         normalize: str | None = None) -> dict:
+    """Settings of the cached spectrograms; ``None`` takes the ``gitara.spectrogram`` default.
+
+    Without normalization the dictionary is the same as before normalization existed, so
+    the keys of existing caches stay valid.
+    """
     from gitara import spectrogram
 
-    return {"sr": spectrogram.SAMPLE_RATE, "n_win": n_win or spectrogram.N_WIN,
-            "hop": hop or spectrogram.HOP,
-            "f_max": spectrogram.F_MAX, "pitches": [int(p) for p in spectrogram.PITCHES]}
+    if normalize not in NORMALIZATIONS:
+        raise ValueError(f"normalize must be one of {NORMALIZATIONS}, got {normalize!r}")
+    params = {"sr": spectrogram.SAMPLE_RATE, "n_win": n_win or spectrogram.N_WIN,
+              "hop": hop or spectrogram.HOP,
+              "f_max": spectrogram.F_MAX, "pitches": [int(p) for p in spectrogram.PITCHES]}
+    if normalize is not None:
+        params["normalize"] = normalize
+    return params
 
 
 def load_track(track, params: dict, cache_dir: str | Path) -> tuple[Recording, str]:
@@ -600,6 +640,11 @@ def load_track(track, params: dict, cache_dir: str | Path) -> tuple[Recording, s
         y = data.load_audio(track, params["sr"])
         A, freqs, times = spectrogram.stft_magnitude(
             y, params["sr"], params["n_win"], params["hop"], params["f_max"])
+        if params.get("normalize") == "mean":
+            try:
+                A, _ = spectrogram.normalize_mean(A)
+            except ValueError as error:
+                raise ValueError(f"{track.track_id}: {error}") from error
         intervals, note_pitches, _ = data.load_notes(track)
         R = spectrogram.piano_roll(intervals, note_pitches, times, np.asarray(params["pitches"]))
         _save_arrays(path, A=A, freqs=freqs, times=times, R=R, intervals=intervals,
@@ -619,6 +664,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--config", type=Path, help="JSON file with CVConfig fields to override")
     parser.add_argument("--methods", nargs="+")
     parser.add_argument("--folds", nargs="+", type=int)
+    parser.add_argument("--normalize", choices=("none", "mean"), default="none",
+                        help="per-recording level normalization of the spectrograms (proposal Z2)")
     parser.add_argument("--dry-run", action="store_true", help="print the amount of work and stop")
     args = parser.parse_args(argv)
 
@@ -641,11 +688,13 @@ def main(argv: list[str] | None = None) -> None:
     if args.dry_run:
         return
 
-    recordings, pitches, data_key = load_recordings(args.root, args.cache)
+    normalize = None if args.normalize == "none" else args.normalize
+    recordings, pitches, data_key = load_recordings(args.root, args.cache, normalize=normalize)
     manifest = DEFAULT_MANIFEST if DEFAULT_MANIFEST.is_file() else None
     results = run_with_provenance(
         recordings, pitches, config, cache_root=args.cache, data_key=data_key,
         manifest=manifest, folds=args.folds, log=lambda m: print(m, file=sys.stderr),
+        preprocessing=preprocessing_params(normalize=normalize),
     )
     for name, method in results["methods"].items():
         print(f"{name}: mean pooled F1 over folds = {method['pooled_f1_mean']:.3f}")

@@ -479,5 +479,118 @@ class LoaderTests(TemporaryDirectoryTestCase):
         self.assertEqual(cv.plan_counts_total(6, 360), cv.plan_counts(6, 60))
 
 
+class TranscriptionSettingsTests(TemporaryDirectoryTestCase):
+    """Z2, precondition 3: separate limits for learning and transcription, both in the keys."""
+
+    def test_config_round_trip_and_validation(self) -> None:
+        config = small_config(transcribe_max_iter=500, transcribe_tol=1e-5)
+        self.assertEqual(cv.CVConfig.from_dict(config.to_dict()), config)
+        for bad in ({"transcribe_max_iter": 0}, {"transcribe_tol": -1.0}, {"tol": float("nan")}):
+            with self.assertRaises(ValueError, msg=bad):
+                small_config(**bad).validate()
+
+    def test_learning_and_transcription_use_their_own_settings(self) -> None:
+        config = small_config(methods=("kl",), max_iter=7, tol=1e-3, transcribe_max_iter=11,
+                              transcribe_tol=1e-9)
+        method = cv.make_method("kl", config)
+        recordings = dataset()
+        with mock.patch.object(nmf, "fit", wraps=nmf.fit) as fit:
+            W = method.fit(recordings[:4])
+            method.activations(W, recordings[4])
+        learn, solve = fit.call_args_list
+        self.assertEqual((learn.kwargs["max_iter"], learn.kwargs["tol"]), (7, 1e-3))
+        self.assertTrue(learn.kwargs["update_W"])
+        self.assertEqual((solve.kwargs["max_iter"], solve.kwargs["tol"]), (11, 1e-9))
+        self.assertFalse(solve.kwargs["update_W"])
+
+    def test_changed_transcription_settings_reuse_W_but_not_H(self) -> None:
+        recordings = dataset()
+        cache = self.tmp / "cache"
+        first = small_config(methods=("kl",))
+        cv.run_cv(recordings, PITCHES, first, cache_root=cache, data_key="t")
+        second = small_config(methods=("kl",), transcribe_tol=first.transcribe_tol / 10)
+        with mock.patch.object(nmf, "fit", wraps=nmf.fit) as fit:
+            cv.run_cv(recordings, PITCHES, second, cache_root=cache, data_key="t")
+        learned = [c for c in fit.call_args_list if c.kwargs["update_W"]]
+        solved = [c for c in fit.call_args_list if not c.kwargs["update_W"]]
+        self.assertEqual(learned, [])  # templates come from the cache
+        self.assertEqual(len(solved), cv.plan_counts(3, 4)["activation_solves"])
+        self.assertTrue(all(c.kwargs["tol"] == second.transcribe_tol for c in solved))
+
+
+class NormalizationTests(TemporaryDirectoryTestCase):
+    """Z2, precondition 4: per-recording mean normalization, keyed in the data and the cache."""
+
+    def test_normalize_mean_divides_by_the_recording_mean(self) -> None:
+        from gitara import spectrogram
+
+        A = np.array([[1.0, 3.0], [0.0, 4.0]])
+        B, mean = spectrogram.normalize_mean(A)
+        self.assertEqual(mean, 2.0)
+        np.testing.assert_allclose(B, A / 2.0)
+        self.assertAlmostEqual(B.mean(), 1.0)
+        np.testing.assert_allclose(spectrogram.normalize_mean(5.0 * A)[0], B)  # level removed
+        for bad in (np.zeros((2, 3)), np.array([[1.0, np.nan]]), np.array([[1.0, -1.0]]),
+                    np.ones(3), np.zeros((0, 2))):
+            with self.assertRaises(ValueError):
+                spectrogram.normalize_mean(bad)
+
+    def test_fixed_W_transcription_does_not_depend_on_the_level(self) -> None:
+        # With W fixed, the multiplicative updates for cA give exactly c times the iterates
+        # for A (up to rounding), and extract_notes divides by the recording maximum.
+        from gitara import transcribe
+
+        rec = dataset()[0]
+        W = np.hstack([true_templates(0), np.ones((N_BINS, 1))])  # pitches + background
+        for objective in ("kl", "frobenius"):
+            H = transcribe.activations(rec.A, W, objective, 50, 0.0)
+            H_scaled = transcribe.activations(7.0 * rec.A, W, objective, 50, 0.0)
+            np.testing.assert_allclose(H_scaled, 7.0 * H, rtol=1e-9, atol=1e-12)
+            rule = {"threshold": 0.3, "min_duration": 0.0, "retrigger": 0.2}
+            notes = transcribe.extract_notes(H, rec.times, PITCHES, STEP, **rule)
+            notes_scaled = transcribe.extract_notes(H_scaled, rec.times, PITCHES, STEP, **rule)
+            self.assertGreater(len(notes[1]), 0)
+            for a, b in zip(notes, notes_scaled):
+                np.testing.assert_array_equal(a, b)
+
+    def test_default_parameters_keep_the_existing_cache_key(self) -> None:
+        params = cv.preprocessing_params()
+        self.assertNotIn("normalize", params)
+        self.assertEqual(cv.preprocessing_params(normalize="mean"), {**params, "normalize": "mean"})
+        with self.assertRaises(ValueError):
+            cv.preprocessing_params(normalize="peak")
+
+    def test_loader_normalizes_and_keys_spectrograms_and_data(self) -> None:
+        from gitara import data
+
+        tracks = [LoaderTests.make_track(self, f"{p:02d}_BN1-100-C_comp", p, "comp") for p in range(3)]
+        audio = np.sin(2 * np.pi * 440 * np.arange(22050) / 22050) * 0.1
+        notes = (np.array([[0.2, 0.6]]), np.array([69.0]), np.array([2]))
+        root, cache = self.tmp / "raw", self.tmp / "cache"
+        with mock.patch.object(data, "list_tracks", return_value=tracks), \
+                mock.patch.object(data, "load_audio", return_value=audio) as load_audio, \
+                mock.patch.object(data, "load_notes", return_value=notes):
+            raw, _, raw_key = cv.load_recordings(root, cache)
+            normalized, _, normalized_key = cv.load_recordings(root, cache, normalize="mean")
+            _, _, again_key = cv.load_recordings(root, cache, normalize="mean")
+        self.assertNotEqual(raw_key, normalized_key)  # the data key carries the normalization
+        self.assertEqual(normalized_key, again_key)
+        self.assertEqual(load_audio.call_count, 2 * len(tracks))  # own spectrogram cache, then reused
+        self.assertEqual(len(list(cache.glob("spec-*"))), 2)
+        for r, n in zip(raw, normalized):
+            np.testing.assert_allclose(n.A, r.A / r.A.mean())
+
+    def test_silent_recording_is_reported_not_replaced(self) -> None:
+        from gitara import data
+
+        track = LoaderTests.make_track(self, "00_BN1-100-C_comp", 0, "comp")
+        notes = (np.array([[0.2, 0.6]]), np.array([69.0]), np.array([2]))
+        with mock.patch.object(data, "list_tracks", return_value=[track]), \
+                mock.patch.object(data, "load_audio", return_value=np.zeros(22050)), \
+                mock.patch.object(data, "load_notes", return_value=notes):
+            with self.assertRaisesRegex(ValueError, "00_BN1-100-C_comp"):
+                cv.load_recordings(self.tmp / "raw", self.tmp / "cache", normalize="mean")
+
+
 if __name__ == "__main__":
     unittest.main()

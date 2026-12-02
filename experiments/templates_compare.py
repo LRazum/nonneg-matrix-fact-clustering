@@ -129,6 +129,7 @@ def compare_fold(recordings, pitches, g: int, j: int, config: dict, log=lambda m
         for template_method, seed in runs:
             cfg = cv.CVConfig(methods=(objective,), template_method=template_method,
                               max_iter=config["max_iter"], tol=config["tol"],
+                              transcribe_max_iter=config["max_iter"], transcribe_tol=config["tol"],
                               seed=0 if seed is None else seed)
             method = cv.make_method(objective, cfg)
             started = time.perf_counter()
