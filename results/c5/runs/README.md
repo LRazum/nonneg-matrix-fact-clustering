@@ -16,6 +16,10 @@ promjenama. Kod iz tih promjena numerički je jednak commitu bdbb75e; razlikuju 
 --seed i --methods (zadane vrijednosti jednake onima korištenima) i redoslijed raspoređivanja
 paralelnih poslova.
 
-Procijenjene note svake testne snimke su u mapi notes (seed0.json.gz), izvezene naredbom
+Sjeme 2 (20261202T124921Z-full-z3-506dcc, KL i Frobenius) također je pokrenuto na b97fe85 s
+necommitiranim promjenama; kod u experiments, src i tests iz tih promjena identičan je commitu
+bdbb75e (dodatne su samo datoteke analize, commitane u 6ea5161).
+
+Procijenjene note svake testne snimke su u mapi notes (seed0.json.gz, seed2.json.gz), izvezene naredbom
 `python -m experiments.c5_notes`; pri izvozu se TP i brojevi nota ponovno računaju i
 uspoređuju s cv_results.json.

@@ -103,8 +103,10 @@ def analyse(results: dict) -> dict:
             "sign_test": tests[f"{a}-{b}"],
             "bootstrap_players": bootstrap_mean(by_player),
         }
-    for key, adjusted in zip(tests, holm([t["p"] for t in tests.values()])):
-        out["comparisons"][key]["sign_test"]["p_holm"] = adjusted
+    # ADR-0007 corrects the two main comparisons together; with only one (extra seeds) there is none.
+    adjusted = holm([t["p"] for t in tests.values()]) if len(tests) == len(COMPARISONS) else [None] * len(tests)
+    for key, value in zip(tests, adjusted):
+        out["comparisons"][key]["sign_test"]["p_holm"] = value
     return out
 
 

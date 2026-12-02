@@ -56,6 +56,10 @@ class AnalysisTests(unittest.TestCase):
         self.assertAlmostEqual(kl_frob["by_player"]["2"], 0.3)
         self.assertIn("p_holm", out["comparisons"]["kl-peaks"]["sign_test"])
 
+    def test_holm_is_not_reported_for_a_single_comparison(self):
+        out = c5_analysis.analyse(fake_results({"kl": [0.8, 0.7, 0.9], "frobenius": [0.7, 0.6, 0.6]}))
+        self.assertIsNone(out["comparisons"]["kl-frobenius"]["sign_test"]["p_holm"])
+
     def test_methods_on_different_folds_are_rejected(self):
         results = fake_results({"kl": [0.8, 0.7, 0.9], "frobenius": [0.7, 0.7]})
         with self.assertRaises(ValueError):

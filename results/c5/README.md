@@ -26,3 +26,25 @@ Uparene razlike mikro-$F_1$ po gitaristu:
 | kl-peaks | 0,323 | 0,301–0,357 | 6/0/0 | 0,031 | 0,062 | [0,309, 0,338] | 358/0 od 358 |
 
 Neriješeni rubovi mreže: nema.
+
+## Sjeme 2 — pokretanje `20261202T124921Z-full-z3-506dcc`
+
+| Metoda | g=0 | g=1 | g=2 | g=3 | g=4 | g=5 | prosjek | raspon | st. dev. |
+|---|---|---|---|---|---|---|---|---|---|
+| kl | 0,704 | 0,743 | 0,657 | 0,758 | 0,693 | 0,768 | 0,720 | 0,657–0,768 | 0,043 |
+| frobenius | 0,585 | 0,692 | 0,570 | 0,671 | 0,613 | 0,680 | 0,635 | 0,570–0,692 | 0,053 |
+
+Sporedno, srednji $F_1$ po snimci:
+
+| Metoda | comp | solo |
+|---|---|---|
+| kl | 0,694 | 0,835 |
+| frobenius | 0,598 | 0,760 |
+
+Uparene razlike mikro-$F_1$ po gitaristu:
+
+| Usporedba | prosjek | raspon | +/−/0 | p (predznak) | p (Holm) | bootstrap 95 % | snimke +/− |
+|---|---|---|---|---|---|---|---|
+| kl-frobenius | 0,085 | 0,051–0,119 | 6/0/0 | 0,031 | — | [0,069, 0,102] | 331/27 od 358 |
+
+Neriješeni rubovi mreže: nema.
