@@ -97,6 +97,21 @@ class MappedDataTests(unittest.TestCase):
             finally:
                 a._mmap.close()
 
+    def test_missing_private_mmap_attribute_warns_and_keeps_data(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "readonly.npy"
+            np.save(path, np.arange(4.0).reshape(2, 2))
+            a = np.load(path, mmap_mode="r")
+            original = a._mmap
+            try:
+                a._mmap = None  # simulate a numpy version without the private attribute
+                with self.assertWarns(RuntimeWarning):
+                    nmf._release_mapped_pages(a[:, :1])
+                np.testing.assert_array_equal(a, np.arange(4.0).reshape(2, 2))
+            finally:
+                a._mmap = original
+                original.close()
+
     def test_mapping_preserves_data_selection_and_C4_content_key(self):
         A = np.arange(6, dtype=np.float64).reshape(2, 3) + 1
         rec = cv.Recording("00_BN1-100-C_comp", 0, "comp", A, np.array([10., 20.]),

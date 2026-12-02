@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import mmap
 from numbers import Integral, Real
 from typing import Literal
+import warnings
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -36,9 +37,15 @@ def _release_mapped_pages(block: NDArray) -> None:
     base = block
     while isinstance(base, np.ndarray) and not isinstance(base, np.memmap):
         base = base.base
-    if (isinstance(base, np.memmap) and base.mode == "r"
-            and hasattr(base._mmap, "madvise") and hasattr(mmap, "MADV_DONTNEED")):
-        base._mmap.madvise(mmap.MADV_DONTNEED)
+    if not isinstance(base, np.memmap) or base.mode != "r":
+        return
+    mapped = getattr(base, "_mmap", None)  # private numpy attribute; may change between versions
+    if mapped is None:
+        warnings.warn("numpy.memmap has no usable _mmap; mapped pages are not released "
+                      "(results are unchanged, only memory use may grow)", RuntimeWarning, stacklevel=2)
+        return
+    if hasattr(mapped, "madvise") and hasattr(mmap, "MADV_DONTNEED"):
+        mapped.madvise(mmap.MADV_DONTNEED)
 
 
 def _matrix(value: ArrayLike, name: str) -> NDArray:

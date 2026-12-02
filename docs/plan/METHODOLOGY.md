@@ -355,7 +355,7 @@ ovise odluke prije modela. Rezultati su u [results/data_checks/](../../results/d
    `gitara.transcribe.extract_notes` ipak se primjenjuje na $H$ podijeljen njegovim maksimumom
    u snimci, pa prag sam po sebi ne ovisi o glasnoći. Normalizacija smije koristiti samo
    vrijednosti iste snimke.
-   Predloženu normalizaciju srednjom vrijednošću (ADR-0007) provodi
+   Prihvaćenu normalizaciju srednjom vrijednošću (ADR-0007) provodi
    `gitara.spectrogram.normalize_mean`: $\widetilde A_b=A_b/\bar a_b$. Snimka bez energije
    javlja `ValueError` i ne zamjenjuje se. U `experiments.cv` uključuje se zastavicom
    `--normalize mean`. Tada ulazi u ključ spektrograma, u `data_key` i u zapis pokretanja.
@@ -543,7 +543,9 @@ KL-u donosi malen, ali dosljedan dobitak uz dvostruko više okvira, dakle dvostr
 memoriju. Standardne pogreške mjere samo razlike među snimkama istog gitarista; ne obuhvaćaju
 promjenu uzorka za učenje, sjemena ni validacijskog gitarista. Frobeniusov cilj nije uključen.
 
-*Prijedlog za Z2* (nije odluka tima):
+*Prijedlog za Z2* (odlučeno u [ADR-0007](adr/0007-propose-final-experiment-protocol.md), 2026-12-02:
+točka 1 je prihvaćena; zaseban STFT za vrhove ne uvodi se, nego svi koriste isti spektrogram uz
+navedeno ograničenje):
 
 1. za KL i Frobenius zadržati početne parametre $N=2048$, $L=512$. Dobitak od 0,008 uz
    $L=256$ ne opravdava dvostruki trošak za 21 učenje predložaka po metodi. Početni parametri se
