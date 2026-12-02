@@ -1,0 +1,668 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index a713857..a00a58f 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -163,6 +163,8 @@ gh issue list --label finding --state open
+ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run python -m experiments.full_validation budget  # cijeli fold: vrijeme i RSS
+ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run python -m experiments.full_validation z3  # razvojni prolaz jedne cijele podjele
+ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run python -m experiments.full_validation stability  # B6: cijeli foldovi, sjemena 0/1/2
++OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run python -m experiments.full_validation z3 --folds 0 1 2 3 4 5 --jobs 8  # C5, sjeme 0; zatim --seed 1/2 --methods kl frobenius
++uv run python -m experiments.c5_analysis results/runs/<pokretanje> ...  # C5: tablice i usporedbe
+ ```
+ 
+ Lokalne provjere rade bez GitHub pristupnih podataka. `tools/check_project.py` provjerava
+diff --git a/docs/plan/PIPELINE.md b/docs/plan/PIPELINE.md
+index 550934e..cd7baa5 100644
+--- a/docs/plan/PIPELINE.md
++++ b/docs/plan/PIPELINE.md
+@@ -55,6 +55,8 @@ src/gitara/                          paket za višekratno upotrebljiv kod
+ tests/                               projektni testovi
+ experiments/                         reproducibilne ulazne točke eksperimenata (`python -m experiments.<naziv>`)
+   full_validation.py                 razvojno mjerenje cijelog folda, Z3 i stabilnost B6; matrice mapirane iz datoteka
++  parallel_cv.py                     paralelno punjenje predmemorije unakrsne provjere (`z3 --jobs N`)
++  c5_analysis.py                     tablice C5, uparene razlike, test predznaka i bootstrap (ADR-0007)
+ data/                                README i manifest GuitarSeta; sirove datoteke su izvan Gita
+ results/                             odabrane slike i sažeci pokretanja; results/runs/ je izvan Gita
+ materijali/                          završni PDF-ovi seminara i prezentacije (izvor na Overleafu)
+@@ -71,6 +73,15 @@ može pokazati na postojeće lokalno preuzimanje. Mapirane matrice i numerička
+ idu u `results/runs/_full_validation_cache/`, a svaki pokušaj ima vlastiti zapis pokretanja.
+ `stability` zadano samo čita već naučene predloške cijelih foldova i javlja pogrešku za
+ nedostajući predložak; novo učenje uključuje se izričito zastavicom `--learn-missing`.
++`z3 --jobs N` (npr. `--folds 0 1 2 3 4 5 --jobs 8`) najprije s N procesa izračuna sve
++predloške $W$, aktivacije $H$ i rezultate foldova koje unakrsna provjera treba. Svaki se
++unos računa jednom, istim kodom i pod istim ključem predmemorije, a zatim ga uobičajeni
++sekvencijalni prolaz samo čita. Paralelizam mijenja redoslijed računanja, ali ne i brojeve.
++Svaki radni proces koristi jednu BLAS dretvu, a vremena poslova spremaju se u
++datoteku parallel_jobs.json u mapi zapisa pokretanja. Za to je potreban `fork` (Linux ili macOS). Za C5 se `z3` pokreće sa
++`--folds 0 1 2 3 4 5`, najprije sa sjemenom 0 za sve metode, a zatim `--seed 1` i `--seed 2`
++uz `--methods kl frobenius` (ADR-0007). `python -m experiments.c5_analysis` iz zapisa tih
++pokretanja izrađuje tablice i usporedbe u `results/c5/`; svako se sjeme prikazuje zasebno.
+ Izvođenja su razvojna; prihvaćanje Z2, završni C5 i ljudski prolazi imaju zasebne uvjete.
+ 
+ ## Provjere dostupne pri postavljanju
+diff --git a/experiments/cv.py b/experiments/cv.py
+index 5e8d954..db7fe80 100644
+--- a/experiments/cv.py
++++ b/experiments/cv.py
+@@ -466,6 +466,43 @@ def _pooled(rows: Sequence[dict]) -> dict:
+             "n_ref": n_ref, "n_est": n_est, "n_tracks": len(rows)}
+ 
+ 
++def method_stores(
++    name: str, config: CVConfig, by_player: dict[int, list[Recording]], pitches: np.ndarray, *,
++    cache_root: str | Path, data_key: str, peaks_salience: Callable | None = None,
++    method_factory: Callable | None = None,
++):
++    """Method ``name`` with its cached W, H and fold-result stores, as used by ``run_cv``.
++
++    Returns ``(method, model_for, activations_for, folds_dir)``. ``experiments.parallel_cv``
++    uses the same function, so a parallel fill writes exactly the entries ``run_cv`` reads.
++    """
++    method = (method_factory or make_method)(name, config, peaks_salience)
++    if isinstance(method, PeaksMethod):
++        method.pitches = pitches
++    root = Path(cache_root)
++    learn_fp = _fingerprint(data_key, method.learning_settings())
++    activation_fp = _fingerprint(learn_fp, method.activation_settings())
++    full_fp = _fingerprint(activation_fp, config.axes, config.max_grid_rounds)
++    models = Cache(root / learn_fp)  # W depends only on the data and the learning settings
++    solved = Cache(root / activation_fp)  # H also on the transcription settings
++    folds_dir = Cache(root / full_fp)
++    details = (lambda: method.last_diagnostics) if method.uses_templates else None
++
++    def model_for(excluded: tuple[int, ...]) -> np.ndarray:
++        if not method.uses_templates:
++            return np.zeros((0, 0))
++        train = [r for p in sorted(by_player) if p not in excluded for r in by_player[p]]
++        return models.array(f"W-excl-{'-'.join(map(str, excluded))}",
++                            lambda: method.fit(train), details)
++
++    def activations_for(model: np.ndarray, excluded: tuple[int, ...], rec: Recording):
++        tag = "-".join(map(str, excluded)) if method.uses_templates else "none"
++        return solved.array(f"H-excl-{tag}-{rec.rec_id}",
++                            lambda: method.activations(model, rec), details)
++
++    return method, model_for, activations_for, folds_dir
++
++
+ def run_cv(
+     recordings: Sequence[Recording],
+     pitches: np.ndarray,
+@@ -492,33 +529,12 @@ def run_cv(
+     if not set(folds) <= set(players):
+         raise ValueError(f"folds {folds} are not all players {players}")
+ 
+-    root = Path(cache_root)
+     results = {"config": config.to_dict(), "data_key": data_key, "players": players,
+                "folds_run": list(folds), "methods": {}}
+     for name in config.methods:
+-        method = (method_factory or make_method)(name, config, peaks_salience)
+-        if isinstance(method, PeaksMethod):
+-            method.pitches = pitches
+-        learn_fp = _fingerprint(data_key, method.learning_settings())
+-        activation_fp = _fingerprint(learn_fp, method.activation_settings())
+-        full_fp = _fingerprint(activation_fp, config.axes, config.max_grid_rounds)
+-        models = Cache(root / learn_fp)  # W depends only on the data and the learning settings
+-        solved = Cache(root / activation_fp)  # H also on the transcription settings
+-        folds_dir = Cache(root / full_fp)
+-        details = (lambda: method.last_diagnostics) if method.uses_templates else None
+-
+-        def model_for(excluded: tuple[int, ...]) -> np.ndarray:
+-            if not method.uses_templates:
+-                return np.zeros((0, 0))
+-            train = [r for p in players if p not in excluded for r in by_player[p]]
+-            return models.array(f"W-excl-{'-'.join(map(str, excluded))}",
+-                                lambda: method.fit(train), details)
+-
+-        def activations_for(model: np.ndarray, excluded: tuple[int, ...], rec: Recording):
+-            tag = "-".join(map(str, excluded)) if method.uses_templates else "none"
+-            return solved.array(f"H-excl-{tag}-{rec.rec_id}",
+-                                lambda: method.activations(model, rec), details)
+-
++        _, model_for, activations_for, folds_dir = method_stores(
++            name, config, by_player, pitches, cache_root=cache_root, data_key=data_key,
++            peaks_salience=peaks_salience, method_factory=method_factory)
+         method_result = {"folds": {}}
+         for g in folds:
+             stored = folds_dir.json(f"result-{name}-fold{g}")
+diff --git a/experiments/full_validation.py b/experiments/full_validation.py
+index 49b1c3b..a11da6a 100644
+--- a/experiments/full_validation.py
++++ b/experiments/full_validation.py
+@@ -23,7 +23,7 @@ except ImportError:  # Windows has no standard-library RSS counter.
+ 
+ import numpy as np
+ 
+-from experiments import cv, template_stability
++from experiments import cv, parallel_cv, template_stability
+ from gitara import data, nmf, provenance, templates
+ 
+ 
+@@ -170,6 +170,11 @@ def main(argv=None):
+     parser.add_argument("--normalize", choices=("mean", "none"), default="mean")
+     parser.add_argument("--learn-missing", action="store_true",
+                         help="explicitly learn missing full-fold B6 templates; otherwise read C5 cache only")
++    parser.add_argument("--seed", type=int, default=0, help="z3: seed of the template learning (ADR-0007: 0, then 1 and 2)")
++    parser.add_argument("--methods", nargs="+", choices=("kl", "frobenius", "peaks"),
++                        default=["kl", "frobenius", "peaks"], help="z3: methods to run")
++    parser.add_argument("--jobs", type=int, default=1,
++                        help="z3: fill the cache with this many processes first (experiments/parallel_cv.py)")
+     args = parser.parse_args(argv)
+     folds = args.folds if args.folds is not None else ([5] if args.phase != "stability" else list(range(6)))
+     if not folds or len(set(folds)) != len(folds) or not set(folds) <= set(range(6)):
+@@ -178,15 +183,15 @@ def main(argv=None):
+                                       or len(set(args.seeds)) != len(args.seeds)):
+         raise ValueError("stability requires at least two folds and distinct seeds")
+     normalize = None if args.normalize == "none" else args.normalize
+-    config = cv.CVConfig(methods=("kl", "frobenius", "peaks"), max_iter=200, tol=1e-4,
+-                         transcribe_max_iter=500, transcribe_tol=1e-5, seed=0)
++    config = cv.CVConfig(methods=tuple(args.methods), max_iter=200, tol=1e-4,
++                         transcribe_max_iter=500, transcribe_tol=1e-5, seed=args.seed)
+     record = provenance.start_run("full-" + args.phase,
+         {"scope": "development validation; not final C5 or a human walkthrough",
+          "data": "GuitarSet 1.1.0, Zenodo 3371780, CC BY 4.0, data/README.md",
+-         "cv": config.to_dict(), "folds": folds, "seeds": args.seeds if args.phase == "stability" else [0],
++         "cv": config.to_dict(), "folds": folds, "seeds": args.seeds if args.phase == "stability" else [args.seed],
+          "preprocessing": cv.preprocessing_params(normalize=normalize),
+          "memory": "read-only float64 .npy maps, same preprocessing as C4",
+-         "cache": str(args.cache)}, seeds=args.seeds if args.phase == "stability" else [0],
++         "cache": str(args.cache), "jobs": args.jobs}, seeds=args.seeds if args.phase == "stability" else [args.seed],
+         manifest=data.DEFAULT_MANIFEST)
+     directory = Path(record["dir"])
+     print(f"RUN {directory}", flush=True)
+@@ -209,12 +214,17 @@ def main(argv=None):
+             def factory(name, settings, peaks_salience):
+                 return (cv.PeaksMethod(peaks_salience) if name == "peaks" else
+                         ResumableNMF(name, settings, args.cache, key))
++            if args.jobs > 1:
++                timings = parallel_cv.prefill(recordings, pitches, config, cache_root=args.cache,
++                    data_key=key, jobs=args.jobs, folds=folds, method_factory=factory,
++                    log=lambda m: print(m, flush=True))
++                cv._save_json(directory / "parallel_jobs.json", timings)
+             output = cv.run_cv(recordings, pitches, config, cache_root=args.cache, data_key=key,
+                                folds=folds, log=lambda m: print(m, flush=True), method_factory=factory)
+             cv._save_json(directory / "cv_results.json", output)
+         else:
+             models = {objective: {} for objective in ("kl", "frobenius")}
+-            seeds = args.seeds if args.phase == "stability" else [0]
++            seeds = args.seeds if args.phase == "stability" else [args.seed]
+             for seed in seeds:
+                 for objective in models:
+                     for fold in folds:
+diff --git a/experiments/c5_analysis.py b/experiments/c5_analysis.py
+new file mode 100644
+index 0000000..6b2ee43
+--- /dev/null
++++ b/experiments/c5_analysis.py
+@@ -0,0 +1,172 @@
++"""C5 tables and paired comparisons from finished cross-validation runs (ADR-0007).
++
++Run from the repository root::
++
++    python -m experiments.c5_analysis results/runs/<seed-0 run> [<seed-1 run> ...] --out results/c5
++
++Every input is a run directory with ``cv_results.json`` and ``run.json``. Seeds are shown
++separately and never combined or chosen. The player is the unit of inference; statistics
++are descriptive (ADR-0007, "Mjere, hipoteze i izvještavanje").
++"""
++from __future__ import annotations
++
++import argparse
++from itertools import combinations
++import json
++from math import comb
++from pathlib import Path
++
++import numpy as np
++
++COMPARISONS = (("kl", "frobenius"), ("kl", "peaks"))
++BOOTSTRAP_RESAMPLES = 10_000
++BOOTSTRAP_SEED = 20261201
++
++
++def sign_test(differences) -> dict:
++    """Two-sided exact sign test; zero differences are dropped and counted."""
++    d = [x for x in differences if x != 0]
++    n, positive = len(d), sum(x > 0 for x in d)
++    k = min(positive, n - positive)
++    p = min(1.0, 2 * sum(comb(n, i) for i in range(k + 1)) / 2 ** n) if n else 1.0
++    return {"n": n, "positive": positive, "negative": n - positive,
++            "zeros": len(differences) - n, "p": p}
++
++
++def holm(pvalues: list[float]) -> list[float]:
++    """Holm step-down adjusted p-values, in the input order."""
++    order = sorted(range(len(pvalues)), key=lambda i: pvalues[i])
++    adjusted, running = [0.0] * len(pvalues), 0.0
++    for rank, i in enumerate(order):
++        running = max(running, min(1.0, (len(pvalues) - rank) * pvalues[i]))
++        adjusted[i] = running
++    return adjusted
++
++
++def bootstrap_mean(differences, resamples=BOOTSTRAP_RESAMPLES, seed=BOOTSTRAP_SEED) -> dict:
++    """Percentile interval of the mean over resampled players (coarse: few distinct samples)."""
++    d = np.asarray(differences, dtype=float)
++    rng = np.random.default_rng(seed)
++    means = d[rng.integers(0, len(d), size=(resamples, len(d)))].mean(axis=1)
++    low, high = np.percentile(means, [2.5, 97.5])
++    return {"low": float(low), "high": float(high), "resamples": resamples, "seed": seed,
++            "distinct_samples": comb(2 * len(d) - 1, len(d))}
++
++
++def describe(values) -> dict:
++    v = np.asarray(values, dtype=float)
++    return {"mean": float(v.mean()), "min": float(v.min()), "max": float(v.max()),
++            "std": float(v.std(ddof=1)) if len(v) > 1 else None}
++
++
++def analyse(results: dict) -> dict:
++    """Per-player micro-F1, per-recording F1 by mode, paired differences and tests."""
++    methods = results["methods"]
++    players = sorted(int(g) for g in next(iter(methods.values()))["folds"])
++    out = {"players": players, "methods": {}, "comparisons": {}}
++    recordings = {}
++    for name, method in methods.items():
++        folds = method["folds"]
++        if sorted(int(g) for g in folds) != players:
++            raise ValueError(f"{name}: folds {sorted(folds)} differ from {players}")
++        micro = [folds[str(g)]["pooled"]["f1"] for g in players]
++        rows = [r for g in players for r in folds[str(g)]["recordings"]]
++        recordings[name] = {r["id"]: r for r in rows}
++        out["methods"][name] = {
++            "micro_f1_by_player": dict(zip(map(str, players), micro)),
++            "micro_f1": describe(micro),
++            "mean_recording_f1": {m: float(np.mean([r["f1"] for r in rows if r["mode"] == m]))
++                                  for m in ("comp", "solo")},
++            "n_recordings": len(rows),
++            "selected": {str(g): folds[str(g)]["selected"] for g in players},
++            "grid_rounds": {str(g): folds[str(g)]["grid_rounds"] for g in players},
++            "at_bound": {str(g): folds[str(g)]["at_bound"] for g in players},
++            "unresolved_edges": {str(g): folds[str(g)]["unresolved_edges"] for g in players},
++        }
++    present = [(a, b) for a, b in COMPARISONS if a in methods and b in methods]
++    tests = {}
++    for a, b in present:
++        ma, mb = out["methods"][a]["micro_f1_by_player"], out["methods"][b]["micro_f1_by_player"]
++        by_player = [ma[str(g)] - mb[str(g)] for g in players]
++        if set(recordings[a]) != set(recordings[b]):
++            raise ValueError(f"{a} and {b} were scored on different recordings")
++        by_recording = {i: recordings[a][i]["f1"] - recordings[b][i]["f1"] for i in sorted(recordings[a])}
++        tests[f"{a}-{b}"] = sign_test(by_player)
++        out["comparisons"][f"{a}-{b}"] = {
++            "by_player": dict(zip(map(str, players), by_player)),
++            "by_player_summary": describe(by_player),
++            "by_recording_summary": {**describe(list(by_recording.values())),
++                                     "positive": sum(x > 0 for x in by_recording.values()),
++                                     "negative": sum(x < 0 for x in by_recording.values()),
++                                     "n": len(by_recording)},
++            "by_recording": by_recording,
++            "sign_test": tests[f"{a}-{b}"],
++            "bootstrap_players": bootstrap_mean(by_player),
++        }
++    for key, adjusted in zip(tests, holm([t["p"] for t in tests.values()])):
++        out["comparisons"][key]["sign_test"]["p_holm"] = adjusted
++    return out
++
++
++def _f(x) -> str:
++    return "—" if x is None else f"{x:.3f}".replace(".", ",")
++
++
++def markdown(runs: list[dict]) -> str:
++    lines = ["# C5: rezultati unakrsne provjere s izostavljenim gitaristom", "",
++             "Izvor: `experiments/c5_analysis.py` nad zapisima pokretanja navedenima uz svaku "
++             "tablicu. Glavna mjera je mikro-$F_1$ po testnom gitaristu (ADR-0007). Statistika "
++             "je opisna; sjemena se prikazuju zasebno i ne biraju se.", ""]
++    for run in runs:
++        a, players = run["analysis"], run["analysis"]["players"]
++        lines += [f"## Sjeme {run['seed']} — pokretanje `{run['run_id']}`", "",
++                  "| Metoda | " + " | ".join(f"g={g}" for g in players)
++                  + " | prosjek | raspon | st. dev. |",
++                  "|---|" + "---|" * (len(players) + 3)]
++        for name, m in a["methods"].items():
++            d = m["micro_f1"]
++            lines.append(f"| {name} | " + " | ".join(_f(m["micro_f1_by_player"][str(g)]) for g in players)
++                         + f" | {_f(d['mean'])} | {_f(d['min'])}–{_f(d['max'])} | {_f(d['std'])} |")
++        lines += ["", "Sporedno, srednji $F_1$ po snimci:", "", "| Metoda | comp | solo |", "|---|---|---|"]
++        lines += [f"| {n} | {_f(m['mean_recording_f1']['comp'])} | {_f(m['mean_recording_f1']['solo'])} |"
++                  for n, m in a["methods"].items()]
++        if a["comparisons"]:
++            lines += ["", "Uparene razlike mikro-$F_1$ po gitaristu:", "",
++                      "| Usporedba | prosjek | raspon | +/−/0 | p (predznak) | p (Holm) | bootstrap 95 % | snimke +/− |",
++                      "|---|---|---|---|---|---|---|---|"]
++            for key, c in a["comparisons"].items():
++                s, b, r, d = c["sign_test"], c["bootstrap_players"], c["by_recording_summary"], c["by_player_summary"]
++                lines.append(f"| {key} | {_f(d['mean'])} | {_f(d['min'])}–{_f(d['max'])} | "
++                             f"{s['positive']}/{s['negative']}/{s['zeros']} | {_f(s['p'])} | {_f(s['p_holm'])} | "
++                             f"[{_f(b['low'])}, {_f(b['high'])}] | {r['positive']}/{r['negative']} od {r['n']} |")
++        unresolved = {f"{n} g={g}": e for n, m in a["methods"].items()
++                      for g, e in m["unresolved_edges"].items() if e}
++        lines += ["", f"Neriješeni rubovi mreže: {unresolved or 'nema'}.", ""]
++    return "\n".join(lines)
++
++
++def main(argv=None) -> None:
++    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
++    parser.add_argument("runs", nargs="+", type=Path)
++    parser.add_argument("--out", type=Path, default=Path("results", "c5"))
++    args = parser.parse_args(argv)
++    runs = []
++    for directory in args.runs:
++        record = json.loads((directory / "run.json").read_text(encoding="utf-8"))
++        if record.get("status") != "ok":
++            raise ValueError(f"{directory}: run status is {record.get('status')!r}, not 'ok'")
++        results = json.loads((directory / "cv_results.json").read_text(encoding="utf-8"))
++        runs.append({"run_id": directory.name, "seed": results["config"]["seed"],
++                     "data_key": results["data_key"], "config": results["config"],
++                     "analysis": analyse(results)})
++    if len({r["seed"] for r in runs}) != len(runs):
++        raise ValueError("each seed must come from exactly one run")
++    runs.sort(key=lambda r: r["seed"])
++    args.out.mkdir(parents=True, exist_ok=True)
++    (args.out / "c5_summary.json").write_text(json.dumps(runs, indent=1), encoding="utf-8")
++    (args.out / "README.md").write_text(markdown(runs), encoding="utf-8")
++    print(markdown(runs))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/experiments/parallel_cv.py b/experiments/parallel_cv.py
+new file mode 100644
+index 0000000..bdeeafc
+--- /dev/null
++++ b/experiments/parallel_cv.py
+@@ -0,0 +1,139 @@
++"""Fill the cross-validation cache in parallel; the usual sequential ``run_cv`` then reads it.
++
++Parallelism changes only the order in which cache entries are computed. Every template
++matrix W, activation matrix H and fold result is computed once, by the code of
++``cv.method_stores`` and ``cv.run_cv`` and under the same cache key, so a run after
++``prefill`` gives the same numbers as a purely sequential run.
++
++Jobs and dependencies, per method and outer fold g in ``folds``:
++
++* ``W``: templates without player g, and without each pair {g, j} (pairs shared by folds);
++* ``H``: activations of the recordings of one player with one W (waits for that W);
++* ``F``: inner selection and test scores of fold g (waits for all H of fold g).
++
++Workers are forked, so the read-only memory-mapped spectrograms are shared, not copied.
++Each worker must use one BLAS/OMP/MKL thread. Linux and macOS only (needs ``fork``).
++"""
++from __future__ import annotations
++
++from collections.abc import Callable, Sequence
++from dataclasses import replace
++import multiprocessing
++import os
++import queue
++import time
++
++import numpy as np
++
++from experiments import cv
++
++THREAD_VARIABLES = ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS")
++_STATE: dict = {}  # set in the parent before forking, read by the workers
++
++
++def plan_jobs(players: Sequence[int], folds: Sequence[int], methods: Sequence[str],
++              uses_templates: dict[str, bool]) -> tuple[list[tuple], dict[tuple, set], dict[tuple, set]]:
++    """All jobs, and for each job the jobs it waits for and the jobs waiting for it."""
++    needs: dict[tuple, set] = {}
++    for name in methods:
++        for g in folds:
++            uses = [((g,), g)] + [(tuple(sorted((g, j))), j) for j in players if j != g]
++            h_jobs = set()
++            for excluded, player in uses:
++                if not uses_templates[name]:
++                    excluded = ()  # peaks: one H per recording, shared by all folds
++                h_job = ("H", name, excluded, player)
++                h_jobs.add(h_job)
++                needs[h_job] = {("W", name, excluded)} if uses_templates[name] else set()
++                if uses_templates[name]:
++                    needs.setdefault(("W", name, excluded), set())
++            needs[("F", name, g)] = h_jobs
++    unlocks: dict[tuple, set] = {job: set() for job in needs}
++    for job, required in needs.items():
++        for other in required:
++            unlocks[other].add(job)
++    return sorted(needs, key=priority), needs, unlocks
++
++
++def priority(job: tuple) -> tuple:
++    """Longest work first: template learnings (KL slowest, larger training sets first)."""
++    kind, name = job[0], job[1]
++    size = len(job[2]) if kind == "W" else 0  # one excluded player = the largest training set
++    return ("WHF".index(kind), name != "kl", size, repr(job))
++
++
++def _run(job: tuple) -> float:
++    s = _STATE
++    tick = time.perf_counter()
++    kind, name = job[0], job[1]
++    if kind == "F":
++        cv.run_cv(s["recordings"], s["pitches"], replace(s["config"], methods=(name,)),
++                  cache_root=s["cache_root"], data_key=s["data_key"], folds=[job[2]],
++                  peaks_salience=s["peaks_salience"], method_factory=s["method_factory"])
++    else:
++        _, model_for, activations_for, _ = cv.method_stores(
++            name, s["config"], s["by_player"], s["pitches"], cache_root=s["cache_root"],
++            data_key=s["data_key"], peaks_salience=s["peaks_salience"],
++            method_factory=s["method_factory"])
++        model = model_for(job[2])
++        if kind == "H":
++            for rec in s["by_player"][job[3]]:
++                activations_for(model, job[2], rec)
++    return time.perf_counter() - tick
++
++
++def prefill(
++    recordings: Sequence[cv.Recording], pitches: np.ndarray, config: cv.CVConfig, *,
++    cache_root, data_key: str, jobs: int, folds: Sequence[int] | None = None,
++    peaks_salience: Callable | None = None, method_factory: Callable | None = None,
++    log: Callable[[str], None] = lambda message: None,
++) -> list[dict]:
++    """Compute every cache entry ``run_cv`` needs with ``jobs`` processes; return job timings."""
++    if jobs < 1:
++        raise ValueError("jobs must be >= 1")
++    unset = [v for v in THREAD_VARIABLES if os.environ.get(v) != "1"]
++    if unset:
++        raise RuntimeError(f"set {', '.join(unset)} to 1: forked workers must not share BLAS threads")
++    config.validate()
++    pitches = np.asarray(pitches, dtype=np.float64)
++    cv._check_recordings(recordings, pitches)
++    players = sorted({r.player for r in recordings})
++    folds = players if folds is None else list(folds)
++    if not set(folds) <= set(players):
++        raise ValueError(f"folds {folds} are not all players {players}")
++    factory = method_factory or cv.make_method
++    uses = {n: factory(n, config, peaks_salience).uses_templates for n in config.methods}
++    order, needs, unlocks = plan_jobs(players, folds, config.methods, uses)
++
++    _STATE.update(recordings=recordings, pitches=pitches, config=config, cache_root=cache_root,
++                  data_key=data_key, peaks_salience=peaks_salience, method_factory=method_factory,
++                  by_player={p: [r for r in recordings if r.player == p] for p in players})
++    waiting = {job: set(required) for job, required in needs.items()}
++    ready = [job for job in order if not waiting[job]]
++    done: queue.Queue = queue.Queue()
++    timings, running = [], 0
++    log(f"parallel fill: {len(order)} jobs on {jobs} processes")
++    try:
++        # The pool's context manager terminates the workers if anything below raises.
++        with multiprocessing.get_context("fork").Pool(jobs) as pool:
++            while ready or running:
++                while ready and running < jobs:
++                    job = ready.pop(0)
++                    pool.apply_async(_run, (job,),
++                                     callback=lambda seconds, job=job: done.put((job, seconds, None)),
++                                     error_callback=lambda error, job=job: done.put((job, None, error)))
++                    running += 1
++                job, seconds, error = done.get()
++                running -= 1
++                if error is not None:
++                    raise RuntimeError(f"parallel job {job} failed: {error!r}") from error
++                timings.append({"job": list(job), "seconds": seconds})
++                log(f"done {job} in {seconds:.1f}s ({len(timings)}/{len(order)})")
++                for other in unlocks[job]:
++                    waiting[other].discard(job)
++                    if not waiting[other]:
++                        ready.append(other)
++                ready.sort(key=priority)
++    finally:
++        _STATE.clear()
++    return timings
+diff --git a/tests/test_c5_analysis.py b/tests/test_c5_analysis.py
+new file mode 100644
+index 0000000..01a87f8
+--- /dev/null
++++ b/tests/test_c5_analysis.py
+@@ -0,0 +1,66 @@
++from pathlib import Path
++import sys
++import unittest
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++from experiments import c5_analysis
++
++
++def fake_results(scores: dict[str, list[float]]) -> dict:
++    """One comp and one solo recording per player; pooled F1 equals the given score."""
++    methods = {}
++    for name, per_player in scores.items():
++        folds = {}
++        for g, f1 in enumerate(per_player):
++            rows = [{"id": f"{g}-{mode}", "player": g, "mode": mode, "f1": f1 + shift}
++                    for mode, shift in (("comp", -0.05), ("solo", 0.05))]
++            folds[str(g)] = {"pooled": {"f1": f1}, "recordings": rows, "selected": {},
++                             "grid_rounds": 0, "at_bound": [], "unresolved_edges": []}
++        methods[name] = {"folds": folds}
++    return {"methods": methods}
++
++
++class StatisticsTests(unittest.TestCase):
++    def test_sign_test_smallest_p_for_six_players(self):
++        result = c5_analysis.sign_test([0.1] * 6)
++        self.assertAlmostEqual(result["p"], 2 / 2 ** 6)  # ADR-0007: about 0.031
++
++    def test_sign_test_drops_and_counts_zeros(self):
++        result = c5_analysis.sign_test([0.1, -0.2, 0.0, 0.3])
++        self.assertEqual((result["n"], result["positive"], result["negative"], result["zeros"]), (3, 2, 1, 1))
++        self.assertAlmostEqual(result["p"], 1.0)  # 2 * P(X <= 1), X ~ Bin(3, 1/2) = 2 * 4/8
++
++    def test_holm_for_two_comparisons_cannot_reach_005_with_six_players(self):
++        p = 2 / 2 ** 6
++        self.assertEqual(c5_analysis.holm([p, p]), [2 * p, 2 * p])
++        self.assertEqual(c5_analysis.holm([0.01, 0.04]), [0.02, 0.04])
++        self.assertEqual(c5_analysis.holm([0.04, 0.01]), [0.04, 0.02])
++
++    def test_bootstrap_is_reproducible_and_inside_the_data_range(self):
++        d = [0.01, 0.05, 0.02, 0.08, -0.01, 0.03]
++        first, second = c5_analysis.bootstrap_mean(d), c5_analysis.bootstrap_mean(d)
++        self.assertEqual(first, second)
++        self.assertTrue(min(d) <= first["low"] <= first["high"] <= max(d))
++        self.assertEqual(first["distinct_samples"], 462)
++
++
++class AnalysisTests(unittest.TestCase):
++    def test_paired_differences_and_modes(self):
++        results = fake_results({"kl": [0.8, 0.7, 0.9], "frobenius": [0.7, 0.7, 0.6],
++                                "peaks": [0.4, 0.5, 0.3]})
++        out = c5_analysis.analyse(results)
++        self.assertAlmostEqual(out["methods"]["kl"]["micro_f1"]["mean"], 0.8)
++        self.assertAlmostEqual(out["methods"]["kl"]["mean_recording_f1"]["comp"], 0.75)
++        kl_frob = out["comparisons"]["kl-frobenius"]
++        self.assertEqual(kl_frob["sign_test"]["zeros"], 1)
++        self.assertAlmostEqual(kl_frob["by_player"]["2"], 0.3)
++        self.assertIn("p_holm", out["comparisons"]["kl-peaks"]["sign_test"])
++
++    def test_methods_on_different_folds_are_rejected(self):
++        results = fake_results({"kl": [0.8, 0.7, 0.9], "frobenius": [0.7, 0.7]})
++        with self.assertRaises(ValueError):
++            c5_analysis.analyse(results)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_parallel_cv.py b/tests/test_parallel_cv.py
+new file mode 100644
+index 0000000..72381bf
+--- /dev/null
++++ b/tests/test_parallel_cv.py
+@@ -0,0 +1,76 @@
++import os
++from pathlib import Path
++import sys
++import unittest
++from unittest import mock
++
++import numpy as np
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
++from experiments import cv, parallel_cv
++from tests.test_cv import HARMONICS, PITCHES, TemporaryDirectoryTestCase, dataset, small_config
++
++ONE_THREAD = {name: "1" for name in parallel_cv.THREAD_VARIABLES}
++
++
++def salience(A, freqs, pitches):
++    return np.vstack([A[HARMONICS[k][0]] for k in range(len(pitches))])
++
++
++class PlanTests(unittest.TestCase):
++    def test_each_template_is_learned_once_and_folds_wait_for_their_activations(self):
++        order, needs, _ = parallel_cv.plan_jobs([0, 1, 2, 3], [0, 1, 2, 3], ["kl", "peaks"],
++                                                {"kl": True, "peaks": False})
++        learnings = [job for job in order if job[0] == "W"]
++        self.assertEqual(len(learnings), 4 + 6)  # outer folds + unordered pairs
++        self.assertEqual(len(set(learnings)), len(learnings))
++        self.assertEqual(needs[("F", "kl", 2)], {("H", "kl", (2,), 2), ("H", "kl", (0, 2), 0),
++                                                 ("H", "kl", (1, 2), 1), ("H", "kl", (2, 3), 3)})
++        self.assertEqual(needs[("F", "peaks", 2)], {("H", "peaks", (), p) for p in range(4)})
++        self.assertEqual(order[0][:2], ("W", "kl"))  # longest work starts first
++
++    def test_only_the_requested_folds_are_planned(self):
++        order, _, _ = parallel_cv.plan_jobs([0, 1, 2], [1], ["kl"], {"kl": True})
++        self.assertEqual({job for job in order if job[0] == "W"},
++                         {("W", "kl", (1,)), ("W", "kl", (0, 1)), ("W", "kl", (1, 2))})
++
++
++class PrefillTests(TemporaryDirectoryTestCase):
++    def run_both(self, config, folds=None):
++        sequential = cv.run_cv(dataset(), PITCHES, config, cache_root=self.tmp / "seq",
++                               data_key="t", folds=folds, peaks_salience=salience)
++        with mock.patch.dict(os.environ, ONE_THREAD):
++            parallel_cv.prefill(dataset(), PITCHES, config, cache_root=self.tmp / "par",
++                                data_key="t", jobs=3, folds=folds, peaks_salience=salience)
++        with mock.patch.object(cv.NMFMethod, "fit", side_effect=AssertionError("refit")), \
++             mock.patch.object(cv.NMFMethod, "activations", side_effect=AssertionError("resolve")):
++            parallel = cv.run_cv(dataset(), PITCHES, config, cache_root=self.tmp / "par",
++                                 data_key="t", folds=folds, peaks_salience=salience)
++        return sequential, parallel
++
++    def test_filled_cache_gives_the_sequential_results_without_recomputation(self):
++        sequential, parallel = self.run_both(small_config(methods=("kl", "frobenius", "peaks")))
++        self.assertEqual(parallel, sequential)
++
++    def test_subset_of_folds(self):
++        sequential, parallel = self.run_both(small_config(methods=("kl",)), folds=[2])
++        self.assertEqual(parallel, sequential)
++
++    def test_requires_one_blas_thread_per_worker(self):
++        with mock.patch.dict(os.environ, {"OMP_NUM_THREADS": "4"}):
++            with self.assertRaises(RuntimeError):
++                parallel_cv.prefill(dataset(), PITCHES, small_config(), cache_root=self.tmp,
++                                    data_key="t", jobs=2)
++
++    def test_failed_job_is_reported(self):
++        def broken(A, freqs, pitches):
++            raise FloatingPointError("broken salience")
++
++        with mock.patch.dict(os.environ, ONE_THREAD), self.assertRaises(RuntimeError) as caught:
++            parallel_cv.prefill(dataset(), PITCHES, small_config(methods=("peaks",)),
++                                cache_root=self.tmp, data_key="t", jobs=2, peaks_salience=broken)
++        self.assertIn("broken salience", str(caught.exception.__cause__))
++
++
++if __name__ == "__main__":
++    unittest.main()

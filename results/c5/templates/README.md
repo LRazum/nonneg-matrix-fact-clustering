@@ -9,6 +9,7 @@ otisak predmemorije, dijagnostiku zaustavljanja i SHA-256.
 | Mapa | Pokretanje | Matrice |
 |---|---|---|
 | seed0 | `20261202T113443Z-full-z3-4fd913` | 12 |
+| seed1 | `20261202T122720Z-full-z3-c46bb4` | 12 |
 | seed2 | `20261202T124921Z-full-z3-506dcc` | 12 |
 
 Matrice su izvezene iz lokalne predmemorije pokretanja; ništa nije ponovno učeno. Podaci su
