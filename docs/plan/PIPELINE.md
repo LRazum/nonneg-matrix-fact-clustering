@@ -227,3 +227,10 @@ literature bilježi prenosive bibliografske podatke.
 Postavljanje ne uključuje postavljanje aplikacije u produkciju, uslugu na poslužitelju ni
 vanjsku predaju. Predaja i javna objava zahtijevaju izričitu korisnikovu uputu za konkretnu
 radnju.
+
+## Prijedlog završnog eksperimenta
+
+[ADR-0007](adr/0007-propose-final-experiment-protocol.md) sadrži protokol Z2, prihvaćen
+2026-12-02, i popis preduvjeta prije C5. Odvojene postavke učenja i transkripcije te
+normalizacija snimki na ovoj grani još nisu uvedene u C4 (uvodi ih #72); zapis nije nova
+izvršiva konfiguracija.
