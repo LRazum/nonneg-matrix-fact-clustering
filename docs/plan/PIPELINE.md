@@ -222,6 +222,7 @@ radnju.
 
 ## Prijedlog završnog eksperimenta
 
-[ADR-0007](adr/0007-propose-final-experiment-protocol.md) sadrži prijedlog Z2 i popis
-preduvjeta prije C5. Odvojene postavke učenja i transkripcije te normalizacija snimki
-još nisu uvedene u C4; prijedlog nije nova izvršiva konfiguracija.
+[ADR-0007](adr/0007-propose-final-experiment-protocol.md) sadrži protokol Z2, prihvaćen
+2026-12-02, i popis preduvjeta prije C5. Odvojene postavke učenja i transkripcije te
+normalizacija snimki na ovoj grani još nisu uvedene u C4 (uvodi ih #72); zapis nije nova
+izvršiva konfiguracija.

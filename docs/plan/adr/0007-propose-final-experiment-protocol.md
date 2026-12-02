@@ -1,11 +1,12 @@
-# ADR-0007: Prijedlog protokola završnog eksperimenta Z2
+# ADR-0007: Protokol završnog eksperimenta Z2
 
-**Datum:** 2026-12-01 · **Status:** predloženo
+**Datum:** 2026-12-01 · **Status:** prihvaćeno (tim prema Lovrinoj izjavi, 2026-12-02)
 
 ## Kontekst
 
-Z2 (#24) treba zaključiti prije C5 (#30). Ovo je konkretan prijedlog za tim, a ne zapis
-prihvaćene odluke niti odobrenje završnog pokretanja. Odluke o temi iz ADR-0003 i o
+Z2 (#24) treba zaključiti prije C5 (#30). Prijedlog je pripremljen 2026-12-01, a tim ga je
+prihvatio 2026-12-02 (odjeljak *Potvrda tima*). Prihvaćanje samo po sebi ne pokreće C5:
+završno pokretanje smije početi tek kad su ispunjeni uvjeti iz odjeljka o proračunu. Odluke o temi iz ADR-0003 i o
 mikro-$F_1$ iz PR-a #49 ostaju važeće. Polazište su B5/B6 i A4 opisani u
 [metodologiji](../METHODOLOGY.md); usporedba predložaka iz PR-a #62 razvojni je pokus na
 dvama unutarnjim foldovima. Odabir na istom validacijskom skupu daje optimističan rezultat
@@ -13,7 +14,7 @@ i ne dokazuje prednost metode na vanjskim foldovima.
 
 ## Odluka
 
-Predlaže se prihvatiti sljedeći cjelovit protokol; do odluke tima ostaje prijedlog.
+Tim prihvaća sljedeći cjelovit protokol.
 
 ### Podaci, prikaz i predlošci
 
@@ -26,7 +27,7 @@ Predlaže se prihvatiti sljedeći cjelovit protokol; do odluke tima ostaje prije
   zamjenjuje prijedlog $K=42$ iz [metodologije](../METHODOLOGY.md), odjeljak 4.3, točka 3,
   koji Sara povlači u PR-u #71. Promjena $K$ mijenja i inicijalizaciju (P2 u #58), a C3
   rezultati iz #62 dobiveni su uz $K=49$.
-- Predložiti normalizaciju svake snimke zasebno: $\widetilde A_b=A_b/\bar a_b$,
+- Normalizirati svaku snimku zasebno: $\widetilde A_b=A_b/\bar a_b$,
   $\bar a_b=(mn_b)^{-1}\sum_{ij}(A_b)_{ij}$. Sredina mora biti konačna i pozitivna;
   snimka nulte energije prijavljuje se, bez zamjene podataka. Primijeniti isto u učenju,
   validaciji i testu. To ne procjenjuje parametar iz drugih snimki niti koristi anotacije.
@@ -50,8 +51,8 @@ Predlaže se prihvatiti sljedeći cjelovit protokol; do odluke tima ostaje prije
   vrhovi (A6). Zaseban STFT po metodi ne uvodi se: tražio bi novu podršku u pokretaču pred
   samu obranu. Rezultat A6 ide u seminar kao ograničenje referentne metode. Uz $N=4096$
   vrhovi na validacijskom gitaristu imaju 0,474 umjesto 0,416, što je i dalje znatno ispod
-  KL-a s 0,740 (#68, optimističan izbor na istom gitaristu). Sara to predlaže u pregledu
-  #65; vidi *Otvoreno za odluku*.
+  KL-a s 0,740 (#68, optimističan izbor na istom gitaristu). Sara je to predložila u pregledu
+  #65, a tim je prihvatio.
 - Anotacije ne pomicati; referentne MIDI visine zadržati kao necijele vrijednosti za
   vrednovanje. Klavirska rola za učenje koristi postojeće zaokruživanje.
 
@@ -147,16 +148,28 @@ C5 smije početi tek kada su:
    spektrograma C4, da se stari spektrogrami bez normalizacije ne bi tiho ponovno koristili;
 5. Z3 izveden na jednoj podjeli i računalni proračun izmjeren.
 
-### Otvoreno za odluku
+### Potvrda tima (2026-12-02)
 
-Recenzenti su prijedlog odobrili kao dokument (#65). Stajališta Sare i Mislava unesena su
-gore. Za prihvaćanje tim treba potvrditi:
+Recenzenti su dokument odobrili u #65, a stajališta Sare i Mislava unesena su gore. Sara je u
+pregledu #65 (2026-12-01) prihvatila protokol uz svoja stajališta, koja su unesena. Mislav je
+#65 ponovno odobrio 2026-12-02 nakon unosa svojih primjedbi, a prema Lovrinoj izjavi od
+2026-12-02 potvrdio je protokol i izvan GitHuba. Lovro je autor prijedloga. Time su potvrđeni:
 
-1. cijeli protokol, nakon čega status postaje „prihvaćeno”;
-2. isti spektrogram za vrhove ($N=2048$) uz navedeno ograničenje, a ne zaseban STFT;
-3. redoslijed sjemena: najprije 0, a sjemena 1 i 2 ako stignu;
-4. tko i do kada implementira preduvjete 3 i 4 u `experiments/cv.py` te je li Z3 (preduvjet 5)
-   jedno mjereno pokretanje na jednoj podjeli.
+1. cijeli protokol, pa je status „prihvaćeno”;
+2. isti spektrogram za vrhove ($N=2048$) uz navedeno ograničenje, bez zasebnog STFT-a;
+3. redoslijed sjemena: najprije 0, a sjemena 1 i 2 ako stignu.
+
+Stanje preduvjeta na dan prihvaćanja, bez dodatne timske odluke o rokovima:
+
+- preduvjete 3 i 4 (odvojene tolerancije i normalizacija u `experiments/cv.py`) uvodi
+  Lovrin PR #72, koji čeka pregled;
+- preduvjet 5 shvaćen je kao jedno mjereno pokretanje na jednoj podjeli. Razvojni tehnički
+  Z3 `20261202T014710Z-full-z3-83fda2` (vanjski gitarist 5, sjeme 0) opisan je u PR-u #73,
+  koji čeka pregled. To nije zajednički ljudski prolaz Z3 ni završni rezultat;
+- A6 je u PR-u #68, koji čeka pregled.
+
+C5 (#30) vodi nit C. Rok nije zapisan; zbog obrane 2026-12-03 sjeme 0 treba pokrenuti
+čim su preduvjeti spojeni.
 
 ## Obrazloženje
 
@@ -179,8 +192,8 @@ prosjeka po snimkama i varijabilnosti kroz sjemena.
 
 ## Posljedice
 
-Do prihvaćanja nema promjene metode ni novih konačnih rezultata. Nakon odluke treba
+Prihvaćanje samo po sebi ne mijenja kod ni daje nove konačne rezultate. Treba
 ažurirati C4, njegove testove i ključeve predmemorije, konfiguracije C5, metodologiju,
 stanje zadataka i odgovarajuće dijelove seminara/slajdova. Stare B5/B6 i C3 rezultate
 zadržati uz njihove izvorne postavke; normalizacija ih ne mijenja retroaktivno.
-Z2 ostaje otvoren dok stvarna odluka i preduvjeti nisu zabilježeni.
+Odluka je zabilježena 2026-12-02; Z2 (#24) ostaje otvoren dok preduvjeti nisu spojeni.

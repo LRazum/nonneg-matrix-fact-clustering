@@ -207,7 +207,7 @@ Opažanja su empirijska i vrijede za ove podatke i početke:
 7. Uz podatke `fit` je dodatno zauzeo najviše 73 MiB pri učenju s maskom (KL, 103 MiB
    podataka) i 32 MiB bez nadzora. Za cijeli fold to treba ponovno izmjeriti.
 
-**Prijedlog za Z2** (#24); ovo je prijedlog, a ne odluka:
+**Prijedlog za Z2** (#24), prihvaćen 2026-12-02 u [ADR-0007](adr/0007-propose-final-experiment-protocol.md):
 
 - učenje predložaka: `tol` $=10^{-4}$, uz `max_iter` $=200$ kao gornju granicu. S maskom je
   vrijednost cilja pri tom zaustavljanju 0,12–0,34 % iznad vrijednosti nakon 200 iteracija;
@@ -386,7 +386,7 @@ prozora jednake su onima iz prvog pokretanja `20261129T123344Z-data_checks-f8f36
   Unakrsna provjera s izostavljenim gitaristom zato mjeri prijenos na novog svirača i snimku,
   a ne na novu glazbu.
 
-**Prijedlozi** (čekaju odluku tima prije Z2, #24):
+**Prijedlozi** za Z2 (#24); odluka je u [ADR-0007](adr/0007-propose-final-experiment-protocol.md), prihvaćenom 2026-12-02:
 
 1. *Normalizacija:* razlika od 31 puta daleko je iznad praga od 2 puta iz pravila odluke
    (i bilo kojeg praga do 30 puta). Spektrogram svake snimke podijeliti njegovom srednjom vrijednošću,
@@ -449,9 +449,9 @@ interpretabilnost i ograničenja raspraviti odvojeno od kvalitete rekonstrukcije
 izdvojeni skup za evaluaciju, parametre predobrade odrediti na dijelu za učenje i razvoj,
 a konačni evaluacijski skup ne koristiti za podešavanje.
 
-Za Z2 je 2026-12-01 pripremljen [konkretan prijedlog protokola](adr/0007-propose-final-experiment-protocol.md).
-On navodi prikaz, normalizaciju, sjemena, tolerancije, mrežu, statistiku i preduvjete C5.
-Status je **predloženo**; ne mijenja trenutačni kod niti potvrđuje timsku odluku.
+Za Z2 je 2026-12-01 pripremljen [protokol završnog eksperimenta](adr/0007-propose-final-experiment-protocol.md),
+a tim ga je prihvatio 2026-12-02. On navodi prikaz, normalizaciju, sjemena, tolerancije, mrežu,
+statistiku i preduvjete C5. Sam zapis ne mijenja kod: odvojene postavke i normalizaciju uvodi #72.
 Normalizacija snimke njezinom sredinom ne izjednačuje težinu snimki različitog trajanja:
 zbroj normaliziranih amplituda jednak je broju elemenata matrice, $mn_b$.
 

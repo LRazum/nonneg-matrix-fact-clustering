@@ -33,4 +33,4 @@ Pravila: [AGENTS.md](../AGENTS.md). Uvod u projekt: [README.md](../README.md).
 - [ADR-0005](plan/adr/0005-write-seminar-and-slides-on-overleaf.md): seminar i prezentacija na Overleafu, odvojeno od GitHuba.
 - [ADR-0006](plan/adr/0006-start-with-python-312-and-simple-interfaces.md): Python 3.12, postupno dodavanje ovisnosti i sučelja među nitima.
 
-- [ADR-0007](plan/adr/0007-propose-final-experiment-protocol.md): konkretan prijedlog završnog eksperimenta Z2; čeka odluku tima.
+- [ADR-0007](plan/adr/0007-propose-final-experiment-protocol.md): protokol završnog eksperimenta Z2, prihvaćen 2026-12-02; C5 počinje nakon spajanja preduvjeta.
