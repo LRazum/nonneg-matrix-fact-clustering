@@ -370,8 +370,8 @@ reproduciraš Mislavov glavni eksperiment.
 
 ## Primopredaja 2026-12-02: završavanje dostupnog rada
 
-- B1/B2/B3 i povezana sučelja prolaze projektne provjere. Dopuna u grani
-  `lovro/b6-z3-zavrsni-prolaz` čuva dijagnostiku učenja i transkripcije u predmemoriji;
+- B1/B2/B3 i povezana sučelja prolaze projektne provjere. Dopuna, izrađena na desktopu u
+  grani `lovro/b6-z3-zavrsni-prolaz` i spojena PR-om #73 s grane `lovro/b6-z3-laptop`, čuva dijagnostiku učenja i transkripcije u predmemoriji;
   ne mijenja pravila NMF-a. Pokretač `experiments.full_validation` koristi mapirane matrice
   za razvojno mjerenje, puni tehnički Z3 i B6 na cijelim foldovima. Ishodi se navode tek
   nakon završetka pripadnih zapisa pokretanja.
@@ -412,10 +412,14 @@ a Frobenius nakon 36–39 iteracija. Izvođenje nije neovisna reprodukcija. Desk
 `W-excl-5` i `W-excl-0-5`, Frobeniusov `W-excl-5` i dio aktivacija unutarnje podjele 0 pročitani
 su iz prenesene predmemorije. Ostala učenja i transkripcije izračunate su na laptopu. Desktopova
 kontrolna točka već je bila završena na toleranciji, pa nastavak učenja nije bio potreban.
-Ovo je jedan razvojni vanjski fold s normalizacijom iz prijedloga Z2. Rezultat ne prihvaća Z2,
-nije završni C5 i nije konačni testni rezultat. Zapisi pokretanja s desktopa sačuvani su lokalno
-uz ovaj zapis. B6 preko predložaka C5 nije pokrenut jer C5 još ne postoji. Nisu napravljeni
-commit, push ni objava.
+Ovo je jedan razvojni vanjski fold, izveden prije prihvaćanja Z2, s normalizacijom koju je
+ADR-0007 zatim prihvatio. Nije završni C5. Gitarist 5 je testni fold: ti su brojevi razvojni i
+ne smiju utjecati na hiperparametre, normalizaciju ni druge dijelove protokola (ADR-0007).
+Zaustavljanje na toleranciji $10^{-4}$ ne znači blizinu stacionarne točke (B6); to se u
+seminaru navodi kao ograničenje, a protokol se zbog toga ne mijenja. Zapisi pokretanja ostaju
+lokalni jer su zapisi pokretanja izvan Gita, pa se brojevi u ovom odjeljku ne mogu provjeriti iz
+repozitorija. Provjerljiv rezultat istog folda daje C5 sjeme 0 u
+[results/c5](../../../results/c5/README.md) (#75), s istim brojevima za gitarista 5.
 
 ## Što trebaš znati iz tuđih niti
 
