@@ -158,6 +158,7 @@ uv run python -m experiments.convergence  # B5: konvergencija na stvarnim spektr
 uv run python -m experiments.stability  # B6: nejedinstvenost i stacionarnost bez nadzora
 uv run python -m experiments.template_stability  # B6: stabilnost predložaka s maskom
 uv run python -m experiments.templates_compare  # C3: masked NMF naspram prosječnih spektara, harmonici predložaka
+uv run python -m experiments.export_templates --run results/runs/<id>  # C5 -> B6: označene matrice W svih foldova i sjemena iz predmemorije
 uv run python -m experiments.stft_sensitivity --dry-run  # A6: procjena troška; bez zastavice pokreće usporedbu
 gh issue list --label finding --state open
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 uv run python -m experiments.full_validation budget  # cijeli fold: vrijeme i RSS

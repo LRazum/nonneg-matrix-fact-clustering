@@ -143,6 +143,17 @@ naredba za preuzimanje. [Opis usporedbe i reprodukcije](../../results/templates_
 navodi izvorno i novo pokretanje, ograničenja i naredbu objave. Objava uključuje detaljni
 comparison.json uz sliku i sažetak; bez tog artefakta ne može se provjeriti F1 po snimci.
 
+## Izvoz predložaka C5 za B6
+
+Nakon završnog C5 za sjemena 0, 1 i 2, `uv run python -m experiments.export_templates --run results/runs/<id C5>`
+čita naučene $W$ iz predmemorije C4 i ne uči ništa novo. Za KL i Frobenius, šest vanjskih foldova
+i tri sjemena zapisuje `results/runs/<id>/templates.npz` s 36 matrica (`<cilj>_fold<g>_seed<s>`, $g$ je izostavljeni
+gitarist) i `results/runs/<id>/manifest.json` s ključem podataka, postavkama učenja, otiskom postavki, zapisanom
+dijagnostikom i SHA-256 svake matrice. Nedostajuća ili nevaljana matrica (nekonačna, negativna,
+drukčijeg oblika) prekida izvoz uz popis svih problema; ništa se ne nadomješta. Zapisi ostaju lokalni
+u `results/runs/<id>/`. Služi B6 (#28), kosinusnoj sličnosti kroz sjemena i foldove, bez drugog učenja.
+Izvoz traži da je C5 pokrenut s istim postavkama učenja kao u zapisu (tolerancije 200/1e-4 prema ADR-0007).
+
 ## Završni hookovi
 
 `tools/check_before_stop.py` lokalni je CLI. Način `--hook` daje JSON za Stop hook, a Claude
