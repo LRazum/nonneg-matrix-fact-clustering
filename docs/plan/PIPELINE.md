@@ -61,6 +61,7 @@ experiments/                         reproducibilne ulazne točke eksperimenata 
   parallel_cv.py                     paralelno punjenje predmemorije unakrsne provjere (`z3 --jobs N`)
   c5_analysis.py                     tablice C5, uparene razlike, test predznaka i bootstrap (ADR-0007)
   c5_notes.py                        procijenjene note svake testne snimke C5 za analizu pogrešaka (C6)
+  z4_compare.py                      Z4: usporedba neovisne reprodukcije s objavljenim C5
 data/                                README i manifest GuitarSeta; sirove datoteke su izvan Gita
 results/                             odabrane slike i sažeci pokretanja; results/runs/ je izvan Gita
 materijali/                          završni PDF-ovi seminara i prezentacije (izvor na Overleafu)
