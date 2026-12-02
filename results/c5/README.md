@@ -20,10 +20,10 @@ Sporedno, srednji $F_1$ po snimci:
 
 Uparene razlike mikro-$F_1$ po gitaristu:
 
-| Usporedba | prosjek | raspon | +/−/0 | p (predznak) | p (Holm) | bootstrap 95 % | snimke +/− |
+| Usporedba | prosjek | raspon | +/−/0 | p (predznak) | p (Holm) | bootstrap 95 % (gitaristi) | snimke +/− |
 |---|---|---|---|---|---|---|---|
-| kl-frobenius | 0,086 | 0,051–0,121 | 6/0/0 | 0,031 | 0,062 | [0,069, 0,104] | 333/25 od 358 |
-| kl-peaks | 0,323 | 0,301–0,357 | 6/0/0 | 0,031 | 0,062 | [0,309, 0,338] | 358/0 od 358 |
+| kl-frobenius | 0,086 | 0,051–0,121 | 6/0/0 | 0,03125 | 0,0625 | [0,069, 0,104] | 333/25 od 358 |
+| kl-peaks | 0,323 | 0,301–0,357 | 6/0/0 | 0,03125 | 0,0625 | [0,309, 0,338] | 358/0 od 358 |
 
 Neriješeni rubovi mreže: nema.
 
@@ -43,9 +43,9 @@ Sporedno, srednji $F_1$ po snimci:
 
 Uparene razlike mikro-$F_1$ po gitaristu:
 
-| Usporedba | prosjek | raspon | +/−/0 | p (predznak) | p (Holm) | bootstrap 95 % | snimke +/− |
+| Usporedba | prosjek | raspon | +/−/0 | p (predznak) | p (Holm) | bootstrap 95 % (gitaristi) | snimke +/− |
 |---|---|---|---|---|---|---|---|
-| kl-frobenius | 0,085 | 0,051–0,118 | 6/0/0 | 0,031 | — | [0,069, 0,102] | 332/26 od 358 |
+| kl-frobenius | 0,085 | 0,051–0,118 | 6/0/0 | 0,03125 | — | [0,069, 0,102] | 332/26 od 358 |
 
 Neriješeni rubovi mreže: nema.
 
@@ -65,8 +65,8 @@ Sporedno, srednji $F_1$ po snimci:
 
 Uparene razlike mikro-$F_1$ po gitaristu:
 
-| Usporedba | prosjek | raspon | +/−/0 | p (predznak) | p (Holm) | bootstrap 95 % | snimke +/− |
+| Usporedba | prosjek | raspon | +/−/0 | p (predznak) | p (Holm) | bootstrap 95 % (gitaristi) | snimke +/− |
 |---|---|---|---|---|---|---|---|
-| kl-frobenius | 0,085 | 0,051–0,119 | 6/0/0 | 0,031 | — | [0,069, 0,102] | 331/27 od 358 |
+| kl-frobenius | 0,085 | 0,051–0,119 | 6/0/0 | 0,03125 | — | [0,069, 0,102] | 331/27 od 358 |
 
 Neriješeni rubovi mreže: nema.

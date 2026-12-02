@@ -148,7 +148,7 @@ tko je stvarno sudjelovao zapisujemo u issue.
 
 Nositelj je Mislav, a sudjeluju svi. To je zadatak T3 iz [popisa zadataka](TASKS.md).
 [Protokol završnog eksperimenta](adr/0007-propose-final-experiment-protocol.md) pripremljen je
-2026-12-01, a tim ga je prihvatio 2026-12-02. Preduvjeti za C5 čekaju spajanje #72.
+2026-12-01, a tim ga je prihvatio 2026-12-02. C5 je izveden za sjemena 0, 1 i 2 (`results/c5`).
 
 - Hipoteze se zapisuju prije završnih rezultata, npr.:
   - KL ima veći $F_1$ od Frobeniusa kod većine gitarista;

@@ -114,6 +114,11 @@ def _f(x) -> str:
     return "—" if x is None else f"{x:.3f}".replace(".", ",")
 
 
+def _p(x) -> str:
+    """p-values without rounding away exact values: 2/2**6 = 0.03125 and Holm's 0.0625."""
+    return "—" if x is None else f"{x:.5f}".rstrip("0").replace(".", ",")
+
+
 def markdown(runs: list[dict]) -> str:
     lines = ["# C5: rezultati unakrsne provjere s izostavljenim gitaristom", "",
              "Izvor: `experiments/c5_analysis.py` nad zapisima pokretanja navedenima uz svaku "
@@ -134,17 +139,29 @@ def markdown(runs: list[dict]) -> str:
                   for n, m in a["methods"].items()]
         if a["comparisons"]:
             lines += ["", "Uparene razlike mikro-$F_1$ po gitaristu:", "",
-                      "| Usporedba | prosjek | raspon | +/−/0 | p (predznak) | p (Holm) | bootstrap 95 % | snimke +/− |",
+                      "| Usporedba | prosjek | raspon | +/−/0 | p (predznak) | p (Holm) | bootstrap 95 % (gitaristi) | snimke +/− |",
                       "|---|---|---|---|---|---|---|---|"]
             for key, c in a["comparisons"].items():
                 s, b, r, d = c["sign_test"], c["bootstrap_players"], c["by_recording_summary"], c["by_player_summary"]
                 lines.append(f"| {key} | {_f(d['mean'])} | {_f(d['min'])}–{_f(d['max'])} | "
-                             f"{s['positive']}/{s['negative']}/{s['zeros']} | {_f(s['p'])} | {_f(s['p_holm'])} | "
+                             f"{s['positive']}/{s['negative']}/{s['zeros']} | {_p(s['p'])} | {_p(s['p_holm'])} | "
                              f"[{_f(b['low'])}, {_f(b['high'])}] | {r['positive']}/{r['negative']} od {r['n']} |")
         unresolved = {f"{n} g={g}": e for n, m in a["methods"].items()
                       for g, e in m["unresolved_edges"].items() if e}
         lines += ["", f"Neriješeni rubovi mreže: {unresolved or 'nema'}.", ""]
     return "\n".join(lines)
+
+
+def check_runs(runs: list[dict]) -> None:
+    """All seeds must come from one data key and one set of learning settings except seed and methods."""
+    if len({r["data_key"] for r in runs}) != 1:
+        raise ValueError(f"runs use different data keys: {sorted({r['data_key'] for r in runs})}")
+    def settings(run):
+        return {k: v for k, v in run["config"].items() if k not in ("seed", "methods")}
+    if any(settings(r) != settings(runs[0]) for r in runs):
+        raise ValueError("runs differ in learning or selection settings other than seed and methods")
+    if len({r["seed"] for r in runs}) != len(runs):
+        raise ValueError("each seed must come from exactly one run")
 
 
 def main(argv=None) -> None:
@@ -161,8 +178,7 @@ def main(argv=None) -> None:
         runs.append({"run_id": directory.name, "seed": results["config"]["seed"],
                      "data_key": results["data_key"], "config": results["config"],
                      "analysis": analyse(results)})
-    if len({r["seed"] for r in runs}) != len(runs):
-        raise ValueError("each seed must come from exactly one run")
+    check_runs(runs)
     runs.sort(key=lambda r: r["seed"])
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "c5_summary.json").write_text(json.dumps(runs, indent=1), encoding="utf-8")

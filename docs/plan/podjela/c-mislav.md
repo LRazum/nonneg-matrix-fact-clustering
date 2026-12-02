@@ -207,8 +207,10 @@ Pokreće se **tek kad je plan iz Z2 zapisan**.
 3. Izračunaj uparene razlike $F_1$ (KL − Frobenius, KL − vrhovi) po snimci i po gitaristu.
    - Test predznaka preko šest gitarista: kad svih šest razlika ima isti predznak, dvostrana
      p-vrijednost je $2\cdot2^{-6}\approx0{,}031$ i to je najmanja moguća.
-   - Bootstrap po snimkama ne modelira ovisnost snimki istog gitarista. Tumači ga kao opis
-     raspršenja, a ne kao dokaz generalizacije.
+   - Bootstrap se prema ADR-0007 radi nad šest uparenih gitarista (10 000 uzoraka, sjeme
+     20261201), a ne nad snimkama kao neovisnima: snimke istog gitarista su ovisne. Tumači ga
+     kao opis raspršenja, a ne kao dokaz generalizacije; s šest gitarista ima samo 462
+     različitih uzoraka.
 4. Prikaži sva pokretanja, uključujući neuspjela, te sva sjemena i foldove.
 
 **Stanje 2026-12-02.** Lovro je na svom laptopu pokrenuo sjeme 0 prema ADR-0007
@@ -217,7 +219,15 @@ usporedbe su u [results/c5](../../../results/c5/README.md). Sjemena 1 i 2 (KL i 
 pokrenuta su prije nego što su rezultati sjemena 0 bili poznati; oba su završila
 (`20261202T122720Z-full-z3-c46bb4`, uz pomoćno `20261202T144510Z-full-z3-1ec7f5`, i
 `20261202T124921Z-full-z3-506dcc`). Zapisi, matrice $W$ i procijenjene note su u `results/c5/`.
-Pregled analize i tumačenje (Gotovo kada) još nisu obavljeni.
+Sva tri sjemena završila su na toleranciji bez neizvedenih ni neuspjelih pokretanja.
+
+Provjera brojki 2026-12-02: mikro-$F_1$ po gitaristu i uparene razlike neovisno su preračunani
+iz zapisa po snimci svih triju sjemena (datoteka cv_results.json uz svako pokretanje) i
+poklapaju se s tablicama;
+36 matrica $W$ ima ispravne SHA-256 otiske i oblik. `experiments/c5_analysis.py` sada ispisuje
+egzaktne p-vrijednosti (0,03125 i Holm 0,0625) i odbija zapise s različitim ključem podataka ili
+postavkama. To je provjera brojki, a ne pregled recenzenta niti: Lovrin pregled analize (#30),
+tumačenje za seminar (C6, C7) i pregled #75, #77 i #79 još nisu obavljeni.
 
 ## C6: analiza pogrešaka (#31)
 
