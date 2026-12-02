@@ -331,6 +331,13 @@ Slike i sažetci zapisa su u [results/stability/](../../../results/stability/REA
   izračuna iz predložaka glavnog eksperimenta C5 (#30), koji prema prijedlogu Z2 (#65) uči
   `learn_templates` za šest foldova i sjemena 0, 1 i 2, umjesto zasebnog pokretanja s 36
   učenja. Za to C5 treba spremiti naučene $W$. Odluka je dio Z2.
+- **Stanje (2026-12-02):** sličnost kroz cijele foldove izračunata je iz 36 predložaka C5
+  (`20261202T153154Z-full-stability-947689`, bez novog učenja); rezultati su u
+  [results/b6](../../../results/b6/README.md). Kroz sjemena je sličnost 1,000 (najmanja 0,999 KL,
+  0,997 Frobenius). Kroz foldove je medijan 0,998 (KL) i 0,996 (Frobenius); najniži su tonovi
+  78–80 (najmanja 0,72 KL, 0,58 Frobenius), koji imaju 11–29 nota u cijelom skupu, većinom od
+  jednog ili dva gitarista. Tonovi 81–88 nisu aktivni u barem jednom foldu. Ostaje unijeti
+  zaključke u nacrt poglavlja (B7).
 
 **Gotovo kada:** slike konvergencije i stabilnosti imaju identifikatore pokretanja; zaključci su
 u nacrtu poglavlja; sva sjemena su prikazana, ne samo povoljna.
