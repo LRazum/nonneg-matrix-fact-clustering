@@ -170,3 +170,11 @@ Lovro je izričito zatražio da se PR #69 s grane `lovro/readme-materijali` odma
 pregleda, jer je riječ o uređenju README-a i dodavanju mape `materijali/`. Iznimka vrijedi samo
 za taj par broja i grane. Na GitHubu ne postoji Sarino ni Mislavovo odobrenje. Pravilo
 pregleda za buduće PR-ove se ne mijenja, a CI i ostale provjere moraju proći.
+
+## Dodatak 2026-12-02: spajanje PR-a #75 administratorskim pravima
+
+Lovro je PR #75 s grane `lovro/c5-paralelno` (paralelni pokretač i rezultati C5 za sjeme 0)
+spojio sam naredbom `gh pr merge 75 --merge --admin`, jer je zaštita grane tražila odobrenje
+drugog člana, a rezultati su trebali zbog obrane 2026-12-03. Iznimka vrijedi samo za taj par
+broja i grane. Na GitHubu ne postoji Sarino ni Mislavovo odobrenje, a spajanje ne znači da je
+analiza C5 (#30) pregledana. Pravilo pregleda za buduće PR-ove se ne mijenja.
