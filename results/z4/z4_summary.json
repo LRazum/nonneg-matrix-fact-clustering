@@ -1,0 +1,187 @@
+[
+ {
+  "seed": 0,
+  "repro_run": "20261202T162259Z-full-z3-c1df23",
+  "original_run": "20261202T113443Z-full-z3-4fd913",
+  "repro_git": {
+   "commit": "222c77556ece3e2403c9ddf4f0497f1ef9febc90",
+   "dirty": false,
+   "diff": null
+  },
+  "environment": {
+   "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+   "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+   "machine": "x86_64",
+   "cpu_count": 12,
+   "threads": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+   },
+   "packages": {
+    "contourpy": "1.4.0",
+    "cycler": "0.12.1",
+    "decorator": "5.3.1",
+    "fonttools": "4.68.0",
+    "gitara": "0.1.0",
+    "kiwisolver": "1.5.1",
+    "matplotlib": "3.11.2",
+    "mir_eval": "0.8.2",
+    "numpy": "2.5.4",
+    "packaging": "26.4",
+    "pillow": "13.0.0",
+    "pyparsing": "3.3.3",
+    "python-dateutil": "4.0.0",
+    "scipy": "1.18.1",
+    "tzdata": "2026.6"
+   }
+  },
+  "scores": {
+   "kl": {
+    "selected_equal": true,
+    "recordings_with_different_counts": [],
+    "max_abs_micro_f1_difference": 0.0
+   },
+   "frobenius": {
+    "selected_equal": true,
+    "recordings_with_different_counts": [],
+    "max_abs_micro_f1_difference": 0.0
+   },
+   "peaks": {
+    "selected_equal": true,
+    "recordings_with_different_counts": [],
+    "max_abs_micro_f1_difference": 0.0
+   }
+  },
+  "templates": {
+   "kl": {
+    "max_abs_difference": 0.0,
+    "bitwise_equal_folds": 6
+   },
+   "frobenius": {
+    "max_abs_difference": 0.0,
+    "bitwise_equal_folds": 6
+   }
+  }
+ },
+ {
+  "seed": 1,
+  "repro_run": "20261202T162330Z-full-z3-353f09",
+  "original_run": "20261202T122720Z-full-z3-c46bb4",
+  "repro_git": {
+   "commit": "222c77556ece3e2403c9ddf4f0497f1ef9febc90",
+   "dirty": false,
+   "diff": null
+  },
+  "environment": {
+   "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+   "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+   "machine": "x86_64",
+   "cpu_count": 12,
+   "threads": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+   },
+   "packages": {
+    "contourpy": "1.4.0",
+    "cycler": "0.12.1",
+    "decorator": "5.3.1",
+    "fonttools": "4.68.0",
+    "gitara": "0.1.0",
+    "kiwisolver": "1.5.1",
+    "matplotlib": "3.11.2",
+    "mir_eval": "0.8.2",
+    "numpy": "2.5.4",
+    "packaging": "26.4",
+    "pillow": "13.0.0",
+    "pyparsing": "3.3.3",
+    "python-dateutil": "4.0.0",
+    "scipy": "1.18.1",
+    "tzdata": "2026.6"
+   }
+  },
+  "scores": {
+   "kl": {
+    "selected_equal": true,
+    "recordings_with_different_counts": [],
+    "max_abs_micro_f1_difference": 0.0
+   },
+   "frobenius": {
+    "selected_equal": true,
+    "recordings_with_different_counts": [],
+    "max_abs_micro_f1_difference": 0.0
+   }
+  },
+  "templates": {
+   "kl": {
+    "max_abs_difference": 0.0,
+    "bitwise_equal_folds": 6
+   },
+   "frobenius": {
+    "max_abs_difference": 0.0,
+    "bitwise_equal_folds": 6
+   }
+  }
+ },
+ {
+  "seed": 2,
+  "repro_run": "20261202T162330Z-full-z3-8b4932",
+  "original_run": "20261202T124921Z-full-z3-506dcc",
+  "repro_git": {
+   "commit": "222c77556ece3e2403c9ddf4f0497f1ef9febc90",
+   "dirty": false,
+   "diff": null
+  },
+  "environment": {
+   "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+   "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+   "machine": "x86_64",
+   "cpu_count": 12,
+   "threads": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+   },
+   "packages": {
+    "contourpy": "1.4.0",
+    "cycler": "0.12.1",
+    "decorator": "5.3.1",
+    "fonttools": "4.68.0",
+    "gitara": "0.1.0",
+    "kiwisolver": "1.5.1",
+    "matplotlib": "3.11.2",
+    "mir_eval": "0.8.2",
+    "numpy": "2.5.4",
+    "packaging": "26.4",
+    "pillow": "13.0.0",
+    "pyparsing": "3.3.3",
+    "python-dateutil": "4.0.0",
+    "scipy": "1.18.1",
+    "tzdata": "2026.6"
+   }
+  },
+  "scores": {
+   "kl": {
+    "selected_equal": true,
+    "recordings_with_different_counts": [],
+    "max_abs_micro_f1_difference": 0.0
+   },
+   "frobenius": {
+    "selected_equal": true,
+    "recordings_with_different_counts": [],
+    "max_abs_micro_f1_difference": 0.0
+   }
+  },
+  "templates": {
+   "kl": {
+    "max_abs_difference": 0.0,
+    "bitwise_equal_folds": 6
+   },
+   "frobenius": {
+    "max_abs_difference": 0.0,
+    "bitwise_equal_folds": 6
+   }
+  }
+ }
+]
