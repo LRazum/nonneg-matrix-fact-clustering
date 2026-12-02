@@ -23,6 +23,18 @@ prezentacija: [materijali/](../materijali/README.md).
   - [Plan C: Mislav](plan/podjela/c-mislav.md): od faktora do nota.
 - [Prijedlog tema](plan/prijedlog-tema/prijedlog-tema-nmf.pdf) ([izvor](plan/prijedlog-tema/prijedlog-tema-nmf.tex)): četiri moguće teme i način rada po nitima; tim je odabrao temu 2 (ADR-0003).
 - [Skripta za temu 2](research/skripta-gitara/skripta-gitara.pdf) ([izvor](research/skripta-gitara/skripta-gitara.tex)): radni nacrt matematike za prepisivanje gitare pomoću NMF-a, intuitivno pa formalno; nije pregledana.
+- [Obrana u jednom danu](../output/pdf/obrana-jedan-dan.pdf) ([izvor](research/obrana-jedan-dan.tex)):
+  skripta za aktivno učenje prema lokalnom stanju 2026-11-30, s rasporedom, izvodima,
+  primjenom, rezultatima B5/B6, govorom i pitanjima s odgovorima. Razdvaja provedeno od
+  planiranoga; nema zabilježenoga ljudskog pregleda. Izrada iz korijena: dvaput pokrenuti
+  `pdflatex -interaction=nonstopmode -halt-on-error -output-directory=output/pdf docs/research/obrana-jedan-dan.tex`
+  (prethodno stvoriti izlaznu mapu).
+- [Obrana s naglaskom na niti B](../output/pdf/obrana-nit-b.pdf) ([izvor](research/obrana-nit-b.tex)):
+  skripta za obranu prema stanju 2026-12-01. Niti A i C obrađuje intuitivno, a nit B
+  detaljno: gradijente, KKT, izvod pravila, dokaz nerasta, kod te rezultate B5/B6, uz
+  pitanja i govor za slajdove. Završni notni $F_1$ još nije objavljen; skripta nema
+  zabilježenoga ljudskog pregleda. Izrada iz korijena: dvaput pokrenuti
+  `pdflatex -interaction=nonstopmode -halt-on-error -output-directory=output/pdf docs/research/obrana-nit-b.tex`.
 
 - [Razvojna usporedba predložaka C3](../results/templates_compare/README.md): izvorno pokretanje, reprodukcija u Pythonu 3.12 i detaljni dokazi.
 

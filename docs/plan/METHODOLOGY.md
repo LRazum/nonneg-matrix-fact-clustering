@@ -649,6 +649,13 @@ provjeru brojeva po snimci i tonu. Izbor postupka za C5 ostaje otvoren u Z2.
 
 ## 7. Pisano i usmeno objašnjenje
 
+Za učenje u jednom danu pripremljena je [skripta za obranu](../../output/pdf/obrana-jedan-dan.pdf)
+([izvor](../research/obrana-jedan-dan.tex), 2026-11-30). Razrađuje postojeće oznake, gradijente,
+KKT uvjete, multiplikativna pravila, KL dokaz nerasta i Frobeniusovu majorantu te povezuje
+model s planiranom transkripcijom i evaluacijom. Ne mijenja algoritam ni odluke o
+eksperimentima i ne potvrđuje ljudski pregled ili razumijevanje. Rezultati B5/B6 odvojeni su
+od još nedostupnoga završnog notnog $F_1$ u pregledanoj lokalnoj kopiji.
+
 Seminar povezuje problem, matricu, funkciju cilja, izvod, kod, eksperimente i zaključke.
 Teorijske izvore citirati navođenjem odjeljka ili teorema gdje je moguće. Projektne slike
 povezati s pokretanjem koje ih je proizvelo i razlikovati ih od preuzetih ilustracija.

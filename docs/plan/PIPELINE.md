@@ -29,6 +29,9 @@ docs/
   research/
     LITERATURE.md                   bibliografski podaci, uloge izvora i bilješke uz čitanje
     skripta-gitara/                 radni nacrt skripte za odabranu temu 2 (LaTeX i PDF)
+    obrana-jedan-dan.tex            skripta za aktivno učenje i obranu prema lokalnom stanju
+    obrana-nit-b.tex                skripta za obranu s naglaskom na niti B
+output/pdf/                         izrađeni PDF skripte za obranu (naredba u kazalu)
 tools/
   check_docs.py
   test_check_docs.py

@@ -1,0 +1,854 @@
+% Build from repository root (pdfLaTeX twice):
+% mkdir -p output/pdf
+% pdflatex -interaction=nonstopmode -halt-on-error -output-directory=output/pdf docs/research/obrana-nit-b.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=2.1cm,top=2cm,bottom=2cm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{tgpagella}
+\usepackage[scale=.92]{tgheros}
+\usepackage[croatian]{babel}
+\usepackage{microtype,xcolor,booktabs,tabularx,array,enumitem,graphicx,fancyhdr,titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ink}{HTML}{153D47}
+\definecolor{muted}{HTML}{52636B}
+\definecolor{warm}{HTML}{99451F}
+\definecolor{tA}{HTML}{2E6F9E}
+\definecolor{tB}{HTML}{B5462B}
+\definecolor{tC}{HTML}{3C7D4A}
+
+\titleformat{\section}{\sffamily\Large\bfseries\color{ink}}{\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{\thesubsection}{.5em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{ink}}{}{0em}{}
+\titlespacing*{\section}{0pt}{.4em}{.6em}
+\titlespacing*{\subsection}{0pt}{1em}{.3em}
+\titlespacing*{\subsubsection}{0pt}{.7em}{.2em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.45em}
+\setlist{leftmargin=1.35em,itemsep=.15em,topsep=.2em}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{muted} NMF / GITARA / SKRIPTA ZA OBRANU, NAGLASAK NA NITI B}
+\fancyhead[R]{\sffamily\footnotesize 1.\,12.\,2026.}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted} Prvo intuicija, zatim izvod, na kraju granice tvrdnje}
+\fancyfoot[R]{\sffamily\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+
+\newtcolorbox{say}[1][Reci ovako]{breakable,colback=ink!4,colframe=ink!45,boxrule=.5pt,arc=1pt,title={#1},fonttitle=\sffamily\bfseries,left=7pt,right=7pt,top=4pt,bottom=4pt}
+\newtcolorbox{care}[1][Pazi]{breakable,colback=warm!4,colframe=warm!50,boxrule=.5pt,arc=1pt,title={#1},fonttitle=\sffamily\bfseries,left=7pt,right=7pt,top=4pt,bottom=4pt}
+\newtcolorbox{intu}[1][Intuicija]{breakable,colback=tC!4,colframe=tC!45,boxrule=.5pt,arc=1pt,title={#1},fonttitle=\sffamily\bfseries,left=7pt,right=7pt,top=4pt,bottom=4pt}
+\newtcolorbox{thm}[1][Tvrdnja]{breakable,colback=tB!3,colframe=tB!45,boxrule=.5pt,arc=1pt,title={#1},fonttitle=\sffamily\bfseries,left=7pt,right=7pt,top=4pt,bottom=4pt}
+
+\newcommand{\checkq}[1]{\par{\sffamily\bfseries\color{ink} Provjeri se.} #1\par}
+\newcommand{\src}[1]{\par{\footnotesize\color{muted} Izvor: #1.}\par}
+\newcommand{\partbanner}[3]{\clearpage
+ \begin{tcolorbox}[colback=#1!8,colframe=#1!70,boxrule=.8pt,arc=2pt,left=10pt,right=10pt,top=8pt,bottom=8pt]
+ {\sffamily\huge\bfseries\color{#1} #2\par}\vspace{.3em}{\sffamily\color{muted} #3}
+ \end{tcolorbox}\vspace{.4em}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\D}{D_{\mathrm{KL}}}
+\newcommand{\F}{f_{\mathrm F}}
+\newcommand{\KL}{f_{\mathrm{KL}}}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\hypersetup{pdftitle={NMF i gitara: skripta za obranu, naglasak na niti B},pdfauthor={Lovro},pdfsubject={Pregled projekta i detaljna razrada niti B}}
+
+\begin{document}
+
+{\sffamily\Huge\bfseries\color{ink} NMF i gitara\par}
+{\sffamily\LARGE Skripta za obranu: cijeli projekt ukratko, nit B detaljno\par}
+\vspace{.4em}
+{\color{muted} Matrične i tenzorske metode u analizi podataka / Mislav, Sara, Lovro}
+
+\begin{say}[Kako je skripta složena]
+\textbf{Dio I} (oko 15\,\% teksta) prolazi cijeli projekt na razini intuicije: što radi Sarina nit A (od snimke do matrice i od nota do $F_1$) i Mislavljeva nit C (od faktora do nota). Cilj je da na svako pitanje izvan svoje niti znaš odgovoriti u dvije-tri točne rečenice.
+
+\textbf{Dio II} je tvoja nit B (od matrice do faktora): gradijenti, KKT uvjeti, izvod multiplikativnih pravila, dokaz nerasta, granice jamstava, implementacija \texttt{gitara.nmf}, eksperimenti B5 i B6. Ovdje sve izvodiš sam, na ploči.
+
+\textbf{Dio III} sadrži pitanja s odgovorima, govor za tvoje slajdove i zadnju stranicu za ponavljanje.
+\end{say}
+
+\textbf{Kako učiti.} Jednu cjelinu pročitaj, zatvori skriptu i odgovori na \emph{Provjeri se} naglas ili na papiru. U Dijelu II svaki izvod prepiši rukom barem jednom. Ako imaš malo vremena, redoslijed je: §\ref{sec:map}, §\ref{sec:grad}--§\ref{sec:proof}, §\ref{sec:limits}, §\ref{sec:b5}--§\ref{sec:b6}, zatim pitanja.
+
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Vrijeme & Što\\\midrule
+0:00--0:40 & Dio I: cijela priča, nit A, nit C. Nacrtaj tok od snimke do $F_1$.\\
+0:40--1:30 & §\ref{sec:setup}--§\ref{sec:kkt}: oznake, gradijenti, KKT. Sve izvedi rukom.\\
+1:30--2:30 & §\ref{sec:mu}--§\ref{sec:frob}: pravila i dokaz nerasta. Ovo je srž obrane.\\
+2:30--3:10 & §\ref{sec:example}--§\ref{sec:limits}: ručni primjer, zaključavanje nule, što je dokazano.\\
+3:10--4:00 & §\ref{sec:code}--§\ref{sec:station}: kod, $\varepsilon$, zaustavljanje, složenost, mjera stacionarnosti.\\
+4:00--4:50 & §\ref{sec:b5}--§\ref{sec:b6}: rezultati i kako ih tumačiti.\\
+4:50--5:30 & Dio III: govor, pitanja, probna obrana bez skripte.\\
+\bottomrule
+\end{tabularx}
+
+\begin{care}[Stanje na kojem se skripta temelji]
+Lokalna grana i glavna grana na GitHubu od 1.\,12.\,2026. Na glavnoj grani (\texttt{origin/main}) spojeni su i Mislavljevi moduli (\texttt{gitara.templates}, \texttt{gitara.transcribe}, pokretač \texttt{experiments.cv}) te Sarini (\texttt{gitara.evaluate}, provjera podataka A4). \textbf{Rezultati glavne unakrsne provjere (završni notni $F_1$) još nisu objavljeni.} Brojke iz B5 i B6 dolaze iz navedenih zapisa pokretanja. Skripta je materijal za učenje bez zabilježenog ljudskog pregleda; ako se do obrane pojavi završna tablica, njezine brojke nauči iz nje.
+\end{care}
+
+%=====================================================================
+\partbanner{ink}{Dio I. Cijeli projekt u dvadeset minuta}{Intuicija i točne formulacije. Detalji su u planovima niti A i C.}
+%=====================================================================
+
+\section{Priča u jednoj slici}\label{sec:map}
+
+\textbf{Istraživačko pitanje.} Možemo li iz mikrofonske snimke akustične gitare procijeniti koje note sviraju i kada počinju, i to za gitarista čije snimke nismo koristili za učenje?
+
+\begin{center}
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=2pt,align=center,font=\sffamily\small,minimum height=1.05cm,inner sep=4pt,line width=.7pt},
+  arr/.style={-{Stealth[length=2.2mm]},line width=.7pt}]
+\node[box,draw=tA,fill=tA!8] (snd) {snimka\\$y[\tau]$};
+\node[box,draw=tA,fill=tA!8,right=.55cm of snd] (A) {spektrogram\\$A\ge0$};
+\node[box,draw=tB,fill=tB!10,right=.55cm of A,line width=1.3pt] (WH) {$A\approx WH$\\predlošci, aktivacije};
+\node[box,draw=tC,fill=tC!8,right=.55cm of WH] (notes) {note\\(visina, početak)};
+\node[box,draw=tA,fill=tA!8,right=.55cm of notes] (f1) {$F_1$ na\\razini nota};
+\draw[arr] (snd)--(A); \draw[arr] (A)--(WH); \draw[arr] (WH)--(notes); \draw[arr] (notes)--(f1);
+\node[font=\sffamily\scriptsize,color=tA,below=.15cm of A] {A: Sara};
+\node[font=\sffamily\scriptsize\bfseries,color=tB,below=.15cm of WH] {B: ti};
+\node[font=\sffamily\scriptsize,color=tC,below=.15cm of notes] {C: Mislav};
+\node[font=\sffamily\scriptsize,color=tA,below=.15cm of f1] {A: Sara};
+\end{tikzpicture}
+\end{center}
+
+\begin{enumerate}
+\item \textbf{Podaci:} GuitarSet 1.1.0, 360 snimki, šest gitarista (0--5), svaki svira istih 30 isječaka kao pratnju (\emph{comp}) i solo. Anotacije nota služe za učenje predložaka i za vrednovanje.
+\item \textbf{Matrica:} snimka $\to$ amplitudni STFT spektrogram $A\in\R_{\ge0}^{m\times n}$; retci su frekvencije, stupci vremenski okviri.
+\item \textbf{Faktorizacija:} $A\approx WH$. Stupac $W_{:k}$ je spektar (\emph{predložak}) tona $k$, redak $H_{k:}$ je njegova jakost kroz vrijeme (\emph{aktivacija}). Minimiziramo generaliziranu KL divergenciju multiplikativnim pravilima Leeja i Seunga.
+\item \textbf{Učenje i primjena su dva problema.} Učenje: na gitaristima za učenje procjenjujemo $W$ (uz masku iz anotacija). Nova snimka: $W$ je fiksan, tražimo samo $H$ (konveksan problem).
+\item \textbf{Note:} prag na normiranim aktivacijama, spajanje uzastopnih okvira, minimalno trajanje, dijeljenje ponovljenog trzaja.
+\item \textbf{Vrednovanje:} unakrsna provjera s izostavljenim gitaristom, unutarnja provjera za hiperparametre, notni $F_1$ (početak $\pm50$\,ms, visina $\pm50$ centi). Referentne metode: isti postupak s Frobeniusovom normom i spektralni vrhovi.
+\end{enumerate}
+
+\begin{say}
+„NMF nam daje model: spektar svakog trenutka je nenegativna kombinacija spektara tonova. Ja sam radio algoritam koji tu kombinaciju računa i analizu toga što je o njemu dokazano. Sara je napravila ulaz i mjeru uspjeha, a Mislav korak od aktivacija do nota i plan vrednovanja.”
+\end{say}
+
+\section{Nit A (Sara): od snimke do matrice i od nota do \texorpdfstring{$F_1$}{F1}}\label{sec:threadA}
+
+\subsection{Zvuk, harmonici i spektrogram}
+\begin{intu}
+Jedna nota gitare nije jedna frekvencija: ima osnovnu frekvenciju $f_0$ i harmonike $2f_0,3f_0,\dots$, pa joj spektar izgleda kao \emph{češalj}. Akord je više takvih češljeva istodobno. Zato je prirodno reći „spektar okvira = zbroj spektara nota”, a to je upravo $A_{:j}\approx\sum_kW_{:k}h_{kj}$.
+\end{intu}
+
+Visina i frekvencija: $f(p)=440\cdot2^{(p-69)/12}$\,Hz za MIDI broj $p$. Oktava je udvostručena frekvencija.
+
+STFT: signal režemo na preklapajuće prozore, množimo Hannovim prozorom $g$ i za svaki računamo DFT. Element matrice je modul:
+\[
+a_{ij}=\Bigl|\sum_{\tau=0}^{N-1}g[\tau]\,y[jL+\tau-N/2]\,\omega_N^{\,i\tau}\Bigr|,\qquad \omega_N=e^{-2\pi\mathrm i/N}.
+\]
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Postavka & Što znači\\\midrule
+$f_s=22\,050$ Hz & preuzorkovano s 44,1 kHz; Nyquist 11 025 Hz\\
+$N=2048$ & prozor $\approx92{,}9$ ms; razmak binova $f_s/N\approx10{,}77$ Hz\\
+$L=512$ & razmak okvira $\approx23{,}2$ ms (preklapanje 75\,\%)\\
+$f_{\max}=5500$ Hz & $m=511$ frekvencijskih binova\\
+\bottomrule
+\end{tabularx}
+
+\textbf{Kompromis:} dulji prozor bolje razdvaja bliske frekvencije, ali razmazuje vrijeme. \textbf{Moduli se ne zbrajaju točno:} STFT je linearan, ali $|X_1+X_2|\le|X_1|+|X_2|$; jednakost samo kad su faze jednake. Aditivni model je dobra \emph{aproksimacija} kad se harmonici različitih nota malo preklapaju.
+
+\subsection{Generalizirana KL divergencija (Sarina matematika, tebi treba)}
+\[
+\D(A\|V)=\sum_{ij}\Bigl(a_{ij}\log\frac{a_{ij}}{v_{ij}}-a_{ij}+v_{ij}\Bigr),\quad 0\log0=0.
+\]
+\begin{itemize}
+\item $\D\ge0$, jednakost točno za $A=V$ (jer je $d(a\|v)=v\,\psi(a/v)$, $\psi(x)=x\log x-x+1\ge0$).
+\item Nije simetrična i nije metrika. „Generalizirana” jer $A,V$ ne moraju imati zbroj 1.
+\item Za $a>0$ i $v=0$ vrijednost je $+\infty$. Nula u rekonstrukciji gdje podatak nije nula je zabranjena.
+\item Homogenost: $\D(cA\|cV)=c\,\D(A\|V)$, a Frobenius skalira s $c^2$. Brojke dvaju ciljeva zato nisu u istim jedinicama.
+\item Lokalno: $d(a\|a+e)\approx e^2/(2a)$. KL mjeri \emph{relativnu} pogrešku, pa tihi binovi više vrijede nego kod Frobeniusa ($e^2/2$).
+\item Poissonova motivacija: ako su $a_{ij}$ nezavisni Poissonovi brojevi sa sredinom $v_{ij}$, $-\log$ izglednosti i $\D$ razlikuju se samo za konstantu koja ovisi o $A$. Ne tvrdimo da su naše amplitude Poissonove.
+\end{itemize}
+
+\subsection{Provjera podataka (A4)}
+\begin{itemize}
+\item Razina: srednja vrijednost $A$ razlikuje se \textbf{31 puta} između najtiše i najglasnije snimke. Zbog homogenosti KL-a glasnija snimka više vuče predloške. Prijedlog: $A\leftarrow A/\bar a$ po snimci (čeka odluku tima).
+\item Poravnanje anotacija s mikrofonom: nakon oduzimanja pristranosti detektora preostaje oko 3 ms, ispod praga 10 ms, pa se ne ispravlja. Dvije poznate snimke s pomakom od oko 0,3--0,4 s izostavljaju se.
+\item Pratnja: medijan 3,0 istodobne note; solo: 1,06. Tonovi 82--88 nemaju nijednu notu. Prijedlog $K=42$ iz A4 je povučen (\#71); ADR-0007 zadržava $K=49$, jer promjena $K$ mijenja inicijalizaciju, a izbacivanje tonova prema anotacijama svih gitarista gleda i testne podatke.
+\item \textbf{Svi gitaristi sviraju isti repertoar.} Izostavljeni gitarist znači nov svirač i snimka, ne nova glazba.
+\end{itemize}
+
+\subsection{\texorpdfstring{$F_1$}{F1} na razini nota}
+Procijenjena nota smije se spariti s referentnom ako je početak unutar 50 ms i visina unutar 50 centi (pola polutona). Sparivanje je \textbf{jedan na jedan}, najveće sparivanje u bipartitnom grafu (krajevi nota se ne gledaju). Uz $TP$ parova:
+\[
+P=\frac{TP}{N_{\rm est}},\quad R=\frac{TP}{N_{\rm ref}},\quad F_1=\frac{2PR}{P+R}=\frac{2TP}{2TP+FP+FN}.
+\]
+Primjer: 10 referenci, 12 procjena, 8 parova $\Rightarrow$ $P=2/3$, $R=0{,}8$, $F_1=16/22\approx0{,}73$. Preko snimki se zbrajaju $TP$, $N_{\rm ref}$, $N_{\rm est}$ pa se tek onda dijeli (mikro-$F_1$, dogovor iz PR-a \#49). To se radi zasebno za svakog gitarista; završni broj je jednako ponderiran prosjek šest mikro-$F_1$.
+
+Referentna metoda \textbf{spektralnih vrhova} (A6): bez učenja, note iz najjačih vrhova spektra. Slaba je kad je harmonik jači od osnovnog tona (oktavne pogreške).
+
+\checkq{Zašto je $A$ nenegativna? Zašto akord nije točno zbroj amplitudnih spektara? Zašto KL od 3000 nije „gori” od Frobeniusa od 1000?}
+
+\section{Nit C (Mislav): od faktora do nota}\label{sec:threadC}
+
+\begin{intu}
+Bez nadzora NMF nađe neke spektralne komponente, ali ne zna koja je komponenta koji ton. Mislavljeva nit rješava to \emph{maskom} iz anotacija, pa iz aktivacija izvlači note i pošteno mjeri koliko to radi na novom gitaristu.
+\end{intu}
+
+\subsection{Struktura problema (C1, ti si recenzent)}
+\begin{itemize}
+\item \textbf{Geometrija:} za fiksni $W$ svi mogući okviri su konus $\{Wh:h\ge0\}$; nema poništavanja pozitivnog i negativnog. Zato NMF daje „dijelove”, ali bez jamstva da su to baš note.
+\item \textbf{SVD:} skraćeni SVD je najbolja aproksimacija ranga $r$ u Frobeniusovoj normi, ali s negativnim brojevima. NMF nije „SVD pa odreži negativno”.
+\item \textbf{Nejedinstvenost:} $(WD)(D^{-1}H)=WH$ za pozitivnu dijagonalnu $D$ i $(WP)(P^TH)=WH$ za permutaciju $P$. Zato faktore iz različitih sjemena ne uspoređujemo element po element.
+\item \textbf{Nekonveksnost:} za $a=1$ točke $(w,h)=(1,1)$ i $(2,\tfrac12)$ imaju cilj 0, a polovište $(\tfrac32,\tfrac34)$ daje $wh=\tfrac98\ne1$. Ali uz fiksni $W$ problem po $H$ \emph{je} konveksan (Hessijan $\sum_i a_iw_iw_i^T/(w_i^Th)^2\succeq0$).
+\item \textbf{NP-težina} općeg NMF-a: citiramo (Vavasis, preko Gillisa L1), ne dokazujemo.
+\end{itemize}
+
+\subsection{Učenje predložaka s maskom (C3)}
+Iz anotacija klavirska rola $R\in\{0,1\}^{K\times n}$ ($R_{kj}=1$ ako ton $k$ zvuči u okviru $j$). Maska $M$ je $R$ plus jedan \emph{pozadinski} redak pun jedinica. Početak $H_0=M$, $W_0$ slučajan pozitivan, pa \texttt{fit} na svim snimkama za učenje (blokovi, zajednički $W$).
+\begin{itemize}
+\item Multiplikativna pravila čuvaju nule (tvoja nit!), pa zabranjene aktivacije ostaju nula. Okvir smiju objasniti samo note koje u njemu stvarno zvuče. Time indeks $k$ dobiva značenje „ton $k$”.
+\item Pozadina pokriva šum i zamiranje izvan anotacija; bez nje bi okvir bez nota dao $V_{:j}=0$ uz $A_{:j}>0$, tj. $\D=\infty$.
+\item Ton bez ijednog označenog okvira dobiva nul-stupac i prijavljuje se kao neaktivan.
+\item Alternativa (\texttt{average\_templates}): prosjek normiranih spektara okvira u kojima svira samo taj ton.
+\end{itemize}
+
+\subsection{Transkripcija i note (C2)}
+Na novoj snimci $W$ je fiksan: $H^*\in\argmin_{H\ge0}\D(A\|WH)$, isti korak po $H$, početak jedinice. Zatim \texttt{extract\_notes}:
+\begin{enumerate}
+\item tonske retke podijeli \emph{jednim} maksimumom po snimci (prag ne ovisi o glasnoći);
+\item okvir je aktivan ako je normirana aktivacija $\ge\theta$;
+\item svaki niz uzastopnih aktivnih okvira u retku $k$ je nota tona $k$;
+\item opcionalno: novi trzaj iste note (porast veći od $\delta$, lokalni maksimum porasta, a od prošlog reza aktivacija je barem jednom prestala rasti, tj. porast $\le0$) dijeli niz;
+\item odbaci note kraće od $d_{\min}$.
+\end{enumerate}
+
+\subsection{Unakrsna provjera (C4)}
+\textbf{Vanjska:} za svakog gitarista $g$ predloške učimo na ostalih pet, $F_1$ računamo na $g$. \textbf{Unutarnja:} unutar tih pet, za svakog $j\ne g$ učimo na četiri i biramo $(\theta,\delta,d_{\min})$ s najvećim prosječnim $F_1$. Gitarist $g$ ne sudjeluje u izboru. Po metodi treba $6+15=21$ učenje predložaka ($W_{\setminus\{g,j\}}=W_{\setminus\{j,g\}}$ se uči jednom). Ako izabrana vrijednost padne na rub mreže, mreža se proširi.
+
+\begin{say}
+„Unutarnja provjera bira postavke, vanjska mjeri koliko dobro radi tako izabran postupak. Da biramo prag na testnom gitaristu, procjena bi bila optimistična.”
+\end{say}
+\checkq{Zašto maska čini indeks komponente smislenim? Gdje se smije koristiti $F_1$ testnog gitarista?}
+
+%=====================================================================
+\partbanner{tB}{Dio II. Moja nit B: od matrice do faktora}{Sve ovdje moraš znati izvesti sam. Izvori: L3 (Lee i Seung, 2001), L1 (Gillis), L4 (Berry i sur.), kod \texttt{src/gitara/nmf.py}.}
+%=====================================================================
+
+\section{Postavka i oznake}\label{sec:setup}
+
+\begin{tabularx}{\linewidth}{@{}l l Y@{}}
+\toprule
+Oznaka & Oblik & Značenje\\\midrule
+$A$ & $m\times n$ & podaci, $a_{ij}\ge0$; $i$ = frekvencijski bin, $j$ = okvir\\
+$W$ & $m\times r$ & stupac $W_{:k}$ = predložak komponente $k$\\
+$H$ & $r\times n$ & redak $H_{k:}$ = aktivacija komponente $k$\\
+$V=WH$ & $m\times n$ & rekonstrukcija, $v_{ij}=\sum_kw_{ik}h_{kj}$\\
+$\one$ & $m\times n$ & matrica jedinica (ne jedinična matrica)\\
+$\odot,\ \oslash$ & & množenje i dijeljenje po elementima\\
+$A_b,H_b$ & $m\times n_b$, $r\times n_b$ & blok $b$ = jedna snimka; svi dijele $W$\\
+\bottomrule
+\end{tabularx}
+
+Konkretno: jedna snimka $511\times962$, $r=49$ (MIDI 40--88), uz pozadinu $r=50$. Tada je $W^TA$ oblika $49\times962$, a $AH^T$ oblika $511\times49$.
+
+Dva problema koja rješavamo:
+\[
+\textbf{(P)}\ \min_{W\ge0,\,H\ge0}\ \KL(W,H)=\D(A\|WH),\qquad
+\textbf{(P}_H\textbf{)}\ \min_{H\ge0}\ \D(A\|WH)\ \text{uz fiksni }W.
+\]
+Referentno: $\F(W,H)=\tfrac12\norm{A-WH}_F^2$. Puni problem (P) je nekonveksan; (P$_H$) je konveksan. Ta razlika prolazi kroz cijelu tvoju nit.
+
+\begin{intu}[Zašto uopće treba poseban algoritam]
+Nenegativnost je ograničenje. Obični gradijentni spust bi napravio negativne elemente pa bismo ih morali rezati (projicirani gradijent) i birati duljinu koraka. Multiplikativna pravila to izbjegavaju: biraju korak \emph{po elementu} tako da se korak pretvori u množenje nenegativnim brojem. Nenegativnost se tada čuva sama od sebe, bez ijednog parametra koraka.
+\end{intu}
+
+\section{Gradijenti: izvedi ih, nemoj ih pamtiti}\label{sec:grad}
+
+\textbf{Korak 1: derivacija skalarnog člana po rekonstrukciji.}
+\[
+\frac{\partial}{\partial v}\Bigl(a\log\frac av-a+v\Bigr)=-\frac av+1=1-\frac av,
+\qquad
+\frac{\partial}{\partial v}\tfrac12(a-v)^2=v-a.
+\]
+Za $a=0$ KL član je samo $v$, derivacija 1 (konvencija $a/v=0$).
+
+\textbf{Korak 2: kako rekonstrukcija ovisi o faktorima.} Iz $v_{ij}=\sum_\ell w_{i\ell}h_{\ell j}$:
+\[
+\frac{\partial v_{ij}}{\partial h_{kj'}}=w_{ik}\,[j=j'],\qquad
+\frac{\partial v_{ij}}{\partial w_{i'k}}=h_{kj}\,[i=i'].
+\]
+Element $h_{kj}$ utječe samo na stupac $j$ rekonstrukcije; $w_{ik}$ samo na redak $i$.
+
+\textbf{Korak 3: lančano pravilo.}
+\[
+\frac{\partial\KL}{\partial h_{kj}}=\sum_i w_{ik}\Bigl(1-\frac{a_{ij}}{v_{ij}}\Bigr),\qquad
+\frac{\partial\KL}{\partial w_{ik}}=\sum_j\Bigl(1-\frac{a_{ij}}{v_{ij}}\Bigr)h_{kj}.
+\]
+\textbf{Korak 4: prepoznaj matrični umnožak.} Zbroj po $i$ s $w_{ik}$ je množenje s $W^T$ slijeva; zbroj po $j$ s $h_{kj}$ je množenje s $H^T$ zdesna.
+
+\begin{thm}[Četiri gradijenta]
+\[
+\nabla_H\KL=W^T(\one-A\oslash V),\qquad \nabla_W\KL=(\one-A\oslash V)H^T,
+\]
+\[
+\nabla_H\F=W^T(V-A)=W^TWH-W^TA,\qquad \nabla_W\F=(V-A)H^T=WHH^T-AH^T.
+\]
+\end{thm}
+
+\textbf{Provjera dimenzija:} $W^T$ je $r\times m$, $(\one-A\oslash V)$ je $m\times n$, umnožak $r\times n$ kao $H$. Drugi: $(m\times n)(n\times r)=m\times r$ kao $W$. Krivi oblik odmah otkriva krivo transponiranje.
+
+\textbf{Blokovi:} $\nabla_{H_b}$ ovisi samo o bloku $b$; $\nabla_W=\sum_b(\one-A_b\oslash WH_b)H_b^T$.
+
+\textbf{U kodu} (\texttt{gitara.nmf.gradients}) gradijenti su provjereni središnjim razlikama $[f(X+\epsilon E)-f(X-\epsilon E)]/(2\epsilon)$ u unutrašnjosti domene. To je neovisna kontrola izvoda, a ne njegova zamjena.
+
+\checkq{Zatvori skriptu, izvedi $\partial\KL/\partial h_{kj}$ i pretvori u matricu. Koliko je $\partial\KL/\partial h_{kj}$ ako je $W$ normiran ($\sum_iw_{ik}=1$)? \emph{Odgovor:} $1-\sum_iw_{ik}a_{ij}/v_{ij}$.}
+\src{vlastiti izvod; L3, odj. 3; L1, odj. 3.1}
+
+\section{Uvjeti optimalnosti na nenegativnom ortantu (KKT)}\label{sec:kkt}
+
+\subsection{Izvod po jednoj koordinati}
+Neka je $x^*$ lokalni minimum diferencijabilne $f$ uz $x\ge0$, i $g=\nabla f(x^*)$. Gledaj funkciju jedne varijable $\varphi(t)=f(x^*+te_k)$, dopuštenu za $t\ge-x^*_k$.
+\begin{itemize}
+\item Ako je $x^*_k>0$: smijemo ići lijevo i desno, pa mora biti $\varphi'(0)=g_k=0$.
+\item Ako je $x^*_k=0$: smijemo samo desno ($t\ge0$). Kad bi $g_k<0$, mali pozitivan $t$ bi smanjio $f$. Dakle $g_k\ge0$.
+\end{itemize}
+Spojeno:
+\begin{thm}[KKT uvjeti prvog reda]
+\[
+x\ge0,\qquad \nabla f(x)\ge0,\qquad x\odot\nabla f(x)=0.
+\]
+Za NMF: $W,H\ge0$, $\nabla_Wf\ge0$, $\nabla_Hf\ge0$, $W\odot\nabla_Wf=0$, $H\odot\nabla_Hf=0$.
+\end{thm}
+Preko Lagrangiana $\mathcal L=f-\lambda^Tx$: $\nabla f=\lambda\ge0$, $\lambda_kx_k=0$. Multiplikator $\lambda_k$ je „sila kojom zid $x_k=0$ gura natrag”.
+
+\begin{intu}
+U unutrašnjosti gradijent mora biti nula. Na rubu ($x_k=0$) gradijent smije biti pozitivan: on pokazuje da bismo cilj smanjili tek kad bismo $x_k$ pomaknuli u negativno, a to je zabranjeno.
+\end{intu}
+
+\subsection{Nužno, a kada i dovoljno}
+\textbf{Za konveksnu $f$ (naš (P$_H$)) KKT je i dovoljan:} za svaki dopušteni $y\ge0$
+\[
+f(y)\ge f(x)+g^T(y-x)=f(x)+\underbrace{g^Ty}_{\ge0}-\underbrace{g^Tx}_{=0}\ge f(x).
+\]
+Dakle KKT točka potproblema po $H$ je njegov \emph{globalni} minimum (ne nužno jedinstven).
+
+\textbf{Za puni (P) nije dovoljan.} Protuprimjer (Frobenius, skalar): $f(w,h)=\tfrac12(1-wh)^2$. U $(0,0)$: $\partial_wf=-h(1-wh)=0$, $\partial_hf=0$; KKT ispunjen. Ali $f(t,t)=\tfrac12(1-t^2)^2<\tfrac12$ za $0<t<\sqrt2$. To je sedlo: pad se vidi tek kad mijenjamo \emph{oba} faktora.
+
+\textbf{Za KL $(0,0)$ uopće nije dopuštena točka:} $V=0$ uz $A>0$ daje $\D=\infty$. Domena KL-a je drukčija (otvorena kod $v_{ij}=0$ za $a_{ij}>0$).
+
+\subsection{Mjera udaljenosti od KKT točke}
+Za $x\ge0$ vrijedi \textbf{$\min(x,g)=0$ po elementima $\iff$ $g\ge0$ i $xg=0$}. (Ako je $x>0$, minimum je 0 točno kad $g=0$; ako je $x=0$, točno kad $g\ge0$.) Zato mjerimo
+\[
+r_W=\norm{\min(W,\nabla_Wf)}_F,\qquad r_H=\Bigl(\sum_b\norm{\min(H_b,\nabla_{H_b}f)}_F^2\Bigr)^{1/2}.
+\]
+\textbf{Veza s projiciranim gradijentom:} $\min(x,g)=x-\max(0,x-g)=x-P_+(x-g)$, tj. to je pomak koji bi napravio projicirani gradijentni korak duljine 1. Nula pomaka = nepomična točka projiciranog gradijenta = KKT.
+
+\checkq{$h_k=0$, $\partial_kf=-0{,}2$: je li KKT ispunjen? (\emph{Ne;} povećaj $h_k$.) Zašto KKT za (P$_H$) daje globalni minimum, a za (P) ni lokalni?}
+\src{vlastiti izvod; L1, odj. 3.1.1; L4, odj. 3.1}
+
+\section{Multiplikativna pravila: izvod iz gradijentnog koraka}\label{sec:mu}
+
+\subsection{Trik: rastavi gradijent na pozitivni i negativni dio}
+\[
+\nabla_H\KL=\underbrace{W^T\one}_{G^+\ge0}-\underbrace{W^T(A\oslash WH)}_{G^-\ge0}.
+\]
+Gradijentni korak s koracima po elementu: $h_{kj}\leftarrow h_{kj}-\eta_{kj}\,(G^+_{kj}-G^-_{kj})$. Izaberi
+\[
+\eta_{kj}=\frac{h_{kj}}{G^+_{kj}}\quad\Rightarrow\quad
+h_{kj}\leftarrow h_{kj}-h_{kj}+h_{kj}\frac{G^-_{kj}}{G^+_{kj}}=h_{kj}\,\frac{G^-_{kj}}{G^+_{kj}}.
+\]
+Za Frobenius: $G^+=W^TWH$, $G^-=W^TA$, $\eta_{kj}=h_{kj}/(W^TWH)_{kj}$.
+
+\begin{thm}[Pravila Leeja i Seunga]
+\[
+\textbf{KL:}\quad H\leftarrow H\odot\frac{W^T(A\oslash WH)}{W^T\one},\qquad
+W\leftarrow W\odot\frac{(A\oslash WH)H^T}{\one H^T}.
+\]
+\[
+\textbf{Frobenius:}\quad H\leftarrow H\odot\frac{W^TA}{W^TWH},\qquad
+W\leftarrow W\odot\frac{AH^T}{WHH^T}.
+\]
+Razlomci po elementima. U koraku po $W$ koristi se \emph{novi} $H$ (i nova rekonstrukcija). Za KL je nazivnik po $H$ samo zbroj stupca $(W^T\one)_{kj}=\sum_iw_{ik}$; po $W$ zbroj retka $\sum_jh_{kj}$.
+\end{thm}
+
+\begin{care}
+Ovaj izvod daje \emph{oblik} pravila, a ne dokaz da cilj pada. Proizvoljan rastav $\nabla=G^+-G^-$ ne jamči ništa. Jamstvo dolazi iz pomoćne funkcije (§\ref{sec:proof}).
+\end{care}
+
+\subsection{Kako čitati KL pravilo}
+\begin{intu}
+Omjer $a_{ij}/v_{ij}$ kaže koliko je model u binu $i$ okvira $j$ preslab ($>1$) ili prejak ($<1$). Brojnik $\sum_iw_{ik}a_{ij}/v_{ij}$ je taj omjer \emph{gledan kroz predložak $k$}: prosjek omjera po binovima, ponderiran time koliko predložak $k$ ima energije u kojem binu. Ako je model tamo gdje je predložak $k$ jak u prosjeku preslab, $h_{kj}$ raste; ako je prejak, pada. Uz normirani $W$ ($\sum_iw_{ik}=1$) nazivnik je 1 i pravilo je doslovno „pomnoži težinskim prosjekom omjera”.
+\end{intu}
+
+\subsection{Svojstva (sva iz oblika pravila)}
+\begin{enumerate}
+\item \textbf{Nenegativnost se čuva:} nenegativno puta nenegativan omjer.
+\item \textbf{Nule ostaju nule:} $0\cdot(\cdot)=0$. To je \emph{temelj maske} u C3 i istodobno slabost (zaključavanje nule, §\ref{sec:limits}).
+\item \textbf{Nepomične točke:} ako je $h_{kj}>0$ i $h_{kj}$ se ne mijenja, onda $G^-_{kj}=G^+_{kj}$, tj. $\partial f/\partial h_{kj}=0$. Ako je $h_{kj}=0$, točka je nepomična bez obzira na predznak gradijenta. Zato nepomična točka pravila \emph{nije nužno} KKT točka.
+\item \textbf{Nema parametra koraka}, a ni projekcije.
+\end{enumerate}
+
+\checkq{Izvedi Frobeniusovo pravilo po $W$ istim trikom. Koliki je korak $\eta_{ik}$? (\emph{Odgovor:} $w_{ik}/(WHH^T)_{ik}$.)}
+\src{L3, odj. 4--5; L1, odj. 3.1.2}
+
+\section{Glavni dokaz: KL cilj ne raste}\label{sec:proof}
+
+\subsection{Princip pomoćne funkcije (majoriziraj pa minimiziraj)}
+\begin{thm}[Lema 1 iz L3]
+Neka je $G(h,\tilde h)\ge F(h)$ za sve $h$ i $G(h,h)=F(h)$. Ako je $h^+=\argmin_hG(h,\tilde h)$, onda $F(h^+)\le F(\tilde h)$.
+\end{thm}
+\textit{Dokaz} (jedan redak, znaj ga napamet):
+\[
+\boxed{F(h^+)\ \le\ G(h^+,\tilde h)\ \le\ G(\tilde h,\tilde h)\ =\ F(\tilde h).}
+\]
+Prva nejednakost: $G$ je iznad $F$. Druga: $h^+$ minimizira $G(\cdot,\tilde h)$, pa nije lošiji od $\tilde h$. Jednakost: $G$ dodiruje $F$ u $\tilde h$. \qed
+
+\begin{center}
+\begin{tikzpicture}[x=1.05cm,y=1.05cm]
+\draw[-{Stealth},line width=.5pt] (0,0)--(8.2,0) node[right,font=\small]{$h$};
+\draw[-{Stealth},line width=.5pt] (0,0)--(0,4.2);
+\draw[domain=0.3:7.8,smooth,line width=1.1pt,color=ink,samples=60] plot (\x,{0.1*(\x-5)^2+1});
+\draw[domain=0.3:4.6,smooth,line width=1.1pt,color=tB,dashed,samples=60] plot (\x,{0.1*(\x-5)^2+1+0.25*(\x-1.5)^2});
+\node[color=ink,font=\small] at (7.45,2.25) {$F(h)$};
+\node[color=tB,font=\small] at (3.95,3.65) {$G(h,\tilde h)$};
+\fill[color=ink] (1.5,2.225) circle (1.6pt);
+\draw[dotted] (1.5,0)--(1.5,2.225); \node[below,font=\small] at (1.5,0) {$\tilde h$};
+\fill[color=tB] (2.5,1.875) circle (1.6pt);
+\fill[color=ink] (2.5,1.625) circle (1.6pt);
+\draw[dotted] (2.5,0)--(2.5,1.875); \node[below,font=\small] at (2.5,0) {$h^+$};
+\draw[dotted] (5,0)--(5,1); \node[below,font=\small] at (5,0) {$h^*$};
+\end{tikzpicture}
+
+{\footnotesize Pomoćna funkcija leži iznad cilja i dodiruje ga u staroj točki $\tilde h$. Njezin minimum $h^+$ ne može biti gori od $\tilde h$. Ilustracija, ne stvarni podaci.}
+\end{center}
+
+\begin{intu}
+Ne znamo minimizirati $F$ izravno, pa ga zamijenimo funkcijom koju znamo minimizirati, a koja ga nigdje ne podcjenjuje. Spuštanje po $G$ zato vuče i $F$ dolje. To je općeniti MM princip (\emph{majorize--minimize}), isti kao kod EM algoritma.
+\end{intu}
+
+\subsection{Gradnja majorante za KL (Lema 3 iz L3)}
+Radimo s jednim stupcem $a$ (okvir) i njegovim $h$, uz fiksni $W$. Stupci od $H$ su međusobno neovisni u (P$_H$), pa to pokriva cijeli $H$:
+\[
+F(h)=\sum_i\Bigl[a_i\log a_i-a_i+\sum_kw_{ik}h_k-a_i\log\sum_kw_{ik}h_k\Bigr].
+\]
+Jedini „teški” član je $-\log$ \emph{zbroja}. Linearni dio $\sum_kw_{ik}h_k$ je lagan.
+
+\textbf{Pretpostavke:} $\tilde h_k>0$ na slobodnim koordinatama, $W$ bez nul-stupca na njima, $\tilde v_i=(W\tilde h)_i>0$ kad je $a_i>0$ (konačan početni cilj). Definiraj težine
+\[
+q_{ik}=\frac{w_{ik}\tilde h_k}{\tilde v_i}\ \ge0,\qquad \sum_kq_{ik}=1.
+\]
+$q_{ik}$ je \emph{udio komponente $k$ u rekonstrukciji bina $i$} u staroj točki.
+
+\textbf{Jensen.} $-\log$ je konveksna, pa za konveksnu kombinaciju s težinama $q_{ik}$:
+\[
+-\log\sum_kw_{ik}h_k=-\log\sum_kq_{ik}\frac{w_{ik}h_k}{q_{ik}}\ \le\ -\sum_kq_{ik}\log\frac{w_{ik}h_k}{q_{ik}}.
+\]
+(Zbroj ide po $k$ s $q_{ik}>0$.) Definiraj
+\[
+G(h,\tilde h)=\sum_i\Bigl[a_i\log a_i-a_i+\sum_kw_{ik}h_k-a_i\sum_kq_{ik}\Bigl(\log(w_{ik}h_k)-\log q_{ik}\Bigr)\Bigr].
+\]
+\begin{itemize}
+\item $G(h,\tilde h)\ge F(h)$: zbog Jensena (član po član, uz $a_i\ge0$).
+\item $G(\tilde h,\tilde h)=F(\tilde h)$: u $h=\tilde h$ je $w_{ik}\tilde h_k/q_{ik}=\tilde v_i$ za svaki $k$, pa desna strana postaje $-\sum_kq_{ik}\log\tilde v_i=-\log\tilde v_i$.
+\end{itemize}
+
+\textbf{Minimizacija $G$.} $G$ je \emph{odvojiva} po $h_k$ i konveksna (zbroj linearnog i $-\log$). Po $h_k$ ovisi samo
+\[
+c_kh_k-b_k\log h_k,\qquad c_k=\sum_iw_{ik},\quad b_k=\sum_ia_iq_{ik}.
+\]
+Derivacija $c_k-b_k/h_k=0$ daje $h_k^+=b_k/c_k$ (za $b_k=0$ minimum je u $h_k^+=0$). Uvrsti $q$:
+\[
+h_k^+=\frac{\sum_ia_i\,w_{ik}\tilde h_k/\tilde v_i}{\sum_iw_{ik}}=\tilde h_k\,\frac{\sum_iw_{ik}\,a_i/\tilde v_i}{\sum_iw_{ik}}.
+\]
+\textbf{To je točno KL pravilo po $H$.} Lema 1 sada daje $F(h^+)\le F(\tilde h)$.
+
+\begin{thm}[Teorem 2 iz L3, kako ga mi formuliramo]
+Uz gornje pretpostavke i u točnoj aritmetici, KL pravilo po $H$ (uz fiksni $W$) i KL pravilo po $W$ (uz fiksni $H$) ne povećavaju $\D(A\|WH)$. Izmjenični koraci zato daju nerastući niz vrijednosti cilja.
+\end{thm}
+
+\textbf{Korak po $W$:} transponiraj. $A^T\approx H^TW^T$, pa redak $W_{i:}$ igra ulogu $h$, a $H^T$ ulogu „$W$”. Isti dokaz, nazivnik $\sum_jh_{kj}$.
+
+\textbf{Blokovi:} $\sum_b\D(A_b\|WH_b)$ je zbroj; po $H_b$ blokovi su neovisni, a po $W$ se majorante blokova zbrajaju, pa brojnik i nazivnik pravila za $W$ postaju zbrojevi po $b$.
+
+\textbf{Normalizacija ne smeta:} $(WD)(D^{-1}H)=WH$, cilj je isti, a dokaz vrijedi iz \emph{bilo koje} dopuštene točke.
+
+\textbf{Maska ne smeta:} zabranjene koordinate su fiksne nule i isključimo ih iz slobodnih; dokaz vrijedi za ograničeni problem na dopuštenom nosaču.
+
+\begin{say}
+„Jensenovom nejednakošću za konveksni $-\log$, s težinama koje su udjeli komponenata u staroj rekonstrukciji, gradimo funkciju koja leži iznad cilja i dodiruje ga u staroj točki. Ona je odvojiva, pa je minimiziramo u zatvorenom obliku, i minimum je točno multiplikativno pravilo. Iz lanca $F(h^+)\le G(h^+,\tilde h)\le G(\tilde h,\tilde h)=F(\tilde h)$ slijedi nerast.”
+\end{say}
+\checkq{Napiši $q_{ik}$ i provjeri $\sum_kq_{ik}=1$. Zašto je ključno da je $-\log$ konveksna? Što bi se dogodilo da je neki $\tilde h_k=0$? (\emph{Ostaje 0; isključimo ga iz slobodnih koordinata.})}
+\src{L3, odj. 6, lema 1, lema 3, teorem 2; vlastita razrada rubnih slučajeva}
+
+\section{Frobenius: ista ideja, kvadratna majoranta}\label{sec:frob}
+
+Referentna metoda; na obrani dovoljna je skica, ali znaj ključni korak. Jedan stupac, $F(h)=\tfrac12\norm{a-Wh}^2$, $B=W^TW$. Točan Taylor (kvadratna funkcija):
+\[
+F(h)=F(\tilde h)+(h-\tilde h)^T\nabla F(\tilde h)+\tfrac12(h-\tilde h)^TB(h-\tilde h).
+\]
+Zamijeni $B$ dijagonalnom $K=\diag\bigl((B\tilde h)_k/\tilde h_k\bigr)$:
+\[
+G(h,\tilde h)=F(\tilde h)+(h-\tilde h)^T\nabla F(\tilde h)+\tfrac12(h-\tilde h)^TK(h-\tilde h).
+\]
+$G(\tilde h,\tilde h)=F(\tilde h)$ očito. $G\ge F$ $\iff$ $K-B\succeq0$, a to slijedi iz identiteta
+\[
+z^T(K-B)z=\frac12\sum_{k,\ell}B_{k\ell}\tilde h_k\tilde h_\ell\Bigl(\frac{z_k}{\tilde h_k}-\frac{z_\ell}{\tilde h_\ell}\Bigr)^2\ge0,
+\]
+jer je $B_{k\ell}=\sum_iw_{ik}w_{i\ell}\ge0$ (\textbf{ovdje treba nenegativnost $W$}). Iz $\nabla_hG=0$:
+\[
+h^+=\tilde h-K^{-1}\nabla F(\tilde h)=\tilde h\odot\frac{W^Ta}{W^TW\tilde h}.
+\]
+\begin{intu}
+Dijagonalna majoranta odvaja koordinate, pa je minimum u zatvorenom obliku. $K$ je „zakrivljenost” dovoljno velika da parabola bude iznad stvarne funkcije u svim smjerovima.
+\end{intu}
+\src{L3, odj. 6, lema 2, teorem 1}
+
+\section{Ručni primjer (isti je u testu \texorpdfstring{\texttt{test\_nmf}}{test\_nmf})}\label{sec:example}
+
+\[
+A=\begin{pmatrix}1&3\\2&4\end{pmatrix},\quad
+W_0=\begin{pmatrix}1&1\\1&2\end{pmatrix},\quad
+H_0=\begin{pmatrix}1&1\\1&1\end{pmatrix},\quad \varepsilon=0,\ \text{bez normalizacije}.
+\]
+\textbf{Rekonstrukcija i omjer:}
+\[
+V_0=W_0H_0=\begin{pmatrix}2&2\\3&3\end{pmatrix},\qquad
+A\oslash V_0=\begin{pmatrix}1/2&3/2\\2/3&4/3\end{pmatrix}.
+\]
+\textbf{Brojnik i nazivnik koraka po $H$:}
+\[
+W_0^T(A\oslash V_0)=\begin{pmatrix}7/6&17/6\\11/6&25/6\end{pmatrix},\qquad
+W_0^T\one=\begin{pmatrix}2&2\\3&3\end{pmatrix}.
+\]
+\textbf{Novi $H$:}
+\[
+H_1=H_0\odot\frac{W_0^T(A\oslash V_0)}{W_0^T\one}=\begin{pmatrix}7/12&17/12\\11/18&25/18\end{pmatrix},\qquad
+W_0H_1=\begin{pmatrix}43/36&101/36\\65/36&151/36\end{pmatrix}.
+\]
+\textbf{Korak po $W$} (s novim $H_1$; oba retka $H_1$ imaju zbroj 2):
+\[
+W_1=\begin{pmatrix}4350/4343&4336/4343\\9801/9815&19644/9815\end{pmatrix}.
+\]
+\textbf{Cilj:} $\D(A\|V_0)\approx0{,}8630\ \to\ \D(A\|W_0H_1)\approx0{,}03804\ \to\ \D(A\|W_1H_1)\approx0{,}03803$. Pada u oba koraka, kako dokaz kaže.
+
+\begin{care}
+Ovdje $W$ nije normiran pa nazivnik nije 1. Test u kodu uspoređuje točno ove razlomke (uz $\varepsilon=0$ i isključenu normalizaciju): neovisan ručni račun, a ne prepisana implementacija.
+\end{care}
+\checkq{Ponovi korak po $H$ na praznom papiru. Zašto se oba elementa prvog stupca $H$ smanje? (\emph{Model je u prvom stupcu prejak u binu 1, omjer $1/2$.})}
+
+\section{Što je dokazano, a što nije}\label{sec:limits}
+
+\begin{tabularx}{\linewidth}{@{}p{.36\linewidth}Y@{}}
+\toprule
+Tvrdnja & Status\\\midrule
+Cilj ne raste & \textbf{Dokazano} (L3), točna aritmetika, pretpostavke iz §\ref{sec:proof}.\\
+Vrijednosti cilja konvergiraju & \textbf{Da}: nerastući niz omeđen odozdo nulom.\\
+Faktori konvergiraju & \textbf{Ne slijedi.} Npr. skaliranje može „klizati”; normalizacija to ublažava.\\
+Granica je KKT točka & \textbf{Ne slijedi općenito.} L4 (odj. 3.1) upozorava da L3 to nije dokazao. Rub i zaključane nule traže dodatnu analizu.\\
+Lokalni/globalni minimum (P) & \textbf{Ne.} (P) je nekonveksan; ni KKT nije dovoljan.\\
+Za (P$_H$): KKT $\Rightarrow$ globalni min. & \textbf{Da}, ali MU ga ne mora dosegnuti u konačno koraka.\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Protuprimjer: zaključavanje nule (čak i u konveksnom \texorpdfstring{(P$_H$)}{(PH)})}
+$W=\begin{pmatrix}1&1\\1&0\end{pmatrix}$, $a=\begin{pmatrix}2\\1\end{pmatrix}$, $h^0=\begin{pmatrix}1\\0\end{pmatrix}$. Točno rješenje postoji: $h^*=(1,1)^T$, $Wh^*=a$, $\D=0$.
+
+$Wh^0=(1,1)^T$, $a\oslash Wh^0=(2,1)^T$, $W^T(\cdot)=(3,2)^T$, $W^T\one=(2,1)^T$, pa $h^1=(3/2,\,0)^T$. Zatim $Wh^1=(3/2,3/2)^T$, $a\oslash Wh^1=(4/3,2/3)^T$, $W^T(\cdot)=(2,4/3)^T$, omjer prve koordinate $2/2=1$: \textbf{točka je nepomična}.
+
+Ali $\D=\log(32/27)\approx0{,}170>0$ i
+\[
+\frac{\partial F}{\partial h_2}=\sum_iw_{i2}\Bigl(1-\frac{a_i}{v_i}\Bigr)=1\cdot\Bigl(1-\frac43\Bigr)=-\frac13<0.
+\]
+Na rubu $h_2=0$ KKT traži $\ge0$, pa \textbf{to nije KKT točka}. Povećati $h_2$ bi pomoglo, ali pravilo računa $0\cdot(\text{omjer})=0$.
+
+\textbf{Posljedice za praksu:} (1) inicijaliziramo strogo pozitivno ($U(0{,}5;1{,}5)$ bez nadzora; jedinice za dostupne tonove u transkripciji); (2) kod maske je nula \emph{namjerna}, pa tada mjerimo stacionarnost ograničenog problema; (3) elementi mogu \emph{težiti} nuli i postati subnormalni (B5), ali ih pravilo ne postavlja točno na nulu.
+
+\textbf{Uvjetni pozitivni rezultat:} ako iterati konvergiraju i granica je strogo pozitivna na slobodnim koordinatama (nazivnici pozitivni, rekonstrukcija u domeni), neprekidnost daje da su omjeri u granici 1, tj. gradijent na slobodnim koordinatama je 0. To ne pokriva rubne granice.
+
+\begin{say}
+„Dokazujem nerast cilja i time konvergenciju njegovih vrijednosti. Ne tvrdim konvergenciju faktora, KKT točku ni minimum. Zato u eksperimentima odvojeno mjerim udaljenost od stacionarnosti.”
+\end{say}
+\checkq{Zašto „$H$ se prestao mijenjati” ne znači „$H$ je optimalan”? Pokaži na primjeru.}
+\src{L3 nakon leme 1; L4, odj. 3.1; L1, odj. 3.1.2; primjer vlastiti}
+
+\section{Implementacija: \texorpdfstring{\texttt{gitara.nmf.fit}}{gitara.nmf.fit}}\label{sec:code}
+
+\begin{verbatim}
+fit(blocks, W0, H0s, *, objective="kl", update_W=True, update_H=True,
+    max_iter=200, tol=1e-4, eps=1e-12, normalize=True) -> NMFResult
+\end{verbatim}
+\texttt{NMFResult}: \texttt{W}, \texttt{Hs}, \texttt{objective} (povijest, s početnom vrijednošću), \texttt{n\_iter}, \texttt{stop\_reason} (\texttt{"tol"}, \texttt{"max\_iter"}, \texttt{"zero\_objective"}), \texttt{inactive}.
+
+\textbf{Tri načina uporabe iste funkcije:} bez nadzora (oba faktora), učenje s maskom (oba faktora, $H_0=M$), transkripcija (\texttt{update\_W=False}).
+
+\subsection{Jedna iteracija}
+\begin{enumerate}
+\item ažuriraj sve slobodne $H_b$ uz isti $W$;
+\item ažuriraj $W$ uz \emph{nove} $H_b$ (brojnik i nazivnik zbrajaju se po blokovima);
+\item ako se ažuriraju oba faktora: normiraj stupce $W$ na $\ell_1$-normu 1 i istim faktorima pomnoži retke $H_b$ (nul-stupac: skala 1);
+\item izračunaj stvarni cilj na $WH_b$ i provjeri zaustavljanje.
+\end{enumerate}
+
+\subsection{Nule i \texorpdfstring{$\varepsilon$}{epsilon}: tri različite nule}
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+Nula u\ldots & Što kod radi\\\midrule
+podatku, $a_{ij}=0$ & omjer $a_{ij}/v_{ij}$ postavlja na 0; KL član je $v_{ij}$\\
+rekonstrukciji, $v_{ij}=0$ uz $a_{ij}>0$ & KL je $+\infty$: \texttt{FloatingPointError}, \emph{bez} prešutnog popravka\\
+faktoru, $h_{kj}=0$ & ostaje 0; isto vrijedi za omjer 0/0 (faktor 1)\\
+\bottomrule
+\end{tabularx}
+
+$\varepsilon=10^{-12}$ je \textbf{donja granica djelitelja}: $\max(d,\varepsilon)$, a ne $d+\varepsilon$. Uz $\varepsilon>0$ pravilo više nije doslovno ono iz dokaza, pa se teorem ne prenosi automatski. U B5 su povijesti za $\varepsilon\in\{0,10^{-9},10^{-12}\}$ bile \textbf{jednake bit po bit}, dakle granica nikad nije bila aktivna. Cilj se uvijek računa na stvarnom $WH$, ne na $WH+\varepsilon$.
+
+\textbf{Stabilan izračun KL-a:} blizu $a=v$ izraz $a\log(a/v)-a+v$ gubi znamenke (razlika bliskih brojeva). Kod piše $d=v\,\psi(1+t)$, $t=(a-v)/v$, $\psi(1+t)=(1+t)\log(1+t)-t$ preko \texttt{log1p}, a za $|t|<10^{-4}$ Taylor $t^2(\tfrac12-\tfrac t6+\tfrac{t^2}{12})$. Sve je u \texttt{float64}.
+
+\subsection{Zaustavljanje}
+\[
+\rho_t=\frac{f_{t-1}-f_t}{f_{t-1}},\qquad\text{stani ako je }0\le\rho_t<\texttt{tol},\ \text{ili }f_t=0,\ \text{ili }t=\texttt{max\_iter}.
+\]
+\texttt{tol=0} isključuje provjeru. \textbf{Mali relativni pad nije blizina optimuma}: algoritam može privremeno usporiti (B5: bez nadzora $\rho_t$ nije monoton). Eventualni rast se čuva u povijesti i ne skriva.
+
+\subsection{Složenost i memorija}
+Dominantni trošak KL iteracije su umnošci $WH_b$, $W^T(\cdot)$, $(\cdot)H_b^T$: $O(mr\sum_bn_b)$, plus operacije po elementima na $m\times n_b$ (dijeljenje, a za cilj i logaritam). Frobenius koristi Gramove matrice $W^TW$ ($r\times r$) i $\sum_bH_bH_b^T$, pa izbjegava omjer po elementima. Blokovi se obrađuju jedan po jedan: privremena memorija $O(m\max_bn_b)$, a matrica svih snimki ($\approx500\times390\,000$) se nikad ne spaja.
+
+\subsection{Testovi (\texttt{tests/test\_nmf.py})}
+Provjeravaju \emph{svojstva}, ne prepisuju kod: točna faktorizacija ranga 2 daje cilj blizu 0 (bez zahtjeva da faktori budu jednaki, zbog nejedinstvenosti); cilj ne raste na slučajnim podacima; izlazi konačni i nenegativni; nule ostaju nule; ručni primjer iz §\ref{sec:example}; normalizacija ne mijenja $WH$ ni cilj; \texttt{update\_W=False} ne dira $W$; dva bloka = jedan spojeni; nevaljani ulazi daju \texttt{ValueError}; $\D(A\|A)=0$ i $0\log0$; gradijenti prema središnjim razlikama.
+
+\subsection{Zapis podrijetla (B3, \texttt{gitara.provenance})}
+Svako pokretanje dobiva mapu u \texttt{results/runs/} s \texttt{run.json}: identifikator, naredba, konfiguracija, git commit i diff necommitiranih promjena, verzije Pythona i paketa, broj BLAS dretvi, MD5 manifesta podataka, sjemena, status (\texttt{running}/\texttt{ok}/\texttt{failed}). Postojeća mapa se ne prepisuje. Zato svaka brojka u seminaru ima identifikator pokretanja.
+
+\checkq{Razlikuj nulu u podatku, rekonstrukciji i faktoru. Zašto $\max(d,\varepsilon)$, a ne $d+\varepsilon$? (\emph{Za pozitivne djelitelje pravilo ostaje točno izvorno.})}
+\src{\texttt{src/gitara/nmf.py}, \texttt{src/gitara/provenance.py}, \texttt{tests/test\_nmf.py}; metodologija, odj. 2.2}
+
+\section{Mjera stacionarnosti i uravnoteženje}\label{sec:station}
+$r_W$ i $r_H$ iz §\ref{sec:kkt} \textbf{nisu invarijantne na skaliranje}: $(WD,D^{-1}H)$ daje isti $WH$, ali drugi gradijent ($\nabla_{WD}=\nabla_W D^{-1}$, $\nabla_{D^{-1}H}=D\nabla_H$). Primjer: jako mali $W$ automatski daje mali $\min(W,\nabla_Wf)$.
+
+\textbf{Rješenje u kodu (\texttt{stationarity}, \texttt{balance=True}):} za komponentu $k$ s $u_k=\norm{W_{:k}}_2>0$ i $v_k=(\sum_b\norm{H_{b,k:}}_2^2)^{1/2}>0$ uzmi $d_k=\sqrt{v_k/u_k}$, pa $W_{:k}\leftarrow d_kW_{:k}$, $H_{b,k:}\leftarrow H_{b,k:}/d_k$. Tada obje imaju normu $\sqrt{u_kv_k}$, a taj predstavnik je isti za svaki početni $D$. Mjerimo na njemu i dijelimo s $\norm{A}_F$.
+
+\begin{care}
+Zato je ranije pokretanje stacionarnosti uz $\ell_1$-normalizaciju iz \texttt{fit} (\texttt{28d39b}) odbačeno (\#50): brojke su ovisile o proizvoljnom skaliranju.
+\end{care}
+
+\section{Eksperiment B5: ponaša li se algoritam kako teorija kaže?}\label{sec:b5}
+
+\textbf{Pokretanje} \texttt{20261126T081632Z-convergence-f0a504}, commit \texttt{df7d34b}, čisto stablo, jedna BLAS dretva. Učitani samo gitaristi 0--4 (gitarist 5 nije ni učitan). Tri postavke $\times$ dva cilja $\times$ tri $\varepsilon$ $\times$ tri sjemena $=$ \textbf{54 pokretanja}, sva s \texttt{tol=0}, pa se iz jedne povijesti vidi gdje bi stao bilo koji \texttt{tol}.
+\begin{itemize}
+\item \textbf{Bez nadzora:} \texttt{00\_BN1-129-Eb\_comp} ($511\times962$), $r=49$, $W_0,H_0\sim U(0{,}5;1{,}5)$, 2000 iteracija.
+\item \textbf{S maskom:} 20 snimki gitarista 0--4 (26\,438 okvira), 38 označenih tonova + pozadina, 11 tonova nul-stupac; 200 iteracija. Zamjena za C3, ne konačna metoda.
+\item \textbf{Transkripcija:} ista snimka (nije u uzorku za učenje), $W$ iz učenja s maskom, ažurira se samo $H$, 1000 iteracija.
+\end{itemize}
+
+\subsection{Opažanja (empirija, ne teoremi)}
+\begin{enumerate}
+\item \textbf{Ni u jednom od 54 pokretanja cilj nije porastao.} U skladu s teoremom; nije dokaz.
+\item \textbf{$\varepsilon$ nije promijenio nijedan bit} povijesti. Zaštita ovdje nije bila aktivna; što radi kad je nazivnik nula pokrivaju sintetički testovi.
+\item \textbf{Iteracija kad relativni pad prvi put padne ispod \texttt{tol}} (u zagradi: koliko je cilj tada iznad zadnje vrijednosti):
+
+\begin{tabularx}{\linewidth}{@{}llYYY@{}}
+\toprule
+Postavka & Cilj & $10^{-3}$ & $10^{-4}$ & $10^{-5}$\\\midrule
+Bez nadzora & KL & 117--132 & 481--588 (2,8--5,0\,\%) & 1545, 1879, $>2000$\\
+Bez nadzora & Frob. & 259--297 & 1499--1953 (0,4--5,3\,\%) & $>2000$\\
+S maskom & KL & 15 & 27--29 (0,12--0,22\,\%) & 58--95\\
+S maskom & Frob. & 30--34 & 68--73 (0,34\,\%) & 165--171\\
+Transkripcija & KL & 23 & 46 (0,17\,\%) & 88\\
+Transkripcija & Frob. & 35 & 84--86 (0,52--0,55\,\%) & 210--217\\
+\bottomrule
+\end{tabularx}
+
+\textbf{Kako čitati:} maska i fiksni $W$ jako ubrzavaju konvergenciju (problem je „ograničeniji”, odnosno konveksan). Bez nadzora $\rho_t$ skače, pa \texttt{tol} može stati na privremenom usporavanju. \textbf{Relativni padovi KL-a i Frobeniusa nisu u istim jedinicama}, pa se broj iteracija dvaju ciljeva ne uspoređuje izravno.
+\item \textbf{Bez nadzora sjemena završavaju različito:} KL 3109,7--3177,4, Frobenius 1114,0--1125,4 nakon 2000 iteracija. U skladu s nekonveksnošću (nije dokaz različitih lokalnih minimuma). S maskom razlike najviše 0,03\,\% (KL) i 0,12\,\% (Frob.).
+\item \textbf{Vrijeme po iteraciji} (okvirno, računalo nije bilo izolirano):
+
+\begin{tabularx}{.7\linewidth}{@{}lYY@{}}
+\toprule
+Postavka & KL & Frobenius\\\midrule
+Bez nadzora & 23,1 ms & 14,3 ms\\
+S maskom (20 snimki) & 613 ms & 120 ms\\
+Transkripcija & 18,3 ms & 4,6 ms\\
+\bottomrule
+\end{tabularx}
+
+Izračun KL \emph{cilja} (logaritmi po elementima) nosi 58--80\,\% vremena KL iteracije. Linearna procjena za cijeli fold ($\approx390\,000$ okvira): $\approx9$ s po KL iteraciji s maskom.
+\item \textbf{Subnormalni brojevi:} pravila elemente vuku prema nuli, ali ne na nulu. Elementi ispod $\approx2{,}2\cdot10^{-308}$ postaju subnormalni i račun s njima je spor; zato je zadnja iteracija Frobeniusa bez nadzora 46 ms umjesto 14 ms (886--1049 od 25\,039 elemenata $W$ subnormalno). Lijep primjer veze teorije (nule se ne dosežu) i numerike.
+\item Memorija: \texttt{fit} je dodatno zauzeo najviše 73 MiB (s maskom, 103 MiB podataka).
+\end{enumerate}
+
+\textbf{Prijedlog za Z2 (prijedlog, ne odluka):} učenje \texttt{tol}$=10^{-4}$, \texttt{max\_iter}$=200$; transkripcija \texttt{tol}$=10^{-5}$, \texttt{max\_iter}$=500$; $\varepsilon=10^{-12}$.
+
+\begin{center}
+\includegraphics[width=.92\linewidth,height=.33\textheight,keepaspectratio]{results/convergence/unsupervised.png}
+
+{\footnotesize B5, bez nadzora. Lijevo cilj (log-skala), desno relativni pad s linijama tolerancija. Tri $\varepsilon$ se preklapaju.}
+\end{center}
+
+\begin{say}[Što reći uz graf]
+„Lijevo je vrijednost cilja, desno relativni pad. Krivulje za tri vrijednosti $\varepsilon$ su iste. Cilj ni u jednom pokretanju ne raste, kako dokaz kaže. Relativni pad nije monoton, pa tolerancija od $10^{-4}$ ne znači da smo blizu optimuma; to posebno provjeravam mjerom stacionarnosti u B6.”
+\end{say}
+\src{\path{results/convergence/}, metodologija odj. 2.3, plan B5}
+
+\section{Eksperiment B6: nejedinstvenost i stabilnost}\label{sec:b6}
+
+\subsection{Bez nadzora: teorija nejedinstvenosti, uživo}
+\textbf{Pokretanje} \texttt{20261127T142405Z-stability-0153e3}, commit \texttt{c32cd53}; ista snimka, $r=49$, \textbf{10 sjemena}, \texttt{tol}$=10^{-4}$, najviše 2000 iteracija.
+
+\textbf{Kako uspoređujemo faktore:} zbog $(WP)(P^TH)$ i $(WD)(D^{-1}H)$ ne smijemo uspoređivati stupac $k$ s stupcem $k$. Koristimo \textbf{kosinusnu sličnost} $s(u,v)=u^Tv/(\norm u\norm v)$ (neosjetljiva na skaliranje) i \textbf{Hungarian algoritam} koji traži permutaciju s najvećim ukupnim zbrojem sličnosti (uklanja permutaciju).
+
+\begin{itemize}
+\item KL staje nakon 373--593 iteracija, Frobenius nakon 1380--2000.
+\item Srednja sličnost s prvim sjemenom: \textbf{0,05--0,15 bez sparivanja, 0,83--0,90 sa sparivanjem.} Permutacija je stvarna i velika.
+\item Ali iznad 0,99 je samo 12--20 (KL) i 9--17 (Frob.) od 49 komponenti. \textbf{Ostaju stvarne razlike}: podaci nisu točno ranga 49, pa različita sjemena daju različite približne faktorizacije.
+\item Prvo sjeme nije neobično: po svih 45 parova srednja sparena sličnost je 0,80--0,90 (KL) i 0,81--0,88 (Frob.).
+\item \textbf{Stacionarnost na kraju} (uravnoteženo, podijeljeno s $\norm A_F$): KL $r_W$ 0,09--0,21, $r_H$ 0,09--0,15; Frobenius 0,020--0,028 i 0,028--0,043. \textbf{Relativni pad ispod $10^{-4}$ ne znači blizinu KKT točke.} (KL i Frobenius opet nisu u istim jedinicama.)
+\end{itemize}
+
+\textbf{Kontrola ranog zaustavljanja} (\texttt{bc26ec}, isti počeci, \texttt{tol=0}, točno 2000 iteracija): raspon završnih vrijednosti pada s 3,3\,\% na 2,9\,\% (KL) i s 20,6\,\% na 15,0\,\% (Frob.); KL stacionarnost pada na 0,04--0,12 i 0,04--0,09. \textbf{Rano zaustavljanje objašnjava samo manji dio razlika}; sjemena i nakon 2000 iteracija završavaju u različitim točkama.
+
+\begin{center}
+\includegraphics[width=.92\linewidth,height=.25\textheight,keepaspectratio]{results/stability/stability.png}
+
+{\footnotesize B6, bez nadzora: sparene komponente poredane po sličnosti s prvim sjemenom; isprekidano = prosjek bez sparivanja.}
+\end{center}
+
+\subsection{S maskom: maska fiksira permutaciju}
+\textbf{Pokretanje} \texttt{20261127T144648Z-template\_stability-7a9d17}: 12 snimki (po jedna za svaki par gitarist $\times$ način), 6 foldova, 3 sjemena. Predložak tona $k$ uspoređujemo izravno s predloškom tona $k$, jer maska daje značenje indeksu.
+\begin{itemize}
+\item \textbf{Kroz sjemena:} medijan sličnosti po tonu 1,0 (najmanji 0,9995 KL, 0,989 Frob.). Maska praktički uklanja ovisnost o početku.
+\item \textbf{Kroz foldove:} medijan 0,97 (oba cilja); najniži su rijetki tonovi (MIDI 71 kod KL-a 0,70; MIDI 40 kod Frob. 0,60).
+\item \textbf{Ograničenje:} svaki fold uči na 10 snimki, a \textbf{svaka dva folda dijele 8 od 10}. Visoka sličnost zato nije neovisna potvrda generalizacije. Ništa odavde ne služi za izbor parametara.
+\end{itemize}
+
+\begin{center}
+\includegraphics[width=.9\linewidth,height=.24\textheight,keepaspectratio]{results/template_stability/template_stability.png}
+
+{\footnotesize B6, maskirani predlošci: sličnost po tonu kroz sjemena i kroz (preklopljene) foldove.}
+\end{center}
+
+\begin{say}
+„Bez nadzora sjemena daju različite faktore: sparivanje po permutaciji podiže sličnost s oko 0,1 na oko 0,85, ali razlike ostaju i nakon 2000 iteracija, a mjera stacionarnosti pokazuje da mali relativni pad nije KKT točka. S maskom su predlošci gotovo jednaki kroz sjemena, jer maska fiksira permutaciju i smanjuje slobodu. Sličnost kroz foldove je visoka, ali foldovi dijele većinu snimki, pa to nije dokaz generalizacije, a ni dobrog $F_1$.”
+\end{say}
+\src{\path{results/stability/}, \path{results/template_stability/}, plan B6}
+
+%=====================================================================
+\partbanner{ink}{Dio III. Govor, pitanja i ponavljanje}{Prvo tvoji slajdovi, zatim pitanja o tvojoj niti, zatim kratki odgovori za tuđe niti.}
+%=====================================================================
+
+\section{Tvoji slajdovi (B8): što reći}\label{sec:slides}
+
+\textbf{Slajd 1: Zašto puni problem nije lagan, a koraci jesu (40 s).} „Problem po $W$ i $H$ zajedno je nekonveksan: dvije savršene faktorizacije mogu u polovištu biti nesavršene. Ali kad fiksiramo jedan faktor, problem po drugom je konveksan. Zato izmjenjujemo korake. Pri transkripciji je $W$ fiksan, pa rješavamo samo konveksni dio.” \emph{Napiši: (P) i (P$_H$).}
+
+\textbf{Slajd 2: Gradijent i KKT (50 s).} „Derivacija člana po rekonstrukciji je $1-a/v$; lančanim pravilom dobivamo $\nabla_H=W^T(\one-A\oslash WH)$. Uz nenegativnost optimalnost ne znači nulti gradijent, nego KKT: gradijent nenegativan, a nula gdje je faktor pozitivan. Za konveksni potproblem to je dovoljno, za puni problem nije; $(0,0)$ kod Frobeniusa je sedlo.”
+
+\textbf{Slajd 3: Pravilo kao skalirani gradijentni korak (50 s).} „Gradijent rastavimo na pozitivni i negativni dio. Ako korak po elementu izaberemo kao $h/G^+$, korak postaje množenje omjerom $G^-/G^+$. Nenegativnost se čuva sama, nema parametra koraka, a nule ostaju nule, što koristimo za masku.” \emph{Napiši KL pravilo po $H$.}
+
+\textbf{Slajd 4: Pomoćna funkcija (70 s).} „Zašto cilj ne raste? Jensenovom nejednakošću za konveksni $-\log$ gradimo funkciju iznad cilja koja ga dodiruje u staroj točki. Njezin minimum je točno naše pravilo. Lanac $F(h^+)\le G(h^+,\tilde h)\le G(\tilde h,\tilde h)=F(\tilde h)$.” \emph{Pokaži sliku iz §\ref{sec:proof}.}
+
+\textbf{Slajd 5: Što je dokazano, a što opaženo (60 s).} „Dokazan je nerast, pa vrijednosti cilja konvergiraju. Nije dokazano da faktori konvergiraju ni da je granica KKT točka: nula se može zaključati. Empirijski: u 54 pokretanja cilj nije porastao, $\varepsilon$ nije promijenio ni bit, a relativni pad od $10^{-4}$ nije značio blizinu stacionarne točke.” \emph{Graf B5.}
+
+\textbf{Slajd 6: Nejedinstvenost i stabilnost (50 s).} „Bez nadzora sjemena daju različite faktore, i nakon sparivanja permutacijom. Maska fiksira značenje komponenata i predlošci postaju gotovo jednaki kroz sjemena. To je ponovljivost, a ne dokaz točne transkripcije.” \emph{Graf B6.}
+
+\section{Pitanja o tvojoj niti (odgovori ih bez gledanja)}\label{sec:qB}
+\begin{description}[style=nextline,font=\sffamily\bfseries]
+\item[B1. Izvedi gradijent KL-a po $H$.] Skalarno $\partial d/\partial v=1-a/v$; $\partial v_{ij}/\partial h_{kj}=w_{ik}$; zbroj po $i$; matrično $W^T(\one-A\oslash WH)$. Provjeri dimenziju $r\times n$.
+\item[B2. Zašto u minimumu gradijent ne mora biti nula?] Na koordinati $h_k=0$ dopušten je samo pomak gore; gradijent smije biti pozitivan. KKT: $H\ge0$, $\nabla\ge0$, $H\odot\nabla=0$.
+\item[B3. Jesu li KKT uvjeti dovoljni?] Za konveksni (P$_H$) da (dokaz iz nejednakosti tangente). Za (P) ne: $(0,0)$ za $\tfrac12(1-wh)^2$.
+\item[B4. Odakle multiplikativno pravilo?] Gradijentni korak s korakom po elementu $\eta=h/G^+$; rastav $\nabla=G^+-G^-$.
+\item[B5. Je li svaki takav rastav dobar?] Ne. Nerast vrijedi za ova konkretna pravila jer imamo pomoćnu funkciju.
+\item[B6. Dokaži nerast.] Lema 1 (lanac), Jensen s $q_{ik}=w_{ik}\tilde h_k/\tilde v_i$, minimizacija odvojive $G$ daje pravilo.
+\item[B7. Gdje u dokazu treba nenegativnost?] $q_{ik}\ge0$ i $\sum_kq_{ik}=1$ (Jensen traži konveksnu kombinaciju); $a_i\ge0$ da se nejednakost ne okrene; kod Frobeniusa $B_{k\ell}\ge0$.
+\item[B8. Što ako je neki $\tilde h_k=0$?] Ostaje nula; isključimo ga iz slobodnih koordinata. Dokaz vrijedi za ostale.
+\item[B9. Konvergira li algoritam?] Vrijednosti cilja da (nerast + omeđenost). Faktori i KKT: ne slijedi; L4 ispravlja jaču tvrdnju iz L3. Protuprimjer zaključane nule.
+\item[B10. Zašto normalizirate $W$? Kvari li to dokaz?] Uklanja proizvoljno skaliranje, daje $\sum_iw_{ik}=1$. $WH$ i cilj se ne mijenjaju, a dokaz vrijedi iz svake točke. Normalizira se samo kad se ažuriraju oba faktora.
+\item[B11. Čemu $\varepsilon$ i mijenja li teorem?] Donja granica djelitelja; s njim pravilo nije doslovno izvorno. U B5 povijesti s i bez $\varepsilon$ jednake bit po bit.
+\item[B12. Kad zaustavljate i je li to konvergencija?] Relativni pad $<$\texttt{tol}, nula ili \texttt{max\_iter}. To nije test optimalnosti; zato mjerimo $\norm{\min(X,\nabla)}$.
+\item[B13. Zašto je mjera stacionarnosti uravnotežena?] Pod $(WD,D^{-1}H)$ mjera se mijenja iako $WH$ ne; uravnoteženi predstavnik je jedinstven.
+\item[B14. Složenost?] $O(mnr)$ po iteraciji, memorija po bloku $O(m\max n_b)$. KL je skuplji zbog dijeljenja i logaritama (cilj 58--80\,\% vremena).
+\item[B15. Zašto MU, a ne HALS/ANLS/projicirani gradijent?] Dogovor ADR-0003: jednostavna pravila s dokazom nerasta, prirodno čuvanje nula za masku, ista funkcija za sva tri načina. Cijena: mogu biti spori i zaključati nule (L1, odj. 3.1). Usporedba algoritama nije dio našeg doprinosa.
+\item[B16. Što pokazuje B6 bez nadzora?] Nejedinstvenost u praksi: permutacija (0,1 $\to$ 0,85 nakon sparivanja) i stvarno različite približne faktorizacije.
+\item[B17. Dokazuje li stabilnost s maskom da metoda radi?] Ne. Mjeri ponovljivost; foldovi dijele 8/10 snimki; uspjeh se mjeri notnim $F_1$ na izostavljenom gitaristu.
+\item[B18. Zašto je transkripcija brža i glađa od učenja?] Fiksni $W$: konveksan problem, jedan blok, samo korak po $H$. U B5 relativni pad glatko opada.
+\item[B19. Zašto „nule ostaju nule” ne znači da se pojavljuju nule?] Pravilo množi pozitivnim omjerom; element može težiti nuli (subnormalni brojevi u B5), ali ga ne postavlja na nulu.
+\item[B20. Je li $H$ vjerojatnost?] Ne. Nenegativnost ne daje zbroj 1 ni kalibraciju; uz $\ell_1$-normirani $W$ je $h_{kj}$ ukupna amplituda komponente $k$ u okviru $j$.
+\end{description}
+
+\section{Pitanja iz tuđih niti (kratko, intuitivno)}\label{sec:qAC}
+\begin{description}[style=nextline,font=\sffamily\bfseries]
+\item[Zašto NMF, a ne SVD?] Tražimo nenegativne aditivne dijelove (spektri se zbrajaju, ne poništavaju). SVD je optimalan u Frobeniusu, ali s negativnim brojevima.
+\item[Zašto rang nije 6 (broj žica)?] Komponente su tonovi (49 visina, uz pozadinu 50), a ne žice.
+\item[Jesu li faktori jedinstveni?] Ne: skaliranje i permutacija, a moguće i više od toga (B6 to pokazuje).
+\item[Zašto KL, a ne kvadratna pogreška?] Relativna pogreška, tihi harmonici važniji; Poissonova motivacija. Bolju transkripciju mora pokazati usporedba $F_1$.
+\item[Je li akord zbroj spektara nota?] Kompleksni STFT da, amplitude samo približno (faze).
+\item[Što radi maska?] Zabranjuje aktivacije nota koje ne sviraju; MU čuvaju nule; komponenta $k$ dobiva značenje tona $k$.
+\item[Zašto pozadinska komponenta?] Pokriva šum i zamiranje; bez nje KL može biti beskonačan.
+\item[Kako iz $H$ dobiti note?] Normiraj jednim maksimumom, prag $\theta$, spoji uzastopne okvire, podijeli ponovni trzaj ($\delta$), odbaci kraće od $d_{\min}$.
+\item[Što je test na neviđenom gitaristu?] Njegove snimke ne sudjeluju ni u učenju $W$ ni u izboru $(\theta,\delta,d_{\min})$. Repertoar je isti, pa to nije test nove glazbe.
+\item[Zašto dva kruga provjere?] Unutarnji bira, vanjski mjeri. Izbor na testu daje optimističnu procjenu.
+\item[Zašto ne samo rekonstrukcijska pogreška?] Dobra rekonstrukcija može imati oktavne pogreške i loše granice nota.
+\item[Kako se računa $F_1$?] Sparivanje jedan na jedan (početak 50 ms, visina 50 centi), $F_1=2TP/(2TP+FP+FN)$. $TP$, $FP$ i $FN$ zbrajaju se preko snimki unutar gitarista (mikro-$F_1$), a zatim se uzima jednako ponderiran prosjek šest gitarista.
+\item[Koliki je vaš $F_1$?] „Pokretač unakrsne provjere je spojen, ali u stanju na kojem sam učio završna tablica još nije objavljena.” (Ako postoji do obrane, nauči je.)
+\end{description}
+
+\section{Probna obrana (25 minuta, bez skripte)}
+\begin{enumerate}
+\item (2 min) Nacrtaj tok snimka $\to A\to W,H\to$ note $\to F_1$; označi gdje trebaju anotacije.
+\item (3 min) Izvedi $\nabla_H\KL$ i $\nabla_W\KL$ s provjerom dimenzija.
+\item (3 min) Izvedi KKT po koordinati; protuprimjer $(0,0)$.
+\item (2 min) Izvedi KL pravilo iz gradijentnog koraka.
+\item (6 min) Cijeli dokaz nerasta: lema 1, $q_{ik}$, Jensen, minimizacija $G$.
+\item (3 min) Ručni korak po $H$ iz §\ref{sec:example}; protuprimjer zaključane nule.
+\item (3 min) B5 i B6: po jedno opažanje i jedan zaključak koji \emph{ne smiješ} izvesti.
+\item (3 min) Dva pitanja iz §\ref{sec:qAC}.
+\end{enumerate}
+Ocijeni svaku stavku 0/1/2 (ne znam / uz podsjetnik / samostalno). Stavke 2--5 moraju biti 2.
+
+\begin{care}[Rečenice koje nikad ne smiješ reći]
+„Nenegativno znači vjerojatnost.” / „Cilj ne raste, dakle našli smo minimum.” / „Mali relativni pad znači konvergenciju.” / „Moduli se točno zbrajaju.” / „Mali KL znači visok $F_1$.” / „Stabilni predlošci dokazuju generalizaciju.” / „$\varepsilon$ ne mijenja ništa nikad.”
+\end{care}
+
+\clearpage
+\section{Zadnja stranica prije obrane}\label{sec:cheat}
+\textbf{Model:} $A_{m\times n}\approx W_{m\times r}H_{r\times n}$, $v_{ij}=\sum_kw_{ik}h_{kj}$. Retci = binovi, stupci = okviri; $W$ predlošci, $H$ aktivacije. $m=511$, $r=49(+1)$.
+
+\textbf{KL:} $\D(A\|V)=\sum_{ij}(a_{ij}\log\frac{a_{ij}}{v_{ij}}-a_{ij}+v_{ij})$; $d(0\|v)=v$, $d(a\|0)=\infty$; $\D\ge0$, $=0\iff A=V$.
+
+\textbf{Gradijenti:} $\nabla_H\KL=W^T(\one-A\oslash V)$, $\nabla_W\KL=(\one-A\oslash V)H^T$; $\nabla_H\F=W^T(V-A)$, $\nabla_W\F=(V-A)H^T$.
+
+\textbf{KKT:} $X\ge0$, $\nabla_Xf\ge0$, $X\odot\nabla_Xf=0$. Dovoljno za konveksni (P$_H$), ne za (P): $(0,0)$ je sedlo. Mjera: $\norm{\min(X,\nabla_Xf)}_F$, uravnoteženo.
+
+\textbf{Pravila:} $\eta=h/G^+$ daje $h\leftarrow h\cdot G^-/G^+$.
+\[
+H\leftarrow H\odot\frac{W^T(A\oslash WH)}{W^T\one},\quad W\leftarrow W\odot\frac{(A\oslash WH)H^T}{\one H^T};
+\]
+\[
+H\leftarrow H\odot\frac{W^TA}{W^TWH},\quad W\leftarrow W\odot\frac{AH^T}{WHH^T}.
+\]
+
+\textbf{Dokaz:} $q_{ik}=\frac{w_{ik}\tilde h_k}{(W\tilde h)_i}$, $\sum_kq_{ik}=1$; Jensen za $-\log$: $G\ge F$, $G(\tilde h,\tilde h)=F(\tilde h)$; $\partial_{h_k}G=0\Rightarrow$ pravilo;
+$F(h^+)\le G(h^+,\tilde h)\le G(\tilde h,\tilde h)=F(\tilde h)$. Frobenius: $K=\diag((W^TW\tilde h)_k/\tilde h_k)\succeq W^TW$.
+
+\textbf{Granice:} dokazan nerast i konvergencija vrijednosti. Ne: faktori, KKT, minimum. Nule se zaključavaju ($W=\begin{psmallmatrix}1&1\\1&0\end{psmallmatrix}$, $a=(2,1)$, $h=(3/2,0)$, $\partial_2F=-1/3$).
+
+\textbf{Kod:} $H_b$ pa $W$ (novi $H$); $\ell_1$-normiraj $W$ i kompenziraj u $H$; $\max(d,\varepsilon)$, $\varepsilon=10^{-12}$; $A=0\Rightarrow$ omjer 0; $0/0\Rightarrow$ faktor 1; $V=0<A\Rightarrow$ greška; stop: $0\le\rho_t<$\texttt{tol}; $O(mnr)$.
+
+\textbf{B5} (\texttt{f0a504}): 54 pokretanja, nijedan rast; $\varepsilon$ bit po bit isto; bez nadzora KL 3109,7--3177,4; maska i fiksni $W$ konvergiraju u desetcima iteracija; KL iteracija skuplja (cilj 58--80\,\% vremena); subnormalni brojevi.
+
+\textbf{B6} (\texttt{0153e3}, \texttt{bc26ec}, \texttt{7a9d17}): sličnost 0,05--0,15 $\to$ 0,83--0,90 nakon Hungariana; $>0{,}99$ samo 12--20/49; stacionarnost KL 0,09--0,21 $\norm A_F$ unatoč \texttt{tol}; s maskom kroz sjemena $\approx1{,}0$, kroz foldove 0,97, ali foldovi dijele 8/10.
+
+\textbf{Projekt:} $f_s=22{,}05$ kHz, $N=2048$, $L=512$; maska $+$ pozadina; prag $\theta$, $\delta$, $d_{\min}$; 6 vanjskih foldova, unutarnji izbor; $F_1$: 50 ms, 50 centi, jedan na jedan.
+
+\textbf{Spasonosna rečenica:} „To je opažanje na navedenom uzorku; za jači zaključak trebam dokaz ili završnu evaluaciju.”
+
+\vspace{.6em}
+{\footnotesize\color{muted}
+\textbf{Izvori.} L1: N. Gillis, \emph{The Why and How of Nonnegative Matrix Factorization}, arXiv:1401.5226v2 (odj. 3.1, 3.1.1, 3.1.2, 3.1.7, 3.1.8). L3: D. D. Lee, H. S. Seung, \emph{Algorithms for Non-negative Matrix Factorization}, NIPS 2000 (odj. 3--6, leme 1--3, teoremi 1--2). L4: M. W. Berry i sur., \emph{Algorithms and Applications for Approximate Nonnegative Matrix Factorization} (odj. 3.1). GuitarSet 1.1.0, Zenodo 3371780, CC BY 4.0. Lokalno: \path{docs/plan/METHODOLOGY.md}, \path{docs/plan/podjela/}, \path{src/gitara/nmf.py}, mape \path{results/convergence}, \path{results/stability}, \path{results/template_stability}, \path{results/data_checks} (na \texttt{origin/main}).}
+
+\end{document}

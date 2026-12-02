@@ -60,6 +60,26 @@ Radni nacrt matematike za tu temu je [skripta za temu 2](skripta-gitara/skripta-
 
 ## Napomene koje treba zadržati u seminaru
 
+### Skripta za pripremu obrane (2026-11-30)
+
+[Obrana u jednom danu](../../output/pdf/obrana-jedan-dan.pdf)
+([izvor](obrana-jedan-dan.tex)) razrađuje postojeću matematiku i izvode za aktivno učenje.
+Podloga su L1 (odj. 1, 3.1.1–3.1.2, 3.1.7–3.1.8 i 3.2) i L3 (odj. 3–6, leme 1–3 i
+teoremi 1–2). Konveksnost, gradijenti, KKT, normalizacija i mali protuprimjeri izvedeni su
+u skripti; nerast se dokazuje uz navedene pretpostavke, bez jačeg jamstva minimuma.
+Brojevi B5/B6 potječu iz zapisa izvođenja, a ne iz literature. Skripta nema zabilježen
+ljudski pregled i ne mijenja stanje zajedničkoga matematičkog prolaska.
+
+Provjereni vanjski primarni izvori za podatke i definiciju metrike:
+
+- [GuitarSet 1.1.0, Zenodo 3371780](https://zenodo.org/records/3371780): izvor i licencija podataka.
+- [Službena dokumentacija mir_eval.transcription](https://mir-eval.readthedocs.io/latest/api/transcription.html):
+  `match_notes` i `precision_recall_f1_overlap`, sparivanje jedan prema jedan, tolerancije i
+  opcionalna provjera krajeva. Zadana provjera krajeva razlikuje se od metrike koja provjerava
+  samo početak i visinu. To nije tvrdnja da je paket uveden u projekt.
+
+### Ograničenja teorijskih tvrdnji
+
 - NMF minimizira odabranu mjeru odstupanja uz ograničenja nenegativnosti; interpretabilnost
   je motivacija koju treba provjeriti, a ne jamstvo za proizvoljne podatke.
 - Zajednički optimizacijski problem je nekonveksan. Sam monoton niz vrijednosti funkcije
@@ -77,4 +97,4 @@ Radni nacrt matematike za tu temu je [skripta za temu 2](skripta-gitara/skripta-
 - NMF težine nisu automatski normirane vjerojatnosti ni čvrste dodjele klasterima.
 - U L6 rang 2 odnosi se na jednu podjelu; hijerarhija može imati više od dva konačna klastera.
 - Nova primjena može dijeliti domenu s ovim radovima, ali mora imati nov konkretan problem
-  i skup podataka. Primjena još nije odabrana.
+  i skup podataka. Primjena je odabrana u ADR-0003.
