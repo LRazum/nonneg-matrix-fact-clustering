@@ -75,6 +75,11 @@ class ReportTests(unittest.TestCase):
         self.assertIn("0,0625", table)
         self.assertIn("bootstrap 95 % (gitaristi)", table)
 
+    def test_whole_numbers_have_no_trailing_decimal_comma(self):
+        self.assertEqual(c5_analysis._p(1.0), "1")
+        self.assertEqual(c5_analysis._p(0.5), "0,5")
+        self.assertEqual(c5_analysis._p(0.03125), "0,03125")
+
     def test_runs_must_share_data_key_and_settings(self):
         base = {"max_iter": 200, "tol": 1e-4, "seed": 0, "methods": ["kl"]}
         def run(seed, key="k", **changes):

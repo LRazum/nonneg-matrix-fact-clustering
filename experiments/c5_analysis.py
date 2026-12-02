@@ -116,7 +116,7 @@ def _f(x) -> str:
 
 def _p(x) -> str:
     """p-values without rounding away exact values: 2/2**6 = 0.03125 and Holm's 0.0625."""
-    return "—" if x is None else f"{x:.5f}".rstrip("0").replace(".", ",")
+    return "—" if x is None else f"{x:.5f}".rstrip("0").rstrip(".").replace(".", ",")
 
 
 def markdown(runs: list[dict]) -> str:
