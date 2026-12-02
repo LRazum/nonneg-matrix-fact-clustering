@@ -306,10 +306,27 @@ class ProtocolTests(TemporaryDirectoryTestCase):
 
 class PeaksTests(TemporaryDirectoryTestCase):
     def test_missing_gitara_peaks_is_a_clear_error(self) -> None:
-        with mock.patch.dict(sys.modules, {"gitara.peaks": None}):
-            with self.assertRaisesRegex(RuntimeError, "gitara.peaks"):
-                cv.run_cv(dataset(), PITCHES, small_config(methods=("peaks",)),
-                          cache_root=self.tmp, data_key="t")
+        import gitara
+
+        # Once imported, the submodule is also an attribute of the package; hide both.
+        saved = gitara.__dict__.pop("peaks", None)
+        try:
+            with mock.patch.dict(sys.modules, {"gitara.peaks": None}):
+                with self.assertRaisesRegex(RuntimeError, "gitara.peaks"):
+                    cv.run_cv(dataset(), PITCHES, small_config(methods=("peaks",)),
+                              cache_root=self.tmp, data_key="t")
+        finally:
+            if saved is not None:
+                gitara.peaks = saved
+
+    def test_default_salience_is_gitara_peaks_and_keys_the_cache(self) -> None:
+        from gitara import peaks
+
+        default, injected = cv.PeaksMethod(), cv.PeaksMethod(lambda A, f, p: A)
+        self.assertIs(default.salience, peaks.pitch_salience)
+        self.assertEqual(default.learning_settings()["salience"], cv.PeaksMethod.SALIENCE_VERSION)
+        self.assertNotEqual(cv._fingerprint("t", default.learning_settings()),
+                            cv._fingerprint("t", injected.learning_settings()))
 
     def test_injected_salience_runs_the_same_protocol(self) -> None:
         def salience(A, freqs, pitches):

@@ -411,6 +411,100 @@ prozora jednake su onima iz prvog pokretanja `20261129T123344Z-data_checks-f8f36
    ograničenje.
 5. *Repertoar:* navesti kao ograničenje u C6 i u seminaru.
 
+### 4.4 Spektralni vrhovi i osjetljivost STFT-a (A6)
+
+**Metoda spektralnih vrhova** (`gitara.peaks.pitch_salience`) referentna je metoda bez
+učenja. Salijencija tona $k$ u okviru $j$ jest
+$$
+s_{kj}=\max_{i\in B(k)} a_{ij},\qquad
+B(k)=\Bigl\{i : f_i>0,\ \bigl|12\log_2\bigl(f_i/f_0(k)\bigr)\bigr|\le\tfrac12\Bigr\},
+$$
+gdje je $f_i$ frekvencija bina, a $f_0(k)=440\cdot2^{(p_k-69)/12}$ Hz osnovna frekvencija
+tona $p_k$. Ako je $B(k)$ prazan, uzima se jedan bin najbliži $f_0(k)$ u Hz. Ton čija
+osnovna frekvencija leži izvan $(\min_i f_i,\ \max_i f_i]$ (ovdje je najniži bin 0 Hz) izaziva `ValueError`, umjesto da prešutno
+posudi rubni bin. Matrica $S\in\mathbb{R}_{\ge0}^{K\times n}$ prolazi isti postupak za note
+(`gitara.transcribe.extract_notes`) i isti ugniježđeni izbor $(\theta,\delta,d_{\min})$ u
+`experiments.cv` kao aktivacije NMF-a. Pokretač u ključ predmemorije upisuje oznaku inačice
+funkcije salijencije, pa njezina promjena ne ponovno koristi stare aktivacije.
+
+*Ograničenje dubokih tonova (očekivano, nije pogreška).* Prozor od $\pm\tfrac12$ polustepena
+širok je oko $0{,}058 f_0$ Hz, a razmak binova je $f_s/N$. Za $f_0 \lesssim 17 f_s/N$ prozor je
+uži od razmaka binova, pa može ostati prazan. Uz $N=2048$ to je ispod oko 186 Hz: pet tonova
+(40, 42, 44, 47 i 51) nema bin u prozoru, a deset tonova u pet parova (40–41, 42–43, 44–45,
+46–47 i 50–51) čita točno iste binove i ima jednake retke salijencije. Primjer: E2 (82,41 Hz)
+nema bin u $[80{,}1;\,84{,}8]$ Hz, najbliži je bin 8 (86,13 Hz), a on leži i u prozoru tona F2
+$[84{,}8;\,89{,}9]$ Hz. Uz $N=4096$ (razmak 5,38 Hz) svaki od 49 tonova ima vlastiti
+neprazan prozor. Metoda koristi samo osnovnu frekvenciju, pa nota sa slabim osnovnim tonom
+(česte kod dubokih nota gitare) ima nisku salijenciju i kad su njezini harmonici jaki.
+Testovi u `tests/test_peaks.py` pokazuju oba slučaja.
+
+**Osjetljivost STFT-a** (`python -m experiments.stft_sensitivity`). Uspoređuju se
+$N\in\{2048, 4096\}$ i $L\in\{256, 512\}$, uz $f_s = 22\,050$ Hz i $f_{\max}=5{,}5$ kHz, za
+KL s maskiranim predlošcima i za spektralne vrhove. Protokol:
+
+- testni gitarist 5 ne učitava se; gitarist 4 ima ulogu jednog unutarnjeg folda iz
+  `experiments.cv`;
+- predlošci se uče na uzorku od 3 snimke po (gitarist, način) gitarista 0–3 (24 snimke,
+  `default_rng(0)` kao u B5), a prepisuju se sve snimke gitarista 4 osim dviju s pomaknutim
+  anotacijama (58 snimki);
+- učenje i aktivacije koriste zadane postavke `CVConfig` (200 iteracija, `tol` $= 10^{-4}$,
+  sjeme 0, pozadinska komponenta), bez normalizacije razine, kao trenutačni pokretač;
+- za svaku postavku $(\theta,\delta,d_{\min})$ se bira na gitaristu 4 istom mrežom i pravilom
+  kao u `experiments.cv`. Prijavljeni $F_1$ je zato najbolji $F_1$ na validacijskom gitaristu:
+  jednako je optimističan za sve postavke i služi samo za usporedbu postavki, nikad kao
+  rezultat testa;
+- svaka postavka i metoda pokreću se do kraja; neuspjeh se bilježi s porukom, a ostatak se
+  nastavlja.
+
+Ograničenje: parametri odabrani na gitaristima 0–4 neovisni su samo o testu folda 5. U
+ostalim vanjskim foldovima testni gitarist sudjeluje u ovom izboru. Posebno, gitarist 4 je
+ovdje validacijski, a u vanjskom foldu $g=4$ testni gitarist. Za KL to ne mijenja ništa jer
+se zadržavaju početni parametri. Kad bi vrhovi dobili $N=4096$, taj bi izbor bio napravljen i
+na gitaristu 4. Pristranost bi tada išla u korist referentne metode, pa bi usporedba bila
+konzervativna za NMF. Plan A6 to prihvaća jer se bira samo između četiriju postavki.
+
+*Procjena troška prije pokretanja* (`--dry-run`, 2026-12-01; tri KL iteracije uz
+$N=2048$, $L=512$, skalirano s $mn$, jedna dretva, uz istodobno drugo računanje na istom
+računalu): uz svih 200 iteracija učenje traje 6,5, 13, 13 i 26 min, a aktivacije 15, 29, 29 i
+58 min, ukupno najviše oko 3,2 h. Podaci za učenje zauzimaju 0,10–0,41 GiB. Zaustavljanje uz
+`tol` $=10^{-4}$ u B5 nastupilo je nakon 27–46 iteracija, pa je stvarno trajanje kraće.
+
+*Rezultati* (pokretanje `20261201T194758Z-stft_sensitivity-9f1087`, commit `51d01b3`, čisto radno stablo, jedna dretva
+linearne algebre; zapis u [results/stft_sensitivity/](../../results/stft_sensitivity/README.md)).
+Sve postavke i obje metode završile su bez neuspjeha. $F_1$ je srednja vrijednost po 58
+validacijskih snimki uz $(\theta,\delta,d_{\min})$ odabran na njima; u zagradi je $F_1$
+zbrojen preko snimki. Razlika je prema $N=2048$, $L=512$, po istoj snimci (srednja
+vrijednost ± standardna pogreška; broj snimki s većim $F_1$).
+
+| $N$ | $L$ | KL: $F_1$ | KL: razlika | vrhovi: $F_1$ | vrhovi: razlika | KL: učenje + aktivacije |
+|---|---|---|---|---|---|---|
+| 2048 | 512 | 0,740 (0,692) | — | 0,416 (0,383) | — | 0,6 + 2,2 min |
+| 2048 | 256 | 0,748 (0,699) | +0,008 ± 0,002; 42/58 | 0,416 (0,383) | −0,000 ± 0,002; 26/58 | 1,1 + 3,8 min |
+| 4096 | 512 | 0,707 (0,680) | −0,033 ± 0,009; 21/58 | 0,474 (0,444) | +0,058 ± 0,008; 51/58 | 1,0 + 4,1 min |
+| 4096 | 256 | 0,691 (0,667) | −0,049 ± 0,011; 20/58 | 0,468 (0,439) | +0,053 ± 0,007; 52/58 | 2,1 + 8,0 min |
+
+Za KL je odabran $\theta = 0{,}05$ uz $N=2048$ i $\theta = 0{,}1$ uz $N=4096$, $\delta$ između
+$0{,}025$ i $0{,}05$ te $d_{\min} = 0{,}1$ s. Kod vrhova uz $N=4096$, $L=256$ izbor je ostao
+na rubu mreže ($\delta$ dolje, $d_{\min}$ gore) i nakon tri proširenja. Vremena su izmjerena
+dok je na računalu radio i drugi račun, pa služe samo za grubi omjer troška. Prvo pokretanje
+(`20261201T190457Z-stft_sensitivity-ffa22d`, isti kod prije commita) dalo je jednake $F_1$ i
+odabire za svaku snimku.
+
+Tumačenje i ograničenja: dulji prozor pomaže vrhovima, u skladu s ograničenjem dubokih
+tonova opisanim gore, a KL-u odmaže, vjerojatno zbog slabije vremenske rezolucije. Kraći korak
+KL-u donosi malen, ali dosljedan dobitak uz dvostruko više okvira, dakle dvostruko vrijeme i
+memoriju. Standardne pogreške mjere samo razlike među snimkama istog gitarista; ne obuhvaćaju
+promjenu uzorka za učenje, sjemena ni validacijskog gitarista. Frobeniusov cilj nije uključen.
+
+*Prijedlog za Z2* (nije odluka tima):
+
+1. za KL i Frobenius zadržati početne parametre $N=2048$, $L=512$. Dobitak od 0,008 uz
+   $L=256$ ne opravdava dvostruki trošak za 21 učenje predložaka po metodi. Početni parametri se
+   ne mijenjaju, pa ADR nije potreban;
+2. za metodu vrhova razmotriti $N=4096$, $L=512$, kako referentna metoda ne bi bila
+   oslabljena izborom koji odgovara NMF-u. To traži da pokretač podrži zasebne parametre STFT-a
+   po metodi i ADR. Druga mogućnost je isti spektrogram za sve metode uz navedeno ograničenje.
+
 ## 5. Provjera implementacije
 
 Na početku implementacije postaviti Python 3.12. Ovisnosti zaključati uz kod koji ih prvi koristi.

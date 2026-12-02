@@ -242,25 +242,29 @@ class NMFMethod:
 class PeaksMethod:
     """Spectral-peak baseline: no learning; the salience function comes from thread A.
 
-    ``salience(A, freqs, pitches) -> H`` must return a nonnegative array with K rows. The
-    signature is an assumption to be agreed with ``gitara.peaks`` (task A, not merged yet).
+    ``salience(A, freqs, pitches) -> H`` must return a nonnegative array with K rows; the
+    default is ``gitara.peaks.pitch_salience`` (task A6).
     """
 
     name = "peaks"
     uses_templates = False
+    # Part of the cache key: change it whenever the default salience function changes.
+    SALIENCE_VERSION = "max-within-half-semitone-v1"
 
     def __init__(self, salience: Callable | None = None) -> None:
+        self.salience_name = "injected"
         if salience is None:
             try:
-                from gitara import peaks  # type: ignore[attr-defined]
+                from gitara import peaks
             except ImportError as error:
-                raise RuntimeError("method 'peaks' needs gitara.peaks, which is not merged") from error
-            salience = peaks.salience
+                raise RuntimeError("method 'peaks' needs gitara.peaks, which could not be imported") from error
+            salience = peaks.pitch_salience
+            self.salience_name = self.SALIENCE_VERSION
         self.salience = salience
         self.pitches: np.ndarray | None = None
 
     def learning_settings(self) -> dict:
-        return {"method": self.name}
+        return {"method": self.name, "salience": self.salience_name}
 
     def fit(self, recordings: Sequence[Recording]) -> np.ndarray:
         return np.zeros((0, 0))
@@ -542,19 +546,17 @@ def run_with_provenance(
 
 def load_recordings(
     root: str | Path, cache_dir: str | Path, *, players: Sequence[int] | None = None,
-    limit_per_group: int | None = None,
+    limit_per_group: int | None = None, n_win: int | None = None, hop: int | None = None,
 ) -> tuple[list[Recording], np.ndarray, str]:
     """Preprocess GuitarSet recordings (cached per track) and return them with a data key.
 
     The two recordings with shifted annotations (``SHIFTED_TRACKS``, data/README.md) are
-    left out of learning and evaluation, as in B5 and B6.
+    left out of learning and evaluation, as in B5 and B6. ``n_win`` and ``hop`` default to
+    the constants of ``gitara.spectrogram``; other values (task A6) get their own cache.
     """
-    from gitara import data, spectrogram
+    from gitara import data
 
-    params = {"sr": spectrogram.SAMPLE_RATE, "n_win": spectrogram.N_WIN, "hop": spectrogram.HOP,
-              "f_max": spectrogram.F_MAX, "pitches": [int(p) for p in spectrogram.PITCHES]}
-    spec_dir = Path(cache_dir) / f"spec-{_fingerprint(params)}"
-
+    params = preprocessing_params(n_win, hop)
     tracks = [t for t in data.list_tracks(root) if t.track_id not in SHIFTED_TRACKS]
     if players is not None:
         tracks = [t for t in tracks if t.player in players]
@@ -566,29 +568,48 @@ def load_recordings(
                 seen[t.player, t.mode] += 1
         tracks = kept
 
+    from gitara import spectrogram
+
     recordings = []
     selected = []
     for track in tracks:
-        track_key = _fingerprint(
-            data.md5_file(track.audio_path), data.md5_file(track.annotation_path),
-        )
+        recording, track_key = load_track(track, params, cache_dir)
+        recordings.append(recording)
         selected.append((track.track_id, track.player, track.mode, track_key))
-        path = spec_dir / f"{track.track_id}-{track_key}.npz"
-        if not path.is_file():
-            y = data.load_audio(track, params["sr"])
-            A, freqs, times = spectrogram.stft_magnitude(
-                y, params["sr"], params["n_win"], params["hop"], params["f_max"])
-            intervals, note_pitches, _ = data.load_notes(track)
-            R = spectrogram.piano_roll(intervals, note_pitches, times, spectrogram.PITCHES)
-            _save_arrays(path, A=A, freqs=freqs, times=times, R=R, intervals=intervals,
-                         pitches=note_pitches)
-        with np.load(path) as stored:
-            recordings.append(Recording(
-                track.track_id, track.player, track.mode, stored["A"], stored["freqs"],
-                stored["times"], params["hop"] / params["sr"], stored["R"], stored["intervals"],
-                stored["pitches"]))
     data_key = _fingerprint(params, selected)
     return recordings, np.asarray(spectrogram.PITCHES, dtype=np.float64), data_key
+
+
+def preprocessing_params(n_win: int | None = None, hop: int | None = None) -> dict:
+    """STFT settings of the cached spectrograms; ``None`` takes the ``gitara.spectrogram`` default."""
+    from gitara import spectrogram
+
+    return {"sr": spectrogram.SAMPLE_RATE, "n_win": n_win or spectrogram.N_WIN,
+            "hop": hop or spectrogram.HOP,
+            "f_max": spectrogram.F_MAX, "pitches": [int(p) for p in spectrogram.PITCHES]}
+
+
+def load_track(track, params: dict, cache_dir: str | Path) -> tuple[Recording, str]:
+    """Preprocess one track with ``params`` (cached) and return it with its content key."""
+    from gitara import data, spectrogram
+
+    spec_dir = Path(cache_dir) / f"spec-{_fingerprint(params)}"
+    track_key = _fingerprint(data.md5_file(track.audio_path), data.md5_file(track.annotation_path))
+    path = spec_dir / f"{track.track_id}-{track_key}.npz"
+    if not path.is_file():
+        y = data.load_audio(track, params["sr"])
+        A, freqs, times = spectrogram.stft_magnitude(
+            y, params["sr"], params["n_win"], params["hop"], params["f_max"])
+        intervals, note_pitches, _ = data.load_notes(track)
+        R = spectrogram.piano_roll(intervals, note_pitches, times, np.asarray(params["pitches"]))
+        _save_arrays(path, A=A, freqs=freqs, times=times, R=R, intervals=intervals,
+                     pitches=note_pitches)
+    with np.load(path) as stored:
+        recording = Recording(
+            track.track_id, track.player, track.mode, stored["A"], stored["freqs"],
+            stored["times"], params["hop"] / params["sr"], stored["R"], stored["intervals"],
+            stored["pitches"])
+    return recording, track_key
 
 
 def main(argv: list[str] | None = None) -> None:
