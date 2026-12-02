@@ -54,6 +54,7 @@ uv.lock                              zaključane ovisnosti
 src/gitara/                          paket za višekratno upotrebljiv kod
 tests/                               projektni testovi
 experiments/                         reproducibilne ulazne točke eksperimenata (`python -m experiments.<naziv>`)
+  full_validation.py                 razvojno mjerenje cijelog folda, Z3 i stabilnost B6; matrice mapirane iz datoteka
 data/                                README i manifest GuitarSeta; sirove datoteke su izvan Gita
 results/                             odabrane slike i sažeci pokretanja; results/runs/ je izvan Gita
 materijali/                          završni PDF-ovi seminara i prezentacije (izvor na Overleafu)
@@ -62,6 +63,15 @@ materijali/                          završni PDF-ovi seminara i prezentacije (i
 Planirane mape uvode se kada za njih postoji stvaran sadržaj. Tekst seminara i
 prezentacije nastaje na Overleafu; završni PDF-ovi spremaju se u `materijali/`.
 Provjerite integraciju s aplikacijom prije tvrdnje da je Codex završni hook aktivan.
+
+Razvojne provjere cijelih foldova pokreću se s jednom BLAS/OMP/MKL dretvom naredbama
+`python -m experiments.full_validation budget`, `python -m experiments.full_validation z3`
+i `python -m experiments.full_validation stability`. Zadani ulaz je data/raw/; `--root`
+može pokazati na postojeće lokalno preuzimanje. Mapirane matrice i numerička predmemorija
+idu u `results/runs/_full_validation_cache/`, a svaki pokušaj ima vlastiti zapis pokretanja.
+`stability` zadano samo čita već naučene predloške cijelih foldova i javlja pogrešku za
+nedostajući predložak; novo učenje uključuje se izričito zastavicom `--learn-missing`.
+Izvođenja su razvojna; prihvaćanje Z2, završni C5 i ljudski prolazi imaju zasebne uvjete.
 
 ## Provjere dostupne pri postavljanju
 

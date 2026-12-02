@@ -126,6 +126,36 @@ $H\oslash(W^TWH)$ i $W\oslash(WHH^T)$ za Frobenius.
 
 ### 2.3 Ponašanje na stvarnim spektrogramima (B5)
 
+**Dopuna dijagnostike, 2026-12-02.** `Templates` zadržava stvarni broj iteracija i razlog
+zaustavljanja iz jezgre, a `transcribe.activation_result` vraća cijeli `NMFResult` istog
+rješavanja koje koristi `activations`. Predmemorija C4 sprema te podatke, povijest cilja,
+neaktivne komponente i trajanje uz pripadni faktor u istoj atomski zapisanoj NPZ datoteci.
+Numerička metoda, inicijalizacije i ključevi numeričkih rezultata ostaju isti. Postojeći
+zapis bez dijagnostike ostaje bez nje: broj iteracija i razlog ne zaključuju se naknadno.
+
+Pokretač `experiments.full_validation` odvaja tri razvojne provjere: mjerenje na cijelom
+skupu za učenje jednog folda (`budget`), jednu cijelu ugniježđenu podjelu (`z3`) i
+stabilnost predložaka cijelih foldova (`stability`). Koristi postojeći C3 i C4. Spektrogrami
+su nepromijenjene matrice `float64`, mapirane iz datoteka samo za čitanje. Na sustavima s
+`madvise` jezgra nakon uporabe bloka oslobađa njegove rezidentne stranice; sljedeći pristup
+ponovno čita iste bajtove. Obične matrice i mape s dopuštenim izmjenama ne odbacuju se.
+Regresija za oba cilja provjerava identične faktore i povijesti običnih i mapiranih blokova,
+te da se privatne izmjene u mapi s kopiranjem pri pisanju ne izgube. Zapis navodi predobradu, odabir, sadržajni ključ,
+reviziju s diffom, dretve, trajanje i najveći RSS na Linuxu. Drugi sustavi bez modula
+`resource` izričito imaju `null` za RSS. Zadana normalizacija sredinom pripada prijedlogu
+Z2, a ova razvojna izvođenja ne prihvaćaju Z2 niti postaju završni C5. Raniji B5/B6 rezultati
+ostaju vezani uz izvornu predobradu bez normalizacije razine.
+
+Razvojni pokretač čuva kontrolnu točku učenja svakih pet iteracija: W, sve blokove H,
+povijest cilja i razlog zaustavljanja. Početak je zajednička inicijalizacija C3; svaki
+nastavak koristi iste funkcije jezgre i provjerava isti relativni pad nakon svake iteracije.
+Na granici se cilj dodatno izračuna radi provjere identiteta, ali se ne dodaje dvaput u
+povijest. Identitet kontrolne točke uključuje sadržajni ključ podataka, postavke učenja,
+redoslijed snimki i verziju NumPyja. Regresija za oba cilja simulira prekid nakon spremljenog
+koraka i zahtijeva bitovno iste predloške i povijesti kao neprekinuti C3. Završena tolerancija
+pri nastavku ne dodaje iteracije. Vrijeme nastavljenog pokušaja i zbroj vremena optimizatora
+navode se odvojeno; dodatno čitanje kontrolne točke i zapisivanje imaju stvaran trošak.
+
 Brojevi u ovom odjeljku potječu iz pokretanja `20261126T081632Z-convergence-f0a504`
 (`python -m experiments.convergence`, commit `df7d34b`, čisto radno stablo, jedna BLAS
 dretva). Ranije pokretanje `20261125T092016Z-convergence-6f2ff9` (commit `eb94a59`) dalo je
