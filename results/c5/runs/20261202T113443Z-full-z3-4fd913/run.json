@@ -1,0 +1,211 @@
+{
+  "id": "20261202T113443Z-full-z3-4fd913",
+  "name": "full-z3",
+  "dir": "/home/lovro/Documents/GitHub/nonneg-matrix-fact-clustering/.claude/worktrees/mail-check-instructions-65d412/results/runs/20261202T113443Z-full-z3-4fd913",
+  "status": "ok",
+  "started": "2026-12-02T11:34:43+00:00",
+  "command": [
+    "/home/lovro/Documents/GitHub/nonneg-matrix-fact-clustering/.claude/worktrees/mail-check-instructions-65d412/.venv/bin/python",
+    "-u",
+    "-m",
+    "experiments.full_validation",
+    "z3",
+    "--root",
+    "data/raw",
+    "--folds",
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "--jobs",
+    "8"
+  ],
+  "config": {
+    "scope": "development validation; not final C5 or a human walkthrough",
+    "data": "GuitarSet 1.1.0, Zenodo 3371780, CC BY 4.0, data/README.md",
+    "cv": {
+      "methods": [
+        "kl",
+        "frobenius",
+        "peaks"
+      ],
+      "template_method": "masked",
+      "background": true,
+      "max_iter": 200,
+      "tol": 0.0001,
+      "transcribe_max_iter": 500,
+      "transcribe_tol": 1e-05,
+      "seed": 0,
+      "max_grid_rounds": 3,
+      "axes": {
+        "theta": {
+          "values": [
+            0.025,
+            0.05,
+            0.1,
+            0.2,
+            0.4
+          ],
+          "step": 2.0,
+          "multiplicative": true,
+          "lower": 0.0,
+          "lower_open": true,
+          "upper": 1.0,
+          "include_none": false
+        },
+        "delta": {
+          "values": [
+            0.1,
+            0.2,
+            0.4
+          ],
+          "step": 2.0,
+          "multiplicative": true,
+          "lower": 0.0,
+          "lower_open": true,
+          "upper": null,
+          "include_none": true
+        },
+        "dmin": {
+          "values": [
+            0.0,
+            0.03,
+            0.06,
+            0.1
+          ],
+          "step": 0.03,
+          "multiplicative": false,
+          "lower": 0.0,
+          "lower_open": false,
+          "upper": null,
+          "include_none": false
+        }
+      }
+    },
+    "folds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "seeds": [
+      0
+    ],
+    "preprocessing": {
+      "sr": 22050,
+      "n_win": 2048,
+      "hop": 512,
+      "f_max": 5500.0,
+      "pitches": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88
+      ],
+      "normalize": "mean"
+    },
+    "memory": "read-only float64 .npy maps, same preprocessing as C4",
+    "cache": "results/runs/_full_validation_cache",
+    "jobs": 8
+  },
+  "seeds": [
+    0
+  ],
+  "data_manifest": {
+    "path": "data/manifest.csv",
+    "md5": "201aab8145f7e5937da4ad1b4c1e77a3"
+  },
+  "git": {
+    "commit": "b97fe85f404725b373bd170a7592e8c9275ae5f0",
+    "dirty": true,
+    "diff": "uncommitted.diff"
+  },
+  "environment": {
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu_count": 12,
+    "threads": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    },
+    "packages": {
+      "contourpy": "1.4.0",
+      "cycler": "0.12.1",
+      "decorator": "5.3.1",
+      "fonttools": "4.68.0",
+      "gitara": "0.1.0",
+      "kiwisolver": "1.5.1",
+      "matplotlib": "3.11.2",
+      "mir_eval": "0.8.2",
+      "numpy": "2.5.4",
+      "packaging": "26.4",
+      "pillow": "13.0.0",
+      "pyparsing": "3.3.3",
+      "python-dateutil": "4.0.0",
+      "scipy": "1.18.1",
+      "tzdata": "2026.6"
+    }
+  },
+  "finished": "2026-12-02T12:49:06+00:00",
+  "results": {
+    "load_seconds": 2.6195878020000123,
+    "total_seconds": 4463.158880504,
+    "peak_rss_bytes": 268595200,
+    "rss_includes_mapped_file_pages": true,
+    "n_recordings": 358,
+    "data_key": "0d0239fc4022",
+    "learnings": []
+  },
+  "errors": []
+}

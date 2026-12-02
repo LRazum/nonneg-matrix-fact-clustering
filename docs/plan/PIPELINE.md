@@ -57,6 +57,7 @@ experiments/                         reproducibilne ulazne točke eksperimenata 
   full_validation.py                 razvojno mjerenje cijelog folda, Z3 i stabilnost B6; matrice mapirane iz datoteka
   parallel_cv.py                     paralelno punjenje predmemorije unakrsne provjere (`z3 --jobs N`)
   c5_analysis.py                     tablice C5, uparene razlike, test predznaka i bootstrap (ADR-0007)
+  c5_notes.py                        procijenjene note svake testne snimke C5 za analizu pogrešaka (C6)
 data/                                README i manifest GuitarSeta; sirove datoteke su izvan Gita
 results/                             odabrane slike i sažeci pokretanja; results/runs/ je izvan Gita
 materijali/                          završni PDF-ovi seminara i prezentacije (izvor na Overleafu)

@@ -214,7 +214,9 @@ Pokreće se **tek kad je plan iz Z2 zapisan**.
 **Stanje 2026-12-02.** Lovro je na svom laptopu pokrenuo sjeme 0 prema ADR-0007
 (`20261202T113443Z-full-z3-4fd913`, 8 procesa, `experiments/parallel_cv.py`). Tablice i
 usporedbe su u [results/c5](../../../results/c5/README.md). Sjemena 1 i 2 (KL i Frobenius)
-pokrenuta su prije nego što su rezultati sjemena 0 bili poznati i dodaju se kad završe.
+pokrenuta su prije nego što su rezultati sjemena 0 bili poznati; oba su završila
+(`20261202T122720Z-full-z3-c46bb4`, uz pomoćno `20261202T144510Z-full-z3-1ec7f5`, i
+`20261202T124921Z-full-z3-506dcc`). Zapisi, matrice $W$ i procijenjene note su u `results/c5/`.
 Pregled analize i tumačenje (Gotovo kada) još nisu obavljeni.
 
 ## C6: analiza pogrešaka (#31)
