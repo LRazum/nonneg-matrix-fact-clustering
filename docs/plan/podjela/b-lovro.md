@@ -289,7 +289,7 @@ Slike i sažetci zapisa su u [results/stability/](../../../results/stability/REA
   - KL staje nakon 373–593 iteracija, a Frobenius nakon 1380–2000.
   - Završne vrijednosti su KL 3181,3–3286,4 i Frobenius 1027,5–1238,7.
   - Nakon Hungarian sparivanja srednja kosinusna sličnost s prvim sjemenom je 0,83–0,90, a bez
-    sparivanja 0,05–0,15. Sličnost iznad 0,99 ima samo 12–20 (KL) i 9–17 (Frobenius) od 49
+    sparivanja 0,05–0,14. Sličnost iznad 0,99 ima samo 12–20 (KL) i 9–17 (Frobenius) od 49
     komponenti. Podaci nisu točno ranga 49, pa različita sjemena dolaze do različitih
     približnih faktorizacija iste matrice.
   - Prvo sjeme nije neobično. Po svih 45 parova sjemena srednja sparena sličnost je 0,80–0,90
@@ -301,8 +301,8 @@ Slike i sažetci zapisa su u [results/stability/](../../../results/stability/REA
     pad ispod $10^{-4}$ dakle ne znači blizinu stacionarne točke.
 - **Kontrola ranog zaustavljanja:** `20261127T143014Z-stability-bc26ec`, isti početci, `tol=0` i
   točno 2000 iteracija.
-  - Raspon završnih vrijednosti smanjuje se s 3,3 % na 2,9 % (KL, 3089,4–3177,4) i s 20,6 % na
-    15,0 % (Frobenius, 1027,5–1182,0).
+  - Raspon završnih vrijednosti, $(f_{\max}-f_{\min})/f_{\min}$, smanjuje se s 3,3 % na 2,8 %
+    (KL, 3089,4–3177,4) i s 20,5 % na 15,0 % (Frobenius, 1027,5–1182,0).
   - Srednja sparena sličnost po svim parovima je 0,82–0,92 (KL) i 0,81–0,88 (Frobenius).
     Sličnost iznad 0,99 ima 14–26 (KL) i 10–16 (Frobenius) od 49 komponenti.
   - Udaljenost od stacionarnosti kod KL-a pada na 0,04–0,12 ($W$) i 0,04–0,09 ($H$) od
@@ -325,7 +325,12 @@ Slike i sažetci zapisa su u [results/stability/](../../../results/stability/REA
   (`638725`, `ef8b7e`) imaju iste faktore, ali bez sparivanja svih parova i relativne
   stacionarnosti. Pokretanja od 2026-11-26 (`6215d1`, `1f50aa`, `a2b6a4`, commit `e075606`)
   dala su iste brojke, ali su njihovi lokalni zapisi izgubljeni, pa su ponovljena.
-- Ostaju cijeli foldovi s `learn_templates` i usporedba vremena transkripcije (korak 1).
+- Korak 1 pokriva B5: iteracije do relativnog pada $10^{-4}$ i $10^{-5}$ i vrijeme po iteraciji
+  za učenje i transkripciju su u [results/convergence/](../../../results/convergence/README.md).
+- **Stanje (2026-12-01):** ostaje sličnost predložaka kroz cijele foldove. Prijedlog je da se
+  izračuna iz predložaka glavnog eksperimenta C5 (#30), koji prema prijedlogu Z2 (#65) uči
+  `learn_templates` za šest foldova i sjemena 0, 1 i 2, umjesto zasebnog pokretanja s 36
+  učenja. Za to C5 treba spremiti naučene $W$. Odluka je dio Z2.
 
 **Gotovo kada:** slike konvergencije i stabilnosti imaju identifikatore pokretanja; zaključci su
 u nacrtu poglavlja; sva sjemena su prikazana, ne samo povoljna.
