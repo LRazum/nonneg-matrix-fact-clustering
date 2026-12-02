@@ -211,6 +211,12 @@ Pokreće se **tek kad je plan iz Z2 zapisan**.
      raspršenja, a ne kao dokaz generalizacije.
 4. Prikaži sva pokretanja, uključujući neuspjela, te sva sjemena i foldove.
 
+**Stanje 2026-12-02.** Lovro je na svom laptopu pokrenuo sjeme 0 prema ADR-0007
+(`20261202T113443Z-full-z3-4fd913`, 8 procesa, `experiments/parallel_cv.py`). Tablice i
+usporedbe su u [results/c5](../../../results/c5/README.md). Sjemena 1 i 2 (KL i Frobenius)
+pokrenuta su prije nego što su rezultati sjemena 0 bili poznati i dodaju se kad završe.
+Pregled analize i tumačenje (Gotovo kada) još nisu obavljeni.
+
 ## C6: analiza pogrešaka (#31)
 
 1. Razvrstaj lažno pozitivne note:
