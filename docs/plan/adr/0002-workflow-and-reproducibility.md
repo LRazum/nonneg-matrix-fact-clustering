@@ -199,3 +199,11 @@ Lovro je naredbom `gh pr merge <broj> --merge --admin` spojio PR #82 s grane
 `lovro/c5-notes-preciznost` (procijenjene note C5 bez zaokruživanja) i PR #85 s grane
 `lovro/z4-usporedba` (Z4: neovisna reprodukcija C5). Iznimka vrijedi samo za ta dva para broja
 i grane. Odobrenje drugog člana ne postoji. Pravilo pregleda za buduće PR-ove se ne mijenja.
+
+## Dodatak 2026-12-03: odobreno spajanje PDF materijala bez dodatnog pregleda
+
+Lovro je izričito odobrio commit, push, PR i spajanje grane `lovro/pdf-materijali` bez
+dodatnog pregleda jer je riječ o tehničkom dodavanju postojećeg seminara i prezentacije u
+mapu `materijali/`. Prema njegovoj izjavi, Sara i Mislav već su vidjeli materijale; to nije
+zapis njihova GitHub odobrenja. Iznimka vrijedi samo za PR te grane s ovim PDF-ovima i
+pratećim poveznicama. Pravilo pregleda za buduće PR-ove ostaje na snazi.
