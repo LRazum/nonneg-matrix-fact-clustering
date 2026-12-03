@@ -1,7 +1,8 @@
 # Kazalo dokumentacije
 
 Pravila: [AGENTS.md](../AGENTS.md). Uvod u projekt: [README.md](../README.md). Seminar i
-prezentacija: [materijali/](../materijali/README.md).
+prezentacija: [materijali/](../materijali/README.md),
+[seminar](../materijali/seminar.pdf) i [prezentacija](../materijali/prezentacija.pdf).
 
 ## Tijek rada
 

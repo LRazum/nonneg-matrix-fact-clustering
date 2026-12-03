@@ -65,6 +65,8 @@ experiments/                         reproducibilne ulazne točke eksperimenata 
 data/                                README i manifest GuitarSeta; sirove datoteke su izvan Gita
 results/                             odabrane slike i sažeci pokretanja; results/runs/ je izvan Gita
 materijali/                          završni PDF-ovi seminara i prezentacije (izvor na Overleafu)
+  seminar.pdf                       pisani seminar
+  prezentacija.pdf                  slajdovi za usmeno izlaganje
 ```
 
 Planirane mape uvode se kada za njih postoji stvaran sadržaj. Tekst seminara i
